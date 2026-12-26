@@ -1,6 +1,6 @@
 __pycache__/
-dist/
-Unstable-Chronicle.html
+/dist/
+/Unstable-Chronicle.html
 node_modules/
 .netlify/
 # not published: full video transcripts and pictures by others
