@@ -72,14 +72,21 @@ function duelNames(L) {
 const duelRec = L => L.length === 1 ? L[0].key : 'group';
 
 function duelFightOn() { return !!(G.match && G.match.phase === 'fight'); }
+// the cheat code: exactly ten NULL soldiers and one iron trim. Everything counts as played
+function duelCheat(c) {
+  const F = Object.entries(c.foes || {}).filter(q => q[1] > 0); if (F.length !== 2 || c.foes.NULL !== 10 || c.foes.Iron !== 1) return false;
+  for (const e of EPISODES) { for (const q of e.list) G.save.done[q.id] = G.save.done[q.id] || true; (G.save.eps[e.id] = G.save.eps[e.id] || {}).unlocked = e.list.length; } G.save.duelAll = true; persist(); return true;
+}
 function startDuel(cfg) {
   const c = cfg || G.save.duelCfg, L = duelList(c); if (!L.length) return;
+  const cheat = !c.test && duelCheat(c);
   closeAllOverlays(); dlgClose(); document.getElementById('toast').style.display = 'none';
   resetScene(); G.script = null; G.dir = null;
   G.mode = 'duel'; G.lastKind = 'duel'; G.paused = false; tapped.clear(); down.clear();
   G.match = { cfg: JSON.parse(JSON.stringify(c)), list: L, round: 1, score: [0, 0], phase: 'count', t: 0, need: c.rounds };
   duelRound();
   MUSIC.play('boss'); setTouch(G.touch); paintTouchIcons();
+  if (cheat) { SFX.play('levelup', { vol: 1 }); toast('Everything is unlocked: all episodes, chapters and fighters', 5000); }
 }
 // one enemy, light gear, first to 3: what duels used to be (the tests use it)
 function quickDuel(i) {
