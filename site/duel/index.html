@@ -75,25 +75,25 @@ function qBlade(d, e, o = new Q4()) {
 }
 var G = (p, d, e) => ({ p, d, e });
 var GUARD = {
-  tag: G([0.17, 1.36, 0.2], [0.16, 0.9, -0.4], [-0.05, 0.4, 0.91]),
-  pflug: G([0.13, 1, 0.27], [-0.14, 0.44, 0.89], [0, -0.89, 0.44]),
-  alber: G([0.03, 0.9, 0.33], [-0.02, -0.46, 0.89], [0, -0.89, -0.46]),
-  ochs: G([0.21, 1.55, 0.2], [-0.17, -0.13, 0.98], [0.45, 0.87, 0.2]),
-  tagL: G([-0.12, 1.36, 0.2], [-0.2, 0.88, -0.42], [0.05, 0.42, 0.9]),
-  ochsL: G([-0.17, 1.53, 0.22], [0.18, -0.13, 0.97], [-0.45, 0.87, 0.2]),
-  pflugL: G([-0.11, 1, 0.28], [0.15, 0.44, 0.89], [0, -0.89, 0.44]),
-  high: G([0.05, 1.7, 0.1], [0.03, 0.62, -0.78], [0, 0.78, 0.62]),
-  rest: G([0.1, 0.96, 0.3], [-0.1, 0.2, 0.97], [0, -0.97, 0.2]),
+  tag: G([0.27, 1.36, 0.24], [0.2, 0.9, -0.36], [-0.05, 0.4, 0.91]),
+  pflug: G([0.07, 1, 0.38], [-0.14, 0.44, 0.89], [0, -0.89, 0.44]),
+  alber: G([0.03, 0.9, 0.38], [-0.02, -0.46, 0.89], [0, -0.89, -0.46]),
+  ochs: G([0.27, 1.55, 0.24], [-0.17, -0.13, 0.98], [0.45, 0.87, 0.2]),
+  tagL: G([-0.21, 1.36, 0.25], [-0.26, 0.88, -0.36], [0.05, 0.42, 0.9]),
+  ochsL: G([-0.23, 1.53, 0.26], [0.18, -0.13, 0.97], [-0.45, 0.87, 0.2]),
+  pflugL: G([-0.11, 1, 0.36], [0.15, 0.44, 0.89], [0, -0.89, 0.44]),
+  high: G([0.05, 1.78, 0.12], [0.03, 0.62, -0.78], [0, 0.78, 0.62]),
+  rest: G([0.05, 0.96, 0.4], [-0.1, 0.2, 0.97], [0, -0.97, 0.2]),
   tail: G([0.24, 0.95, 0.02], [0.35, -0.45, -0.82], [0.2, -0.86, 0.4])
 };
 var GUARD_NAME = { tag: "Vom Tag", tagL: "Vom Tag, left", pflug: "Pflug", pflugL: "Pflug, left", alber: "Alber", ochs: "Ochs", ochsL: "Ochs, left", high: "Vom Tag, over the head", rest: "Langort, low", tail: "Nebenhut" };
 var CUT = {
-  diagR: { wind: [G([0.24, 1.52, 0.04], [0.24, 0.55, -0.8], [0, 0.8, 0.6])], mid: G([0.14, 1.44, 0.36], [0.34, 0.9, 0.1], [-0.6, -0.1, 0.8]), hand: [0.02, 0.5], w: 0.34, s: 0.23 },
-  diagL: { wind: [G([-0.1, 1.56, 0.08], [-0.34, 0.52, -0.78], [0, 0.8, 0.6])], mid: G([-0.07, 1.45, 0.36], [-0.42, 0.88, 0.12], [0.6, -0.1, 0.8]), hand: [0, 0.49], w: 0.34, s: 0.23 },
-  over: { wind: [G([0.04, 1.74, 0.02], [0.06, 0.3, -0.95], [0, 0.95, 0.3])], mid: G([0.03, 1.66, 0.34], [0.05, 0.96, 0.02], [0, -0.02, 1]), hand: [0.01, 0.5], w: 0.4, s: 0.24 },
-  low: { wind: [G([0.27, 1.3, 0.06], [0.62, 0.52, -0.58], [-0.3, 0.7, 0.6])], mid: G([0.2, 1.12, 0.34], [0.92, 0.05, 0.34], [-0.4, 0, 0.9]), hand: [0.04, 0.48], w: 0.32, s: 0.22 },
-  lowL: { wind: [G([-0.12, 1.32, 0.1], [-0.66, 0.5, -0.55], [0.3, 0.7, 0.6])], mid: G([-0.09, 1.14, 0.35], [-0.92, 0.05, 0.36], [0.4, 0, 0.9]), hand: [0, 0.48], w: 0.32, s: 0.22 },
-  thrust: { wind: [G([0.17, 1.04, 0.13], [-0.1, 0.24, 0.97], [0, -0.97, 0.24])], mid: G([0.11, 1.12, 0.3], [-0.08, 0.16, 0.98], [0, -0.98, 0.16]), hand: [0.03, 0.53], w: 0.3, s: 0.24 }
+  diagR: { wind: [G([0.31, 1.52, 0.08], [0.3, 0.55, -0.76], [0, 0.8, 0.6])], mid: G([0.14, 1.44, 0.36], [0.34, 0.9, 0.1], [-0.6, -0.1, 0.8]), hand: [0.02, 0.5], w: 0.34, s: 0.23 },
+  diagL: { wind: [G([-0.2, 1.58, 0.13], [-0.42, 0.52, -0.72], [0, 0.8, 0.6])], mid: G([-0.07, 1.45, 0.36], [-0.42, 0.88, 0.12], [0.6, -0.1, 0.8]), hand: [0, 0.49], w: 0.34, s: 0.23 },
+  over: { wind: [G([0.04, 1.82, 0.05], [0.06, 0.3, -0.95], [0, 0.95, 0.3])], mid: G([0.03, 1.66, 0.34], [0.05, 0.96, 0.02], [0, -0.02, 1]), hand: [0.01, 0.5], w: 0.4, s: 0.24 },
+  low: { wind: [G([0.31, 1.3, 0.14], [0.62, 0.52, -0.58], [-0.3, 0.7, 0.6])], mid: G([0.2, 1.12, 0.34], [0.92, 0.05, 0.34], [-0.4, 0, 0.9]), hand: [0.04, 0.48], w: 0.32, s: 0.22 },
+  lowL: { wind: [G([-0.2, 1.32, 0.18], [-0.66, 0.5, -0.55], [0.3, 0.7, 0.6])], mid: G([-0.09, 1.14, 0.35], [-0.92, 0.05, 0.36], [0.4, 0, 0.9]), hand: [0, 0.48], w: 0.32, s: 0.22 },
+  thrust: { wind: [G([0.2, 1.04, 0.24], [-0.1, 0.24, 0.97], [0, -0.97, 0.24])], mid: G([0.11, 1.12, 0.3], [-0.08, 0.16, 0.98], [0, -0.98, 0.16]), hand: [0.03, 0.53], w: 0.3, s: 0.24 }
 };
 var PARRY = {
   left: { h: [-0.1, 1.1, 0.39], d: [-0.26, 0.92, 0.28], e: [-0.75, -0.1, 0.6], sd: 0.27, da: [0.2, 0.2, -0.96], ea: [0.8, -0.6, 0], sa: 0.74 },
@@ -342,6 +342,7 @@ function near(a0, da, s0, s1, b0, db, u0, u1, R3) {
   R3.D = D2;
   return R3;
 }
+var NR = {};
 var Fighter = class {
   constructor(id, o) {
     this.id = id;
@@ -365,6 +366,8 @@ var Fighter = class {
     this.P = v();
     this.Q = new Q4();
     this.off = v();
+    this.own = v();
+    this.shy = v();
     this.offP = v();
     this.S = { px: new Spr(r[0], 15), pz: new Spr(r[1], 15), py: new Spr(0.86, 15, 0.9), hy: new Spr(0, 13, 0.85), cy: new Spr(0, 12, 0.72), cp: new Spr(0, 11, 0.74), cr: new Spr(0, 11, 0.72), sy: new Spr(0, 16, 0.8), hdY: new Spr(0, 11, 0.8), hdP: new Spr(0, 11, 0.62), hdR: new Spr(0, 12, 0.55), plate: new Spr(0, 34, 0.22), shR: new Spr(0, 15, 0.7), shL: new Spr(0, 15, 0.7), ld: new Spr(1, 6), mv: new Spr(0, 14), idle: new Spr(1, 5), wx: new Spr(0, 26, 0.5), wy: new Spr(0, 26, 0.5) };
     this.breath = o.phase || 0;
@@ -608,7 +611,7 @@ var Fighter = class {
       p[3].copy(p[2]).addScaledVector(t2.set(0, 1, 0).applyQuaternion(q[2]), seg[2]).addScaledVector(pull, 0.65);
     };
     const half = this.left.at(t, [0])[0];
-    const sd = t3.set(0, 1, 0).applyQuaternion(this.Q).clone(), grip = { R: v().copy(this.P).addScaledVector(sd, SW.right), L: v().copy(this.P).addScaledVector(sd, mix(SW.left, 0.46, half)) };
+    const sd = t3.set(0, 1, 0).applyQuaternion(this.Q).clone(), grip = { R: v().copy(this.P).addScaledVector(sd, SW.right), L: v().copy(this.P).addScaledVector(sd, mix(SW.left, 0.37, half)) };
     if (half > 0 && half < 1) grip.L.addScaledVector(t2.set(0, 0, 1).applyQuaternion(this.Q), 0.1 * Math.sin(Math.PI * half));
     const sh = { R: v(), L: v() }, wr = { R: v(), L: v() }, AR = B.uarm + B.farm;
     const shoulders = () => {
@@ -700,6 +703,23 @@ var Fighter = class {
         }
         pole.normalize();
         pr.copy(pole);
+      }
+      {
+        const O = this.po || (this.po = { R: 0, L: 0 }), side = t3.set(sx, 0.1, 0.12).applyQuaternion(cq), T0 = t4.copy(pel).addScaledVector(UP, -0.03), ax = v(0, 0.12, 0).applyQuaternion(cq).add(p[3]).sub(T0), l = ax.length();
+        ax.multiplyScalar(1 / l);
+        const rad = 0.15 * W * 0.86 + 0.036, base = v().copy(pole), tr = v(), fd = v();
+        let k2 = 0;
+        for (const c4 of [0, 0.35, 0.7, 1.2, 2, 3.5, 7]) {
+          k2 = c4;
+          tr.copy(base).addScaledVector(side, c4);
+          two(sh[s], wr[s], B.uarm, B.farm, tr, this.elbow[s]);
+          fd.subVectors(wr[s], this.elbow[s]);
+          const fl = fd.length();
+          fd.multiplyScalar(1 / fl);
+          if (near(this.elbow[s], fd, 0, fl, T0, ax, 0, l, NR).d > rad) break;
+        }
+        O[s] += (k2 - O[s]) * (1 - Math.exp(-dt * 15));
+        pole.copy(base).addScaledVector(side, O[s]).normalize();
       }
       two(sh[s], wr[s], B.uarm, B.farm, pole, this.elbow[s]);
       limb(p, q, i0 + 1, sh[s], this.elbow[s], t2.set(0, 0, 1).applyQuaternion(cq), pole);
@@ -876,10 +896,19 @@ var Duel = class {
   guard(f, t, dur, g) {
     const p = f.plan;
     f.sword.add(t, ...this.cur(f, t));
+    this.via(f, t, t + dur, GUARD[g]);
     f.key(t + dur, GUARD[g], { still: 1 });
     p.guard = g;
     f.name = GUARD_NAME[g];
     return t + dur;
+  }
+  // a sword that changes from one shoulder to the other goes round in front of the face, not through the helm
+  via(f, t0, t12, g) {
+    if (t12 - t0 < 0.16) return;
+    const [P, Q2] = this.cur(f, t0), d = v(0, 1, 0).applyQuaternion(Q2), nd = Math.hypot(...g.d), tx = -P.x - d.x * 0.45, tz = P.z + d.z * 0.45, ux = g.p[0] + g.d[0] / nd * 0.45, uz = g.p[2] + g.d[2] / nd * 0.45, uy = g.p[1] + g.d[1] / nd * 0.45;
+    if (tx * ux > 0 || Math.min(tz, uz) > 0.24 || Math.max(P.y + d.y * 0.45, uy) < 1.2) return;
+    const k = Math.abs(tx) / (Math.abs(tx) + Math.abs(ux) + 1e-6);
+    f.key(mix(t0, t12, mix(0.5, k, 0.4)), G([mix(-P.x, g.p[0], k), Math.min(1.42, mix(P.y, g.p[1], k)), 0.46], [mix(tx, ux, k) * 0.4, 0.9, 0.34], [-d.x * 0.2, -0.35, 0.9]));
   }
   cur(f, t) {
     const P = v(), Q2 = new Q4();
@@ -916,19 +945,19 @@ var toF = (w2, yaw) => {
 };
 var SCRIPT = [
   { t: 0.4, act: "circle", dur: 2, dir: 1, dist: 2.75, guard: { A: "pflug", B: "tag" } },
-  { t: 2.6, act: "circle", dur: 1.9, dir: 1, dist: 2.65, guard: { A: "alber", B: "ochs" } },
-  { t: 4.8, act: "feint", by: "B", cut: "diagR", back: 0.42, guard: { A: "pflug", B: "tag" } },
-  { t: 6.6, act: "wait", dur: 0.9 },
-  { t: 7.7, act: "cut", by: "B", cut: "diagR", parry: "left", back: 0.3, force: 0.8, after: "rebound" },
+  { t: 2.3, act: "circle", dur: 1.9, dir: 1, dist: 2.35, guard: { A: "alber", B: "ochs" } },
+  { t: 4.2, act: "feint", by: "B", cut: "diagR", back: 0.42, guard: { A: "pflug", B: "tag" } },
+  { t: 5.6, act: "wait", dur: 0.4 },
+  { t: 6.4, act: "cut", by: "B", cut: "diagR", parry: "left", back: 0.3, force: 0.8, after: "rebound" },
   { act: "cut", by: "B", cut: "diagL", parry: "right", back: 0.34, force: 0.9, after: "rebound", chain: true },
   { act: "void", by: "B", cut: "over", side: 0.55, back: 0.15, chain: true },
   { act: "wait", dur: 0.5, guard: { A: "pflug", B: "pflug" }, dist: 2.5 },
-  { t: 18, act: "circle", dur: 1.5, dir: -1, dist: 2.3, guard: { A: "pflug", B: "tag" } },
-  { act: "cut", by: "A", cut: "thrust", parry: "aside", back: 0, force: 0.5, after: "bind", hold: 2.9 },
+  { act: "circle", dur: 1.5, dir: -1, dist: 2.3, guard: { A: "pflug", B: "tag" } },
+  { act: "cut", by: "A", cut: "thrust", parry: "aside", back: 0, force: 0.5, after: "bind", hold: 2 },
   { act: "shove", force: 1 },
-  { t: 28, act: "rest", dur: 3, roll: "B" },
-  { act: "circle", dur: 2.2, dir: 1, dist: 2.6, guard: { A: "alber", B: "tag" } },
-  { t: 35.6, act: "cut", by: "A", cut: "low", parry: "lowL", back: 0.16, force: 0.7, after: "rebound" },
+  { act: "rest", dur: 1.9, roll: "B" },
+  { act: "circle", dur: 2.2, dir: 1, dist: 2.3, guard: { A: "alber", B: "tag" } },
+  { act: "cut", by: "A", cut: "low", parry: "lowL", back: 0.16, force: 0.7, after: "rebound" },
   { act: "cut", by: "A", cut: "diagL", parry: "right", back: 0.3, force: 0.8, after: "rebound", chain: true },
   { act: "cut", by: "B", cut: "diagR", parry: "left", back: 0.2, force: 0.95, after: "rebound", chain: true },
   { act: "cut", by: "B", cut: "over", parry: "crown", back: 0.1, force: 1, after: "press", chain: true },
@@ -936,7 +965,7 @@ var SCRIPT = [
   { act: "glance", by: "A", cut: "diagL", force: 0.6 },
   { act: "apart", dist: 2.7, guard: { A: "pflug", B: "tag" } },
   { act: "circle", dur: 1.8, dir: -1, dist: 2.45, guard: { A: "pflug", B: "high" } },
-  { t: 49.2, act: "finish", by: "A" },
+  { act: "finish", by: "A" },
   { act: "end", dur: 1.2 }
 ];
 var STYLE = { A: { cut: { diagR: 3, diagL: 2, over: 1, low: 2, lowL: 1, thrust: 4 }, start: 0.35, len: [1, 2], guards: ["pflug", "alber", "ochs", "pflug", "tagL", "pflugL"] }, B: { cut: { diagR: 4, diagL: 4, over: 4, low: 2, lowL: 1, thrust: 1 }, start: 0.65, len: [1, 3], guards: ["tag", "high", "tag", "ochs", "tagL", "tail"] } };
@@ -1008,7 +1037,11 @@ D.swing = function(a, t, tc, cut, key, o = {}) {
   const C = CUT[cut];
   a.sword.add(t, ...this.cur(a, t));
   const W = tc - t - C.s;
-  a.key(t + Math.max(0.12, W * (o.lag || 0.92)), o.wind || C.wind[0]);
+  {
+    const T = t + Math.max(0.12, W * (o.lag || 0.92));
+    this.via(a, t, T, o.wind || C.wind[0]);
+    a.key(T, o.wind || C.wind[0]);
+  }
   a.key(tc - C.s * (o.m || (/low/.test(cut) ? 0.52 : 0.46)), C.mid);
   return key;
 };
@@ -1095,6 +1128,10 @@ D.act_cut = function(t, c4) {
 };
 D.recover = function(f, t, dur, g) {
   g = g || STYLE[f.id].guards[Math.floor(this.rand() * 3)];
+  {
+    const l = f.sword.k[f.sword.k.length - 1];
+    if (l && l.t > t - 0.3) this.via(f, Math.min(l.t, t + dur), t + dur, GUARD[g]);
+  }
   f.key(t + dur, GUARD[g], { still: 1 });
   f.plan.guard = g;
   f.name = GUARD_NAME[g];
@@ -1143,7 +1180,7 @@ D.bind = function(tc, c4, a, d, M, ct) {
   ct.t1 = tc + T;
   ct.kind = "bind";
   const n = Math.max(3, Math.round(T / 0.42)), mid = v2().copy(M.C);
-  const ra0 = a.plan.r.slice(), rd0 = d.plan.r.slice(), dx = rd0[0] - ra0[0], dz = rd0[1] - ra0[1], L = Math.hypot(dx, dz), u = [dx / L, dz / L], cx = (ra0[0] + rd0[0]) / 2, cz = (ra0[1] + rd0[1]) / 2, half = 0.56;
+  const ra0 = a.plan.r.slice(), rd0 = d.plan.r.slice(), dx = rd0[0] - ra0[0], dz = rd0[1] - ra0[1], L = Math.hypot(dx, dz), u = [dx / L, dz / L], cx = (ra0[0] + rd0[0]) / 2, cz = (ra0[1] + rd0[1]) / 2, half = 0.62;
   const pa = [cx - u[0] * half, cz - u[1] * half, 0], pd = [cx + u[0] * half, cz + u[1] * half, 0];
   pa[2] = this.yawTo(pa, pd);
   pd[2] = this.yawTo(pd, pa);
@@ -1273,7 +1310,7 @@ D.act_apart = function(t, c4) {
 D.act_pommel = function(t, c4) {
   const a = this.f(c4.by), d = a.foe;
   t = this.free(t);
-  const tc = Math.max(t + 0.4, (a.plan.footT || 0) + 0.3, t + 0.34 + Math.max(0, this.dist() - 1.1) * 0.55), rd = d.root.at(tc, []), aim = out(0.085, 1.585, 0.125, rd, v2()), y = rd[2] + Math.PI, L = nrm([0.3, 0.62, -0.72]), s = Math.sin(y), q = Math.cos(y), wd = v2(-L[0] * q + L[2] * s, L[1], L[0] * s + L[2] * q), P = v2().copy(aim).addScaledVector(wd, 0.235 + 4e-3), h = [0.05, 0.5], ra = [P.x - (-h[0] * q + h[1] * s), P.z - (h[0] * s + h[1] * q), y];
+  const tc = Math.max(t + 0.4, (a.plan.footT || 0) + 0.3, t + 0.34 + Math.max(0, this.dist() - 1.1) * 0.55), rd = d.root.at(tc, []), aim = out(0.085, 1.585, 0.125, rd, v2()), y = rd[2] + Math.PI, L = nrm([0.3, 0.62, -0.72]), s = Math.sin(y), q = Math.cos(y), wd = v2(-L[0] * q + L[2] * s, L[1], L[0] * s + L[2] * q), P = v2().copy(aim).addScaledVector(wd, 0.235 + 4e-3), h = [0.05, 0.6], ra = [P.x - (-h[0] * q + h[1] * s), P.z - (h[0] * s + h[1] * q), y];
   {
     const go = Math.hypot(ra[0] - a.plan.r[0], ra[1] - a.plan.r[1]), du = 0.3 + go * 0.5;
     this.moveTo(a, tc + 0.01 - du, du, ra, "gather", 1);
@@ -1456,27 +1493,27 @@ D.next = function() {
     const k = r();
     m.fights = m.fights || 0;
     if (tired > 0.62 && k < 0.6) {
-      this.act({ act: "rest", dur: 2.4 + 1.6 * r(), roll: r() < 0.5 ? "B" : "A" });
+      this.act({ act: "rest", dur: 1.5 + 0.9 * r(), roll: r() < 0.5 ? "B" : "A" });
       return true;
     }
-    this.act({ act: "circle", dur: (1 + Math.floor(r() * 3)) * 0.98, dir: r() < 0.62 ? m.dir = m.dir || 1 : m.dir = -(m.dir || 1), dist: 2.45 + 0.4 * r(), guard: { A: g("A"), B: g("B") } });
+    this.act({ act: "circle", dur: (1 + Math.floor(r() * 2)) * 0.98, dir: r() < 0.62 ? m.dir = m.dir || 1 : m.dir = -(m.dir || 1), dist: 2.45 + 0.4 * r(), guard: { A: g("A"), B: g("B") } });
     return true;
   }
-  if (m.calm < 2 && r() < 0.42) {
+  if (m.calm < 2 && r() < 0.26) {
     m.calm++;
     if (r() < 0.5) this.act({ act: "feint", by: r() < 0.6 ? "B" : "A", cut: ["diagR", "diagL", "over", "low"][Math.floor(r() * 4)], back: 0.26 + 0.2 * r() });
-    else this.act({ act: "wait", dur: 0.5 + r() * 0.9 });
+    else this.act({ act: "wait", dur: 0.3 + r() * 0.4 });
     return true;
   }
   m.calm = 0;
   m.fights = (m.fights || 0) + 1;
   let by = r() < STYLE.A.start ? "A" : "B";
-  const Q2 = [], n = 1 + Math.floor(r() * r() * 5.2 + (m.fights % 4 === 0 ? 2 : 0)), of = { A: "B", B: "A" };
+  const Q2 = [], n = 2 + Math.floor(r() * r() * 4.6 + (m.fights % 4 === 0 ? 2 : 0)), of = { A: "B", B: "A" };
   if (ex2 > 2.35) Q2.push({ act: "apart", dist: 2.18 + 0.1 * r() });
   let prev = null;
   if (m.fights % 9 === 0) {
     const w2 = r() < 0.5 ? "A" : "B";
-    m.queue = [{ act: "circle", dur: 1, dir: 1, dist: 2.45, guard: { [w2]: "pflug", [of[w2]]: "high" } }, { act: "finish", by: w2, resume: 1 }, { act: "rest", dur: 2.2 }];
+    m.queue = [{ act: "circle", dur: 1, dir: 1, dist: 2.45, guard: { [w2]: "pflug", [of[w2]]: "high" } }, { act: "finish", by: w2, resume: 1 }, { act: "rest", dur: 1.5 }];
     return this.next();
   }
   for (let i = 0; i < n; i++) {
@@ -1493,7 +1530,7 @@ D.next = function() {
       break;
     }
     if (last2 && k < 0.42 && cut !== "low" && cut !== "lowL") {
-      Q2.push({ act: "cut", by, cut: r() < 0.6 ? "thrust" : "diagR", parry: null, back: 0, force: 0.7, after: "bind", hold: 1.3 + 1.5 * r(), chain });
+      Q2.push({ act: "cut", by, cut: r() < 0.6 ? "thrust" : "diagR", parry: null, back: 0, force: 0.7, after: "bind", hold: 1 + 1 * r(), chain });
       if (r() < 0.3) Q2.push({ act: "pommel", by: r() < 0.7 ? "B" : "A", force: 0.85 });
       else Q2.push({ act: "shove" });
       break;
@@ -1536,6 +1573,70 @@ D.rotate = function(f, w2) {
   f.P.sub(piv).applyQuaternion(dq).add(piv);
   f.Q.premultiply(dq);
 };
+var oc = v2();
+var ow = v2();
+var oX = v2();
+var oZ = v2();
+var oP = v2();
+var oD = v2();
+var oL = v2();
+D.clear = function(f, dt) {
+  const T = f.caps[0], H = f.caps[1];
+  if (!T) return;
+  oD.set(0, 1, 0).applyQuaternion(f.Q);
+  oX.set(1, 0, 0).applyQuaternion(f.quat[3]);
+  oZ.set(0, 0, 1).applyQuaternion(f.quat[3]);
+  oc.copy(f.own);
+  const W = f.o.wide, half = f.left.at(this.t, [0])[0];
+  for (let k = 0; k < 4; k++) {
+    let moved = 0;
+    oP.copy(f.P).add(oc);
+    for (const s of [SW.right, half > 0.5 ? SW.right : SW.left, half > 0.5 ? 0.3 : SW.pommel]) {
+      ow.copy(oP).addScaledVector(oD, s);
+      const u = cl2((ow.y - T.a.y) / (T.b.y - T.a.y), 0, 1), top = 1 - ss2(T.b.y + 0.1, T.b.y + 0.26, ow.y), a = 0.17 * W + 0.055, b = 0.15 * W + (s === SW.pommel ? 0.025 : s === SW.left ? 0.125 : 0.095);
+      ow.sub(oL.copy(T.a).lerp(T.b, u));
+      const x = ow.dot(oX), z = ow.dot(oZ);
+      if (top > 0 && Math.abs(x) < a) {
+        const need = (b * Math.sqrt(1 - (x / a) ** 2) - z) * top;
+        if (need > 0) {
+          oc.addScaledVector(oZ, Math.min(0.3, need));
+          oP.copy(f.P).add(oc);
+          moved = Math.max(moved, need);
+        }
+      }
+    }
+    for (const c4 of f.caps) {
+      if (/arm/.test(c4.n)) continue;
+      const head = c4.n === "head", rad = c4.n === "torso" ? c4.r * 0.92 : c4.r;
+      oL.subVectors(c4.b, c4.a);
+      const l = oL.length();
+      oL.multiplyScalar(1 / l);
+      near(oP, oD, head ? -0.2 : 0.06, BLADE, c4.a, oL, 0, l, RR);
+      const pen = rad + (head ? mix2(0.058, 0.022, ss2(0, 0.1, RR.s)) : 0.014) - RR.d;
+      if (pen > 0 && RR.d > 1e-5) {
+        ow.set(RR.x / RR.d, RR.y / RR.d, RR.z / RR.d);
+        if (head) {
+          ow.y = Math.max(0, ow.y);
+          ow.normalize();
+        }
+        oc.addScaledVector(ow, Math.min(0.2, pen));
+        oP.copy(f.P).add(oc);
+        moved = Math.max(moved, pen);
+      }
+    }
+    if (moved < 5e-4) break;
+  }
+  const n = oc.length();
+  if (n > 0.34) oc.multiplyScalar(0.34 / n);
+  {
+    ow.subVectors(oc, f.own).multiplyScalar(1 - Math.exp(-dt * 90));
+    const m = ow.length(), lim = 6.5 * dt;
+    if (m > lim) ow.multiplyScalar(lim / m);
+    f.own.add(ow);
+  }
+  f.P.add(f.own);
+  f.own.multiplyScalar(Math.exp(-dt * 7));
+};
 D.step = function(dt = STEP) {
   const A = this.A, B = this.B;
   this.n++;
@@ -1548,6 +1649,9 @@ D.step = function(dt = STEP) {
     f.raw(t, f.P, f.Q, dt);
     f.off.multiplyScalar(Math.exp(-dt * 9));
     this.rotate(f, f.off);
+    f.shy.multiplyScalar(Math.exp(-dt * 9));
+    f.P.add(f.shy);
+    this.clear(f, dt);
     f.tidy(t);
     f.feet(t, dt);
     f.tired = Math.max(0, f.tired - dt * 0.012);
@@ -1567,12 +1671,32 @@ D.step = function(dt = STEP) {
       if (c4.n === "forearm" && C) continue;
       const d = bladeOf(f, tA), L = v2().subVectors(c4.b, c4.a), l = L.length();
       L.multiplyScalar(1 / l);
-      near(f.P, d, 0.1, BLADE, c4.a, L, 0, l, RR);
-      const pen = c4.r + 6e-3 - RR.d;
+      near(f.P, d, SW.pommel, BLADE, c4.a, L, 0, l, RR);
+      const pen = c4.r + 0.012 - RR.d;
       if (pen > 0 && RR.d > 1e-5) {
         f.metric.body = Math.max(f.metric.body, pen);
         nn.set(RR.x / RR.d, RR.y / RR.d, RR.z / RR.d);
-        this.turn(f, RR.s, v2().copy(nn), Math.min(0.05, pen));
+        const e = Math.min(0.12, pen), k_ = ss2(0.1, 0.34, RR.s);
+        this.turn(f, RR.s, v2().copy(nn), e * k_);
+        nn.multiplyScalar(e * (1 - k_));
+        f.shy.add(nn);
+        f.P.add(nn);
+      }
+    }
+  }
+  for (const [f, o] of [[A, B], [B, A]]) for (const a of f.caps) {
+    if (a.n !== "forearm") continue;
+    const d = v2().subVectors(a.b, a.a), m = d.length();
+    d.multiplyScalar(1 / m);
+    for (let i = 0; i < 2; i++) {
+      const c4 = o.caps[i], L = v2().subVectors(c4.b, c4.a), l = L.length();
+      L.multiplyScalar(1 / l);
+      near(a.a, d, 0, m, c4.a, L, 0, l, RR);
+      const pen = c4.r + a.r * 0.9 - RR.d;
+      if (pen > 0 && RR.d > 1e-5) {
+        nn.set(RR.x, RR.y, RR.z).multiplyScalar(Math.min(0.03, pen * 0.6) / RR.d);
+        f.shy.add(nn);
+        f.P.add(nn);
       }
     }
   }
@@ -1615,6 +1739,16 @@ D.step = function(dt = STEP) {
     if (!C && sd < th * 0.5 && (!this.scrape || t - this.scrape > 0.25)) {
       this.scrape = t;
       this.event({ kind: "scrape", x: A.P.x + da.x * sA, y: A.P.y + da.y * sA, z: A.P.z + da.z * sA, k: 0.3 });
+    }
+  }
+  {
+    const a = A.S, b = B.S, x = b.px.x - a.px.x, z = b.pz.x - a.pz.x, l = Math.hypot(x, z) || 1e-3, o = 0.94 - 0.24 * Math.max(A.kneel.at(t, [0])[0], B.kneel.at(t, [0])[0]) - l;
+    if (o > -0.05) {
+      const g = (o + 0.05) * (1 - Math.exp(-dt * 22)) * 0.5 / l;
+      a.px.x -= x * g;
+      a.pz.x -= z * g;
+      b.px.x += x * g;
+      b.pz.x += z * g;
     }
   }
   A.solve(t, dt, B);
@@ -3003,6 +3137,7 @@ var Effects = class {
 // stage.js
 var v3 = new THREE6.Vector3();
 var w = new THREE6.Vector3();
+var PACE = 1.35;
 var Stage = class {
   constructor(o = {}) {
     this.o = o;
@@ -3071,9 +3206,9 @@ var Stage = class {
       s *= 0.28 + 0.72 * Math.max(0, 1 - this.slow / 0.22);
     }
     const D2 = this.sim;
-    this.acc += Math.min(dt, 0.1) * s;
+    this.acc += Math.min(dt, 0.1) * s * PACE;
     let n = 0;
-    while (this.acc >= STEP && n < 14) {
+    while (this.acc >= STEP && n < 24) {
       this.acc -= STEP;
       n++;
       D2.step();
@@ -3092,7 +3227,7 @@ var Stage = class {
         this.br[id] = b;
       }
     }
-    if (n >= 14) this.acc = 0;
+    if (n >= 24) this.acc = 0;
     this.alpha = this.acc / STEP;
     this.pose(this.alpha);
     this.finish();

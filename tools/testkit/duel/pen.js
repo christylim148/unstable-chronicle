@@ -1,0 +1,11 @@
+// what passes through what in the pose that is really drawn (after every correction)
+import { Duel, SCRIPT } from '/home/user/unstable/library/web/duel/fight.js'; import { BI, near, BLADE } from '/home/user/unstable/library/web/duel/sim.js'; import { Vector3 as V } from 'three';
+const mode = process.argv[2] || 'script', T = +process.argv[3] || 62, seed = +process.argv[4] || 7, D = new Duel({ script: mode === 'script' ? SCRIPT : null, seed, dist: 2.9, axis: mode === 'script' ? null : Math.PI }), S = {}, R = {}, L = new V(), M = new V(), d = new V(); let n = 0;
+const put = (k, x, extra) => { if (x > .004) { const s = S[k] || (S[k] = { max: 0, n: 0, at: '' }); if (x > .015) s.n++; if (x > s.max) { s.max = x; s.at = D.t.toFixed(2) + ' ' + D.now.name + (extra || ''); } } };
+const seg = (a, b, r, c, e, q) => { L.subVectors(b, a); const l = L.length() || 1e-6; L.multiplyScalar(1 / l); M.subVectors(e, c); const m = M.length() || 1e-6; M.multiplyScalar(1 / m); near(a, L, 0, l, c, M, 0, m, R); return r + q - R.d; };
+const RAD = .9; // the plates are a little inside the capsules
+let far = 0, jump = 0; const pq = {}, tipPrev = {};
+while (D.t < T && !D.over()) { D.step(); n++; for (const [f, o] of [[D.A, D.B], [D.B, D.A]]) { d.set(0, 1, 0).applyQuaternion(f.Q); const h = new V().copy(f.P).addScaledVector(d, -.2), t = new V().copy(f.P).addScaledVector(d, BLADE); for (const c of o.caps) put('sword>' + c.n, seg(h, t, .008, c.a, c.b, c.r * RAD)); for (const c of f.caps) if (!/arm/.test(c.n)) put('own sword>' + c.n, seg(new V().copy(f.P).addScaledVector(d, .06), t, .008, c.a, c.b, c.r * RAD * (c.n === 'torso' ? .92 : 1)));
+    if (f === D.A) for (const c of f.caps) for (const e of o.caps) put('body ' + [c.n, e.n].sort().join('-'), seg(c.a, c.b, c.r * RAD, e.a, e.b, e.r * RAD)); for (const c of f.caps) if (c.n === 'forearm') put('own forearm>torso', seg(c.a, c.b, c.r * .7, f.caps[0].a, f.caps[0].b, f.caps[0].r * .8));
+    const e = f.id; if (tipPrev[e]) { const vv = t.clone().sub(tipPrev[e]); if (pq[e]) jump = Math.max(jump, vv.distanceTo(pq[e]) * 120); pq[e] = vv; } tipPrev[e] = t; } }
+console.log('==', mode, seed, 'grip', 'tip jerk', jump.toFixed(1)); for (const k in S) if (S[k].max > .012) console.log(k.padEnd(28), (S[k].max * 100).toFixed(1) + ' cm', 'over 1.5 cm', (S[k].n / n * 100).toFixed(1) + '% of the time', S[k].at);
