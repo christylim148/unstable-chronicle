@@ -1,6 +1,6 @@
 // Weather, hour and lamps -> light. All changes are slow: the room breathes from one state to the next.
 import * as THREE from 'three';
-export const DEFAULT_STATE = { weather: 'drizzle', hour: 17.2, sun: 1, lamps: { table: 1, ceiling: .6, corner: 1 }, warmth: 0, vol: { master: .8, rain: .5, birds: .35, room: .4 }, motion: 'full', sound: true };
+export const DEFAULT_STATE = { weather: 'drizzle', hour: 17.2, sun: 1, lamps: { table: 1, ceiling: .6, corner: 1 }, warmth: 0, vol: { master: .8, rain: .5, birds: .35, room: .4, music: .5 }, motion: 'full', sound: true };
 const mix = (a, b, t) => a + (b - a) * t, cl = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), ss = (a, b, x) => { x = cl((x - a) / (b - a)); return x * x * (3 - 2 * x); };
 // hour: [sun strength, sun colour, sky strength, sky colour, elevation shift, outside brightness, outside colour, saturation]
 const DAY = [

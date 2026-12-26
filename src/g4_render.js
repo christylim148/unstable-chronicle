@@ -202,8 +202,10 @@ function updateCamera(snap) {
 const SX = x => R.W / 2 + (x - G.cam.x) * R.s;
 const SY = y => R.H / 2 - (y - G.cam.y) * R.s;
 function spr(key, x, y, w, h, o) {
-  const m = R.map[key]; if (!m || !R.atlas) return;
+  let m = R.map[key]; if (!m || !R.atlas) return;
   const g = R.g;
+  // an animated block: which frame of its strip (one Minecraft tick = three of ours)
+  if (m.length > 4) { const f = Math.floor(G.tick / 3 / m[5]); m = [m[0], m[1] + (m[6] ? m[6][f % m[6].length] : f % m[4]) * m[3], m[2], m[3]]; }
   if (o && (o.rot || o.flip)) {
     g.save(); g.translate(x + w / 2, y + h / 2); if (o.rot) g.rotate(o.rot); if (o.flip) g.scale(-1, 1);
     g.drawImage(R.atlas, m[0], m[1], m[2], m[3], -w / 2, -h / 2, w, h); g.restore();

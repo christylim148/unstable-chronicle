@@ -91,6 +91,8 @@ reg('portal', { tex: 'b:nether_portal_0', deco: true, anim: 32, frames: 'b:nethe
 reg('fire', { tex: 'b:fire_0', deco: true, anim: 16, frames: 'b:fire_' });
 Object.assign(BL[BID.lava], { anim: 10, frames: 'b:lava_', slow: 3 }); Object.assign(BL[BID.water], { anim: 8, frames: 'b:water_', slow: 3 });
 
+for (let i = 0; i < 16; i++) reg('fire_' + i, { deco: true, anim: 16, frames: 'b:fire_' }); reg('smooth_red_sandstone');
+
 // ===== WORLD =====
 // grid: solid blocks; bg: background walls (not solid, drawn darker); deco: plants and props in front (not solid)
 const W = { grid: new Uint16Array(CFG.COLS * CFG.ROWS), bg: new Uint16Array(CFG.COLS * CFG.ROWS), deco: new Uint16Array(CFG.COLS * CFG.ROWS),

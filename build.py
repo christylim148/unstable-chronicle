@@ -412,7 +412,9 @@ for n in ['brewing_stand', 'brewing_stand_base', 'pointed_dripstone_up_frustum',
 for n in ['stone_sword', 'stone_axe', 'stone_pickaxe', 'iron_axe', 'iron_sword', 'diamond_axe', 'diamond_sword', 'gunpowder', 'slime_ball', 'honey_bottle', 'snowball', 'saddle', 'mutton', 'apple', 'enchanted_book', 'name_tag', 'melon_slice', 'gold_ingot', 'iron_ingot', 'stick', 'egg', 'tropical_fish', 'leather_boots', 'bone', 'bowl', 'lily_pad_dummy', 'pufferfish', 'string', 'iron_chestplate', 'diamond_chestplate', 'raw_iron']:
     if not n.endswith('_dummy'): items['i:' + n] = tex('item/' + n)
 # episode 13: a chicken and a sheep from the side, a cake, a fish and a book
-ck = tex('entity/chicken/chicken_temperate'); c3 = Image.new('RGBA', (15, 15), (0, 0, 0, 0)); c3.paste(ck.crop((0, 15, 6, 23)).rotate(90, expand=True), (6, 5)); c3.paste(ck.crop((0, 3, 3, 9)), (3, 0)); c3.paste(ck.crop((14, 2, 16, 4)), (1, 2)); c3.paste(ck.crop((26, 3, 29, 8)), (8, 10)); items['x:chicken'] = c3
+ck = tex('entity/chicken/chicken_temperate'); c3 = Image.new('RGBA', (15, 15), (0, 0, 0, 0)); c3.paste(ck.crop((0, 15, 6, 23)).rotate(90, expand=True), (6, 5)); c3.paste(ck.crop((0, 3, 3, 9)), (3, 0)); c3.paste(ck.crop((14, 2, 16, 4)), (1, 2)); 
+for lx in (8, 11): c3.paste(ck.crop((36, 3, 37, 7)), (lx + 1, 11)); c3.paste(ck.crop((32, 0, 35, 1)), (lx - 1, 14))
+items['x:chicken'] = c3
 sh = tex('entity/sheep/sheep'); sw = tex('entity/sheep/sheep_wool'); s3 = Image.new('RGBA', (24, 22), (0, 0, 0, 0))
 for lx in (6, 17): s3.paste(sh.crop((0, 20, 4, 32)), (lx, 10))
 s3.paste(sw.crop((28, 14, 34, 30)).rotate(90, expand=True).resize((18, 9), 0), (5, 3)); s3.paste(sh.crop((0, 8, 8, 14)), (0, 1)); items['x:sheep'] = s3
@@ -627,7 +629,19 @@ items['x:wither_skeleton'] = biped('entity/skeleton/wither_skeleton')
 items['x:skeleton'] = biped('entity/skeleton/skeleton', None); items['x:bogged'] = biped('entity/skeleton/bogged', 'entity/skeleton/bogged_overlay'); items['x:zombie'] = biped('entity/zombie/zombie', None, 4); items['x:drowned'] = biped('entity/zombie/drowned', 'entity/zombie/drowned_outer_layer', 4)
 # end crystal: base, glass cubes and core; and the pieces of the dragon (side view), put together by the game
 cb = tex('entity/end_crystal/end_crystal'); ec = Image.new('RGBA', (16, 22), (0, 0, 0, 0)); ec.paste(cb.crop((12, 28, 24, 32)), (2, 18))
-q = cb.crop((40, 8, 48, 16)); ec.paste(q, (4, 7)); g1 = cb.crop((8, 8, 16, 16)).resize((12, 12), 0); ec.alpha_composite(g1, (2, 5)); g2 = cb.crop((8, 8, 16, 16)).resize((11, 11), 0).rotate(45, expand=True, resample=0); ec.alpha_composite(g2.resize((16, 16), 0), (0, 3)); items['x:crystal'] = ec
+items['x:crystal'] = tex('item/end_crystal')          # in lists; in the world the game turns the real cubes (the 26.3 texture is 128 x 64: 16 px per face)
+items['x:cr_glass'] = cb.crop((16, 16, 32, 32)); items['x:cr_base'] = cb.crop((0, 56, 24, 64))
+for n, (qx, qy) in enumerate([(80, 0), (96, 0), (64, 16), (80, 16), (96, 16), (112, 16)]): items['x:cr_core%d' % n] = cb.crop((qx, qy, qx + 16, qy + 16))
+items['x:cr_beam'] = tex('entity/end_crystal/end_crystal_beam').crop((0, 0, 16, 64))
+# blocks whose texture is a cut-out sheet for a small model: put together the way the model shows them from the side
+def model(name, L):
+    t = tex('block/' + name); im = Image.new('RGBA', (16, 16), (0, 0, 0, 0))
+    for box, x, y in L: im.alpha_composite(t.crop(box), (x, y))
+    items['b:' + name] = im
+model('end_rod', [((0, 0, 2, 15), 7, 0), ((2, 6, 6, 7), 6, 15)]); model('iron_chain', [((0, 0, 3, 16), 6, 0), ((3, 0, 6, 16), 6, 0)])
+model('lightning_rod', [((0, 4, 2, 16), 7, 4), ((0, 0, 4, 4), 6, 0)]); model('white_candle', [((0, 8, 2, 14), 7, 10), ((0, 5, 1, 6), 7, 9)]); model('heavy_core', [((0, 8, 8, 16), 4, 8)]); items['i:heavy_core'] = items['x:heavy_core']
+items['b:bell_side'] = tex('item/bell')
+if 'b:attached_pumpkin_stem' in items: items['b:attached_pumpkin_stem'] = tint(items['b:attached_pumpkin_stem'], (0xE0, 0xC7, 0x1C))
 dr = tex('entity/enderdragon/dragon'); items['x:dragon_body'] = dr.crop((0, 64, 64, 88)); items['x:dragon_neck'] = dr.crop((192, 114, 202, 124)); items['x:dragon_wing'] = dr.crop((0, 88, 56, 144)); items['x:dragon_wing2'] = dr.crop((0, 144, 56, 200))
 dh = Image.new('RGBA', (32, 21), (0, 0, 0, 0)); dh.paste(dr.crop((112, 46, 128, 62)), (16, 0)); dh.paste(dr.crop((176, 60, 192, 65)), (0, 9)); dh.paste(dr.crop((176, 81, 192, 85)), (1, 15)); de = tex('entity/enderdragon/dragon_eyes').crop((112, 46, 128, 62)); dh.alpha_composite(de, (16, 0)); items['x:dragon_head'] = dh
 # chest minecart: the chest in its cart
@@ -668,6 +682,25 @@ for n in ['wither_rose_dummy', 'crossbow_standby', 'dried_ghast_dummy', 'quartz'
 items['x:wither_skull_blue'] = tex('entity/wither/wither_invulnerable').crop((8, 43, 16, 51))
 items['x:wither_skull'] = tex('entity/wither/wither').crop((8, 43, 16, 51))
 
+# ---------- names the levels ask for that had no picture (they were drawn as nothing) ----------
+for n in ['brown_wool', 'furnace_front_on', 'crimson_nylium_side', 'nether_quartz_ore', 'nether_wart_stage2', 'oxeye_daisy', 'sweet_berry_bush_stage1', 'cave_vines_plant', 'dried_ghast_hydration_0_north']: items.setdefault('b:' + n, tex('block/' + n))
+items['b:decorated_pot_side'] = tex('entity/decorated_pot/decorated_pot_side'); items['b:smooth_quartz'] = tex('block/quartz_block_bottom'); items['b:snow_block'] = tex('block/snow'); items['b:smooth_red_sandstone'] = tex('block/red_sandstone_top')
+items['b:chain'] = items['b:iron_chain']; items['b:campfire'] = items['b:campfire_lit']; items['b:glass_pane'] = items['b:glass']; items['b:water_still'] = items['b:water']
+lp = tint(tex('block/lily_pad'), (0x20, 0x80, 0x30)); lq = Image.new('RGBA', (16, 16), (0, 0, 0, 0)); lq.paste(lp.resize((16, 4), 0), (0, 12)); items['b:lily_pad'] = lq          # seen from the side it lies flat on the water
+rp = tex('block/repeater'); rq = Image.new('RGBA', (16, 16), (0, 0, 0, 0)); rq.paste(rp.resize((16, 3), 0), (0, 13)); rt = tex('block/redstone_torch').crop((7, 6, 9, 12)); rq.alpha_composite(rt, (3, 8)); rq.alpha_composite(rt, (10, 8)); items['b:repeater'] = rq
+sw = tex('block/stone_bricks'); wq = Image.new('RGBA', (16, 16), (0, 0, 0, 0)); wq.paste(sw.crop((0, 2, 16, 16)), (0, 2)); wq.paste(sw.crop((4, 0, 12, 16)), (4, 0)); items['b:stone_brick_wall'] = wq
+sf = Image.new('RGBA', (16, 16), (0, 0, 0, 0)); sf.alpha_composite(tex('block/sunflower_top')); sf.alpha_composite(tex('block/sunflower_front')); items['b:sunflower_top'] = sf
+for n in ['cornflower', 'oxeye_daisy', 'poppy', 'lever']: items.setdefault('i:' + n, tex('block/' + n))
+items['i:noteblock'] = tex('block/note_block'); items['i:lantern'] = tex('item/lantern'); items['i:happy_ghast_spawn_egg'] = tex('item/happy_ghast_spawn_egg'); items['i:ender_chest'] = items['x:ender_chest']; items['p:glint'] = tex('particle/glitter_4'); items['p:firework'] = tex('particle/spark_3')
+
+# ---------- animated blocks: the strip stays whole in the atlas; the map entry names one frame, how many there are, how long each lasts and in which order ----------
+strip = {}
+for k, im in items.items():
+    if k[:2] != 'b:' or im.height <= im.width or im.height % im.width: continue
+    n = im.height // im.width; mc = os.path.join(TEX, 'block', k[2:] + '.png.mcmeta'); an = json.load(open(mc)).get('animation', {}) if os.path.exists(mc) else None
+    if an is None: print('tall but not animated:', k, im.size); continue
+    fr = [f if isinstance(f, int) else f['index'] for f in an.get('frames', [])]; strip[k] = [n, max(1, int(an.get('frametime', 1)))] + ([fr] if fr else [])
+
 # ---------- pack (shelf packer, 1px gutter with edge extrusion) ----------
 W = 1024
 order = sorted(items.items(), key=lambda kv: (-kv[1].height, kv[0]))
@@ -685,6 +718,7 @@ for k, (px, py, w, h) in placed.items():
     atlas.alpha_composite(im.crop((0, 0, w, 1)), (px, py - 1)); atlas.alpha_composite(im.crop((0, h - 1, w, h)), (px, py + h))
     atlas.alpha_composite(im.crop((0, 0, 1, h)), (px - 1, py)); atlas.alpha_composite(im.crop((w - 1, 0, w, h)), (px + w, py))
 
+for k, a in strip.items(): placed[k] = placed[k][:2] + (placed[k][2], placed[k][2]) + tuple(a)
 def uri(im, fmt='PNG'):
     b = io.BytesIO(); im.save(b, fmt, optimize=True); return 'data:image/png;base64,' + base64.b64encode(b.getvalue()).decode()
 def furi(path):

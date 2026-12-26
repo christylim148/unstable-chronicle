@@ -226,12 +226,20 @@ function cartTick() {
 function drawCarts(front) { const q = G.carts, s = R.s; for (const c of q.L) { if (c.dead || (c.z > 0.62) !== front) continue; const w = 42 * s, x = SX(c.x0 + c.dx), y = SY(c.y0 + c.dy); if (x < -w || x > R.W + w) continue; spr('x:chest_minecart', x - w / 2, y - w / 2, w, w, { rot: c.a + c.dx * 0.012 + (c.sh > 0 ? (c.sh % 2 ? 0.12 : -0.12) : 0) }); } }
 // ---------- end crystals and the dragon ----------
 const crystal = (x, y, o) => { const q = Object.assign({ x, y, t: randInt(0, 200) }, o || {}); G.crystals.push(q); return q; };
+// the crystal as the game itself turns it: glass, glass and core, each cube tilted by 60 degrees and turning inside the last one
+const CRM = (() => { const mul = (a, b) => { const o = new Array(9); for (let i = 0; i < 3; i++) for (let j = 0; j < 3; j++) o[i * 3 + j] = a[i * 3] * b[j] + a[i * 3 + 1] * b[3 + j] + a[i * 3 + 2] * b[6 + j]; return o; }, ry = a => { const c = Math.cos(a), s = Math.sin(a); return [c, 0, s, 0, 1, 0, -s, 0, c]; }, k = Math.SQRT1_2, c = 0.5, s = Math.sin(Math.PI / 3), t = 1 - c, tilt = [t * k * k + c, -s * k, t * k * k, s * k, c, -s * k, t * k * k, s * k, t * k * k + c]; return { mul, ry, tilt }; })();
+const CRF = [[[1, 0, 0], [0, 0, -1], [0, 1, 0]], [[-1, 0, 0], [0, 0, 1], [0, 1, 0]], [[0, 0, 1], [1, 0, 0], [0, 1, 0]], [[0, 0, -1], [-1, 0, 0], [0, 1, 0]], [[0, 1, 0], [1, 0, 0], [0, 0, -1]], [[0, -1, 0], [1, 0, 0], [0, 0, 1]]];   // normal, right, up
+function crystalAt(x, y, e, a) {   // x, y: centre on the screen; e: edge of the outer cube in pixels; a: angle
+  const g = R.g, { mul, ry, tilt } = CRM, m1 = mul(ry(a), tilt), m2 = mul(mul(m1, tilt), ry(a)), m3 = mul(mul(m2, tilt), ry(a)), ap = (m, v) => [m[0] * v[0] + m[1] * v[1] + m[2] * v[2], m[3] * v[0] + m[4] * v[1] + m[5] * v[2], m[6] * v[0] + m[7] * v[1] + m[8] * v[2]];
+  const cube = (m, e, key, front, dim) => CRF.forEach((F, i) => { const n = ap(m, F[0]); if ((n[2] > 0) !== front) return; const r = ap(m, F[1]), u = ap(m, F[2]), q = R.map[typeof key === 'string' ? key : key(i)], h = e / 2; g.save(); g.transform(r[0] * e / 16, -r[1] * e / 16, -u[0] * e / 16, u[1] * e / 16, x + (n[0] - r[0] + u[0]) * h, y - (n[1] - r[1] + u[1]) * h); g.drawImage(R.atlas, q[0], q[1], 16, 16, 0, 0, 16, 16); if (dim) { g.fillStyle = `rgba(40,0,50,${(0.42 * (1 - Math.max(0, n[1] * 0.55 + n[2] * 0.6))).toFixed(2)})`; g.fillRect(0, 0, 16, 16); } g.restore(); });
+  const sm = g.imageSmoothingEnabled; g.imageSmoothingEnabled = false; cube(m1, e, 'x:cr_glass', false); cube(m2, e * 0.875, 'x:cr_glass', false); cube(m3, e * 0.766, i => 'x:cr_core' + i, true, true); cube(m2, e * 0.875, 'x:cr_glass', true); cube(m1, e, 'x:cr_glass', true); g.imageSmoothingEnabled = sm;
+}
+function crystalBeam(x0, y0, x1, y1, w) { const g = R.g, m = R.map['x:cr_beam'], L = Math.hypot(x1 - x0, y1 - y0); if (!m || L < 2) return; const k = w / 16, len = 64 * k, o = (G.tick * 1.4 * k) % len; g.save(); g.translate(x0, y0); g.rotate(Math.atan2(y1 - y0, x1 - x0) - Math.PI / 2); g.beginPath(); g.rect(-w, 0, w * 2, L); g.clip(); { const gr = g.createLinearGradient(-w * 0.7, 0, w * 0.7, 0); gr.addColorStop(0, 'rgba(210,150,255,0)'); gr.addColorStop(0.5, 'rgba(245,225,255,.75)'); gr.addColorStop(1, 'rgba(210,150,255,0)'); g.fillStyle = gr; g.fillRect(-w, 0, w * 2, L); } for (let i = -o; i < L; i += len) { g.globalAlpha = 0.9; g.drawImage(R.atlas, m[0], m[1], 16, 64, -w / 2, i, w, len + 0.5); g.globalAlpha = 0.5; g.drawImage(R.atlas, m[0], m[1], 16, 64, -w * 0.28, i, w * 0.56, len + 0.5); } g.restore(); g.globalAlpha = 1; }
 function drawCrystals() {
-  const g = R.g, s = R.s;
-  for (const q of G.crystals) {
-    const w = 34 * s, h = 46 * s, bob = Math.sin((G.tick + q.t) / 14) * 4 * s, x = SX(q.x), y = SY(q.y);
-    if (q.to) { const to = typeof q.to === 'function' ? q.to() : q.to; if (to) { const x1 = SX(to.x), y1 = SY(to.y), n = 26, y0 = y - h * 0.55 + bob; for (let i = 0; i < n; i++) { const t = ((i + G.tick * 0.35) % n) / n; g.fillStyle = `rgba(${230 + 25 * Math.sin(i)},${200},255,${0.55 + 0.35 * Math.sin(i * 2 + G.tick / 5)})`; const k = 5 * s; g.fillRect(x + (x1 - x) * t - k / 2 + Math.sin(i * 1.9) * 2 * s, y0 + (y1 - y0) * t - k / 2, k * 1.6, k); } } }
-    spr('x:crystal', x - w / 2, y - h + bob * 0.4, w, h);
+  const s = R.s; for (const q of G.crystals) {
+    const t = G.tick + q.t, k = Math.sin(t * 0.066) / 2 + 0.5, bob = (k * k + k) * 0.2 * T32, x = SX(q.x), e = T32 * 0.98 * s, base = q.base ? 8 : 0, y = SY(q.y + base + 0.80 * T32 + bob); if (x < -e * 3 && !q.to || x > R.W + e * 3 && !q.to) continue;
+    if (q.to) { const to = typeof q.to === 'function' ? q.to() : q.to; if (to) crystalBeam(x, y, SX(to.x), SY(to.y), 13 * s); }
+    if (q.base) spr('x:cr_base', x - 0.75 * T32 * s, SY(q.y + 0.5 * T32), 1.5 * T32 * s, 0.5 * T32 * s); crystalAt(x, y, e, t * 0.0175);
   }
 }
 function dragonStart(cx, cy, o) { G.dragon = Object.assign({ cx, cy, rx: 13 * T32, ry: 4 * T32, t: 0, x: cx, y: cy, vx: 1, trail: [], bar: { name: 'Ender Dragon', alive: true, health: 1, maxH: 1, totems: 0 }, hot: 0 }, o || {}); return G.dragon; }

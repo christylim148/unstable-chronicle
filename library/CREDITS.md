@@ -1,5 +1,16 @@
 # Credits
 
+## Music
+
+A quiet piano, one piece at a time with long pauses. All four are complete studio recordings released under [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/).
+
+| Piece | Played by | Source |
+|---|---|---|
+| J. S. Bach, Goldberg Variations BWV 988: Aria, Variation 13, Aria da capo | Kimiko Ishizaka | [The Open Goldberg Variations](https://archive.org/details/The_Open_Goldberg_Variations-11823) |
+| F. Chopin, Prelude op. 28 no. 13 | released by Musopen | [The Complete Chopin Collection](https://archive.org/details/musopen-chopin) |
+
+Changes: silence cut at the start, a gentle compressor so that nothing startles, a little less treble, all at -23 LUFS; played at about -33 LUFS.
+
 ## Sound
 
 All recordings are released by their makers under [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) (public domain dedication); no credit is required, it is given with thanks. They were taken from the dataset [FSD50K](https://zenodo.org/records/4060432) (E. Fonseca, X. Favory, J. Pons, F. Font, X. Serra; the collection as such is CC BY 4.0), which records a licence for each clip; the originals are on Freesound. They were cut, cleaned, softened, layered and levelled for this library.

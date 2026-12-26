@@ -5,7 +5,7 @@
 //   snd.play('pageTurn', { vol: 1, pan: 0, rate: 1, dist: 0, delay: 0 })  -> { stop(fadeSeconds) } or null
 //   snd.setMuted(b), snd.suspend(), snd.resume(), snd.outside(0..1) (how far the glass door is open), snd.destroy(), snd.ready (Promise)
 // Options: { ctx } to share the game's AudioContext (then suspend() only fades out and never suspends the context), { auto: false } for no own listeners.
-import { AUDIO } from './audio.js';
+import { AUDIO } from './audio.js'; import { createMusic } from './music.js';
 
 // one-shots: [peak in dBFS at the default volumes, share sent to the room's reverb, random pitch +-, shortest gap in seconds]
 const SHOT = {
@@ -21,13 +21,13 @@ const WEATHER = {
 };
 // bed: [gain, which volume slider, behind the glass (muffled), playback rate of the second copy]
 const BED = { room: [1, 'room', false], leaves: [1, 'room', true], light: [1, 'rain', false], steady: [1, 'rain', false], hush: [1, 'rain', true], crickets: [1, 'birds', true] };
-const BEDS = Object.keys(BED), DEF = { master: .8, rain: .5, birds: .35, room: .4 };
+const BEDS = Object.keys(BED), DEF = { master: .8, rain: .5, birds: .35, room: .4, music: .5 };
 const dB = v => Math.pow(10, v / 20), clamp = (v, a, b) => v < a ? a : v > b ? b : v, rnd = (a, b) => a + Math.random() * (b - a), ramp = (x, a, b) => clamp((x - a) / (b - a), 0, 1);
 const vol = (v, d) => typeof v === 'number' && isFinite(v) ? Math.pow(clamp(v, 0, 1) / d, 1.5) : 1;
 
 export function createLibrarySound(opt) {
   opt = opt || {}; const shared = !!opt.ctx; let ctx = opt.ctx || null, muted = false, away = false, hidden = false, dead = false, on = true, birdTimer = 0, stopTimer = 0, birdsDue = 0;
-  const buf = {}, off = {}, last = {}, hist = {}, bed = {}, cur = { weather: '', hour: -1, master: -1, rain: -1, birds: -1, room: -1, sound: true, k: 0, up: false };
+  const buf = {}, off = {}, last = {}, hist = {}, bed = {}, cur = { weather: '', hour: -1, master: -1, rain: -1, birds: -1, room: -1, music: -1, sound: true, k: 0, up: false }; let music = null;
   let N = null, songs = [], lastSongs = [], bout = null, dropTimer = 0, open = 0;
 
   // ---------- decoding: off line, so that it needs no gesture and Safari stays silent
@@ -65,6 +65,7 @@ export function createLibrarySound(opt) {
     const clip = ctx.createWaveShaper(), c = new Float32Array(2049); for (let i = 0; i < 2049; i++) { const x = i / 1024 - 1, a = Math.abs(x); c[i] = a <= .5 ? x : Math.sign(x) * (.5 + .25 * Math.tanh((a - .5) / .25)); } clip.curve = c;   // untouched below -6 dBFS, never above -2.5: nothing can startle
     const rev = ctx.createConvolver(); rev.normalize = false; rev.buffer = room(); const warm = f('lowpass', 3600, .5);
     N.send.connect(warm); warm.connect(rev); rev.connect(N.master); N.dry.connect(N.master); N.beds.connect(N.master); N.glass.connect(N.beds); N.master.connect(clip); clip.connect(N.out); N.out.connect(opt.destination || ctx.destination);
+    if (!opt.offline && opt.music !== false) music = createMusic({ ctx: () => ctx, node: () => N.dry, send: () => N.send });
     for (const k of BEDS) { const b = bed[k] = { g: g(0), src: null, want: 0, idle: 0 }; b.g.connect(BED[k][2] ? N.glass : N.beds); }
     return true;
   }
@@ -96,8 +97,8 @@ export function createLibrarySound(opt) {
   // ---------- state -> levels
   function ambience(s) {
     if (!s) return; const v = s.vol || DEF, c = cur, snd = s.sound !== false;
-    if (c.weather === s.weather && c.hour === s.hour && c.master === v.master && c.rain === v.rain && c.birds === v.birds && c.room === v.room && c.sound === snd) return;
-    const slow = c.weather !== s.weather || Math.abs(c.hour - s.hour) > .01 || c.k === 0; c.weather = s.weather; c.hour = s.hour; c.master = v.master; c.rain = v.rain; c.birds = v.birds; c.room = v.room; c.sound = snd; c.k = 1; on = snd; apply(slow);
+    if (c.weather === s.weather && c.hour === s.hour && c.master === v.master && c.rain === v.rain && c.birds === v.birds && c.room === v.room && c.music === v.music && c.sound === snd) return;
+    const slow = c.weather !== s.weather || Math.abs(c.hour - s.hour) > .01 || c.k === 0; c.weather = s.weather; c.hour = s.hour; c.master = v.master; c.rain = v.rain; c.birds = v.birds; c.room = v.room; c.music = v.music; c.sound = snd; c.k = 1; on = snd; apply(slow);
   }
   const night = h => h > 12 ? ramp(h, 19.9, 21.3) : 1 - ramp(h, 4.2, 5.4);
   function level(k) {
@@ -111,7 +112,7 @@ export function createLibrarySound(opt) {
     slide(N.master.gain, vol(cur.master < 0 ? DEF.master : cur.master, DEF.master), .12); gate(slow ? .5 : .12); if (stopTimer) clearTimeout(stopTimer); stopTimer = setTimeout(sweep, 12000); birds(); drops();
   }
   const audible = () => !muted && on && !away && !hidden && !dead;
-  function gate(tau) { if (N) slide(N.out.gain, audible() ? 1 : 0, tau); }
+  function gate(tau) { if (music) music.set(audible() && cur.up, cur.music < 0 ? 1 : vol(cur.music, DEF.music)); if (N) slide(N.out.gain, audible() ? 1 : 0, tau); }
 
   // ---------- birds: one blackbird somewhere behind the glass, a few phrases, then a long silence
   const birdLevel = () => { const h = cur.hour, day = ramp(h, 5, 5.8) * (1 - ramp(h, 19.6, 20.6)), w = cur.weather === 'clear' ? 1 : cur.weather === 'drizzle' ? .72 : 0; return h < 0 ? 0 : day * w * vol(cur.birds, DEF.birds); };
@@ -169,8 +170,9 @@ export function createLibrarySound(opt) {
     ready, unlock, play, ambience,
     setMuted(b) { muted = !!b; if (muted && birdTimer) { clearTimeout(birdTimer); birdTimer = 0; } gate(.12); birds(); drops(); },
     suspend() { away = true; rest(); }, resume() { away = false; wake(); },
+    duck(d) { if (music) music.duck(d); }, get music() { return music; },
     outside(f) { f = clamp(f || 0, 0, 1); if (f === open) return; open = f; if (N) slide(N.glass.frequency, 3000 + 4500 * f, .4); },
-    destroy() { away = true; rest(); if (stopTimer) clearTimeout(stopTimer); if (opt.auto !== false) { document.removeEventListener('visibilitychange', onVis); window.removeEventListener('pagehide', onHide); window.removeEventListener('pageshow', onShow); for (const e of G) window.removeEventListener(e, onTouch, { capture: true }); } setTimeout(() => { dead = true; if (sleepTimer) clearTimeout(sleepTimer); if (N) for (const k of BEDS) stopBed(k); if (ctx && !shared && ctx.close) ctx.close().catch(() => { }); }, 400); },
+    destroy() { away = true; rest(); if (music) music.destroy(); if (stopTimer) clearTimeout(stopTimer); if (opt.auto !== false) { document.removeEventListener('visibilitychange', onVis); window.removeEventListener('pagehide', onHide); window.removeEventListener('pageshow', onShow); for (const e of G) window.removeEventListener(e, onTouch, { capture: true }); } setTimeout(() => { dead = true; if (sleepTimer) clearTimeout(sleepTimer); if (N) for (const k of BEDS) stopBed(k); if (ctx && !shared && ctx.close) ctx.close().catch(() => { }); }, 400); },
     get state() { return ctx ? ctx.state : 'none'; }, get playing() { return N ? BEDS.filter(k => bed[k].src) : []; },
     _test: { song: (t, pan, far) => song(t, pan, far, birdLevel()), drop: (t, n) => drop(t, n, vol(cur.rain, DEF.rain)), variants: hist, buffers: buf, offsets: off },
   };
