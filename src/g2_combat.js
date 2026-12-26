@@ -53,7 +53,7 @@ function wearArmor(v, n) {
   const before = v.armor; v.armor = pts / 20;
   if (v.armor < before - 0.001) {
     SFX.play('armorbreak', { x: v.x, vol: 1 });
-    if (v.human) toast('Your ' + PIECES[lost - 1][0] + ' broke!');
+    if (v.human) toastFor(v, 'Your ' + PIECES[lost - 1][0] + ' broke!');
     for (let i = 0; i < 12; i++) addPart({ x: v.x + (rnd() - 0.5) * 20, y: v.y + (rnd() - 0.5) * 40, vx: (rnd() - 0.5) * 3, vy: 1 + rnd() * 3, tex: 'b:netherite_block', sub: true, size: 3, life: 24, g: 0.25 });
   }
 }
@@ -152,7 +152,7 @@ function actions(p) {
   if (p.jam) { if (p.human && (ed('eat') || ed('wind') || ed('lunge') || ed('jump') || ed('vpearl') || ed('fpearl'))) toast('You are packed in. You can only push and hit the chests', 1600); return; }
   if (p.human) { if (p.eatOn && p.eat < 0) SFX.cut('eat', 0.08); p.eatOn = p.eat >= 0; }
   if (p.noMace && !p.axe && p.slot === 0) p.slot = 1;                                  // no mace: always the sword
-  for (let i = 0; i < SLOTS.length; i++) if (ed('s' + (i + 1))) { if (i === 0 && p.noMace && !p.axe) { if (p.human) toast('You have no mace right now', 1200); } else selectSlot(p, i); }
+  for (let i = 0; i < SLOTS.length; i++) if (ed('s' + (i + 1))) { if (i === 0 && p.noMace && !p.axe) { if (p.human) toastFor(p, 'You have no mace right now', 1200); } else selectSlot(p, i); }
   if (ed('web') && webOk(p)) placeWeb(p);
   if (k.xp && p.gear && p.human && p.xp != null) mend(p);
   if (p.restock) { if (restockTick(p)) return; }
@@ -282,7 +282,7 @@ function lunge(p) {
 function windJump(p) {
   if (G.old && !G.wind6) { towerUp(p); return; }                                       // 1.20 has no wind charges: up on obsidian
   if (p.cd.wind > 0) return;
-  if (p.windN != null) { if (p.windN <= 0) { if (p.human) toast('No wind charges left', 900); return; } p.windN--; }   // a counted supply
+  if (p.windN != null) { if (p.windN <= 0) { if (p.human) toastFor(p, 'No wind charges left', 900); return; } p.windN--; }   // a counted supply
   p.cd.wind = CFG.wind.cd; p.swAir = 0;
   const blocks = CFG.wind.minBlocks + rnd() * (CFG.wind.maxBlocks - CFG.wind.minBlocks);
   p.vy = Math.sqrt(2 * (p.slowFall > 0 ? CFG.slowFall.grav : CFG.gravity) * blocks * T32); p.grounded = false; p.fallH = p.y;
@@ -298,7 +298,7 @@ function teleport(p, x, feetY) {
   p.vx = 0; p.vy = 0; p.kvx = 0; p.lvx = 0; p.grounded = false; p.fallH = p.y; p.px = p.x; p.py = p.y; p.glide = false;
   if (p.foodTex) SFX.play('burp', { x: p.x, vol: 0.5 }); else { fxPearl(p.x, p.y); SFX.play('pearlland', { x: p.x, vol: 0.7 }); }
 }
-const noPearls = p => { if (p.noPearls && p.human) toast('You have no ender pearls here', 1000); return !!p.noPearls; };   // the prison: they take everything away
+const noPearls = p => { if (p.noPearls && p.human) toastFor(p, 'You have no ender pearls here', 1000); return !!p.noPearls; };   // the prison: they take everything away
 function throwPearl(p, vx, vy) {
   if (noPearls(p)) return false;
   if (p.cd.pearl > 0) return false;
@@ -405,8 +405,8 @@ function explode(x, y, o) {
 function callOrbital(p) {
   if (G.special) { useSpecial(p); return; }
   if (!G.orbitalOn) { if (!G.old) toast(G.orbitalMsg || 'You have no orbital cannon to call on.'); return; }
-  if (p.orbitals === 0) { toast('No orbital strikes left'); return; }
-  if (p.cd.orbital > 0) { toast('The cannons are still reloading'); return; }
+  if (p.orbitals === 0) { toastFor(p, 'No orbital strikes left'); return; }
+  if (p.cd.orbital > 0) { toastFor(p, 'The cannons are still reloading'); return; }
   if (p.orbitals > 0 && p.orbitals < INF) p.orbitals--;                    // duels: a set number of them
   const s = facingS(p), foes = enemiesOf(p).filter(q => q.alive && !q.gone && (q.x - p.x) * s > 2 * T32 && Math.abs(q.x - p.x) < 30 * T32);
   let tx = p.x + s * 12 * T32;
@@ -414,7 +414,7 @@ function callOrbital(p) {
   p.cd.orbital = G.orbitalCd || 600;
   G.strikes.push({ x: tx, t: 0, n: 0, total: 9, by: p });
   SFX.play('levelup', { vol: 0.5, rate: 0.6 });
-  toast('Orbital strike incoming');
+  toastFor(p, 'Orbital strike incoming');
 }
 function updateStrikes() {
   for (const s of G.strikes) {
@@ -495,7 +495,7 @@ function updateProj() {
       if (e) {
         if (hurt(e, armorHearts(CFG.bow.raw * Math.min(1.4, Math.hypot(q.vx, q.vy) / CFG.bow.speed), e), o, { dir: Math.sign(q.vx) || 1, kb: 0.5, sound: 'arrowhit', wear: 1.5 })) {
           if (q.poison6 && e.human) e.poisonT = Math.max(e.poisonT || 0, 100);
-          if (q.slow) { e.slowFall = Math.max(e.slowFall, 60 * 7); if (e.glide) stopGlide(e); if (e.human) toast('Slow Falling: you cannot smash for a few seconds'); }
+          if (q.slow) { e.slowFall = Math.max(e.slowFall, 60 * 7); if (e.glide) stopGlide(e); if (e.human) toastFor(e, 'Slow Falling: you cannot smash for a few seconds'); }
           fxHit(e, false);
         }
         q.dead = true; continue;

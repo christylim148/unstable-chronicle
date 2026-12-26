@@ -37,7 +37,7 @@ function readInput(p) {
     // flights with a course of their own: the mouse or the stick works the same keys
     if (G.flyKeys) { let a = null; if (G.touch) a = j && j.on ? [j.x, j.y] : null; else if (G.mouse && G.tick - G.mouse.t < 1200) { const b = R.cv.getBoundingClientRect(), h = p; a = [((G.mouse.x - b.left) * R.W / b.width - SX(h.x)) / (120 * R.s), (SY(h.y) - (G.mouse.y - b.top) * R.H / b.height) / (120 * R.s)]; } if (a) { if (a[1] > 0.14) k.jump = true; if (G.flyKeys > 1) { if (a[0] > 0.3) k.right = true; if (a[0] < -0.3) k.left = true; } } }
   }
-  p.key = k;
+  if (p.no) vsNo(p, k); p.key = k;
 }
 function isGameKey(code) { return ACTIONS.some(a => G.keys[a] === code || KEYS_ALT[a] === code); }
 let rebinding = null;
@@ -131,13 +131,13 @@ function updateTouchVis(force) {
   if (force || show !== touchShown) { document.getElementById('touch').classList.toggle('show', show); touchShown = show; }
   if (!show) return;
   const p = G.hero;
-  const look = p ? [p.slot, p.noMace, G.restockOn, G.orbitalOn, G.old, G.spear, G.wind6, G.special ? G.special.lab : ''].join() : ''; if (look !== touchLook) { touchLook = look; paintTouchIcons(); layoutTouch(); }   // what the buttons show depends on these
+  const look = p ? [p.no, p.axe, p.slot, p.noMace, G.restockOn, G.orbitalOn, G.old, G.spear, G.wind6, G.special ? G.special.lab : ''].join() : ''; if (look !== touchLook) { touchLook = look; paintTouchIcons(); layoutTouch(); }   // what the buttons show depends on these
   document.querySelectorAll('#touch .tb').forEach(b => {
     const a = b.dataset.a;
     const off = G.cine || (p && ((a === 'rocket' && (!p.elytra || p.rockets <= 0)) || (a === 'orbital' && !(G.special ? G.special.n !== 0 : G.orbitalOn ? p.orbitals !== 0 : G.restockOn && p.boxes > 0)) || (a === 'box' && p.boxes <= 0) || (a === 'web' && p.webs <= 0) || (a === 'eat' && p.gaps <= 0) || (a === 'xp' && p.xp <= 0)));
     if (b._off !== !!off) { b._off = !!off; b.classList.toggle('off', !!off); }
-    let hide = false;
-    if (a === 'orbital') { const box = G.restockOn && !G.orbitalOn; hide = !G.special && !G.orbitalOn && !G.orbitalMsg && !G.restockOn; const lb = G.special ? G.special.lab : box ? 'BOX' : 'ORBITAL'; if (b._lab !== lb) { b._lab = lb; const l = b.querySelector('.tl'); if (l) l.textContent = lb; } }
+    let hide = !!(p && p.no && p.no.includes(a));
+    if (hide) { /* not in this kit */ } else if (a === 'orbital') { const box = G.restockOn && !G.orbitalOn; hide = !G.special && !G.orbitalOn && !G.orbitalMsg && !G.restockOn; const lb = G.special ? G.special.lab : box ? 'BOX' : 'ORBITAL'; if (b._lab !== lb) { b._lab = lb; const l = b.querySelector('.tl'); if (l) l.textContent = lb; } }
     else if (a === 'box') hide = !(G.restockOn && G.orbitalOn); else if (a === 'web') hide = !webOk(p); else if (a === 's1') hide = !!(p && p.noMace && !p.axe); else if (a === 'xp') hide = !(p && p.gear && p.xp != null);
     if (b._hide !== hide) { b._hide = hide; b.style.display = hide ? 'none' : 'flex'; }
   });
@@ -175,7 +175,7 @@ function keyName(code) { const l = keyLabel(code); return l === 'SPC' ? 'Space' 
 
 // ===== GAME FLOW =====
 function pauseGame() {
-  if (!playing()) return;
+  if (!playing()) return; if (VS.live) { vsAskPause(); return; }
   SFX.hush(0.15);
   G.paused = true; down.clear(); G.mouseHeld = false; for (const k in touchKeys) touchKeys[k] = false; if (G.joy) G.joy.on = false;
   const C = CHAPTERS[PROGRESS.ch];
@@ -249,12 +249,13 @@ const dirCap = cap => G.dir ? Math.min(cap, G.dir.cap + partySize() * 2) : cap;
 // ===== MAIN LOOP =====
 function tick() {
   fadeTick();
+  if (VS.live && !vsHost()) { vsGuestTick(); return; }
   if (G.mode === 'menu') { G.tick++; menuTick(); return; }
   if (!['play', 'duel', 'dead', 'result', 'ending'].includes(G.mode)) return;
   G.tick++;
   if (G.mode === 'play') { scriptTick(); dlgTick(); if (G.objTimer != null && !G.cine && G.objTimer > 0) G.objTimer--; if (!G.cine) directorTick(); }
-  if (G.mode === 'duel') duelTick();
-  for (const p of G.players) { if (p.gone) continue; if (p.human && !(window.__AUTO && p.bot)) readInput(p); else botTick(p); if (p.human && window.__AUTO && G.cine) p.key = {}; if (p.human && window.__KEYS && !G.cine) p.key = window.__KEYS(p); }
+  VS.inTick = VS.live; if (G.mode === 'duel') duelTick();
+  for (const p of G.players) { if (p.gone) continue; if (p.remote) { vsRemoteKeys(p); continue; } if (p.human && !(window.__AUTO && p.bot)) readInput(p); else botTick(p); if (p.human && window.__AUTO && G.cine) p.key = {}; if (p.human && window.__KEYS && !G.cine) p.key = window.__KEYS(p); }
   G.clickUse = false; tapped.clear();
   if (!fightOn()) for (const p of G.players) p.key = {};
   for (const p of G.players) if (!p.gone) physics(p);
@@ -265,6 +266,7 @@ function tick() {
   for (const p of G.players) { if (!p.gone) { voidCheck(p); timers(p); } p.prev = p.key; if (p.hitFlash > 0) p.hitFlash--; }
   G.players = G.players.filter(p => p.alive || p.human || p.deadT < 90 || (G.boss && G.boss.p === p));
   funTick(); funTalk(); feelTick();
+  if (VS.live) { VS.inTick = false; vsSpeak(); }
   if (G.tick % 2 === 0) updateParts();
 }
 let last = 0, acc = 0, fpsT = 0, fpsN = 0;
@@ -281,7 +283,7 @@ function frame(t) {
   MUSIC.update(); SFX.update();
   if (LIB.on) return;
   updateTouchVis();
-  if (G.mode !== 'boot' && G.players.length && !(G.lagT > 0 && G.tick % 17 > 1)) drawWorld(G.paused ? 1 : acc / STEP);
+  if (G.mode !== 'boot' && G.players.length && !(G.lagT > 0 && G.tick % 17 > 1)) { if (VS.live && !vsHost()) vsShow(); drawWorld(G.paused ? 1 : acc / STEP); }
   fpsN++; fpsT += dt;
   if (fpsT >= 0.5) { const el = document.getElementById('fps'); el.style.display = G.settings.fps ? 'block' : 'none'; if (G.settings.fps) el.textContent = Math.round(fpsN / fpsT) + ' fps'; fpsT = 0; fpsN = 0; }
 }
@@ -301,7 +303,7 @@ function openOverlay(id, replace) {
   if (id === 'duels') buildDuels();
   if (id === 'settings') buildSettings();
   if (id === 'keys') buildKeys();
-  if (id === 'pause') paintSound(); if (id === 'how') buildHow(); if (id === 'style') buildStyle();
+  if (id === 'pause') paintSound(); if (id === 'how') buildHow();
   if (id === 'result') el.classList.toggle('win', G.mode === 'result' && !!(G.match && G.match.score[0] > G.match.score[1]));
   if (id === 'result') document.getElementById('resSetup').style.display = G.lastKind === 'duel' ? '' : 'none';
   const f = el.querySelector('.btn.primary'); if (f && !G.touch) setTimeout(() => f.focus({ preventScroll: true }), 30);
@@ -324,8 +326,9 @@ document.addEventListener('click', e => {
   else if (a === 'episode') { if (G.save.ep !== b.dataset.ep) { selectEpisode(b.dataset.ep); if (overlayOpen('chapters')) buildChapters(); if (G.mode === 'menu') enterMenu(); const nb = document.querySelector('.ov.show [data-act="episode"].on'); if (nb) nb.focus(); } }
   else if (a === 'continue') startStory();
   else if (a === 'nextep') { const e = epAfter(EP()); if (e && epOpen(e)) { selectEpisode(e.id); closeAllOverlays(); startStory(); } }
-  else if (['chapters', 'duels', 'how', 'settings', 'keys', 'credits', 'style'].includes(a)) openOverlay(a);
+  else if (['chapters', 'duels', 'how', 'settings', 'keys', 'credits'].includes(a)) openOverlay(a);
   else if (a === 'back') backOverlay();
+  else if (a === 'friend') vsView(NET.on ? VS.view : 'home');
   else if (a === 'mute') soundOn(!!G.settings.mute);
   else if (a === 'resume') resumeGame();
   else if (a === 'restart' || a === 'retry') retry();
@@ -488,7 +491,7 @@ async function boot() {
 }
 // test hooks
 window.__G = G;
-window.__T = { drawWorld, get CAST() { return CAST; }, FUN, funSave, cartKit, CART, cartHearts, placeRail, railSpot, 
+window.__T = { get NET() { return NET; }, get VS() { return VS; }, netHost, netJoin, netEnd, netLost, vsLeave, vsView, drawWorld, get CAST() { return CAST; }, FUN, cartKit, CART, cartHearts, placeRail, railSpot, 
   WORLDS, BL, pirate, addWither, addLoot, setGear, mend, dress, zombie, resetScene, W, PROGRESS, EPISODES, selectEpisode, epOpen, partComplete, WEB, placeWeb, putWeb, predictPos, websOn, startRestock, spawn, spawnHero, SwordAddon, SLOTS, SW_A, get CHAPTERS() { return CHAPTERS; }, partySize: () => G.players.filter(q => q.team === 0 && q.alive && !q.gone && !q.npc).length, mkBrain, makeBot, DUELS, spawnAlly, mafia, setB, clearWebs, hurt, killPlayer, dlgAdvance, placeFighter, groundTop, OPS, startPart, startDuel: quickDuel, customDuel: c => startDuel(Object.assign(normDuel(c), { test: true })), normDuel, duelList, startStrike: callOrbital, toMenu, XC, C, foes, CFG, R, SFX, DLG,
   rowY, tick, G, keyDown: c => { down.add(c); tapped.add(c); }, keyUp: c => down.delete(c),
   skip() { if (G.mode !== 'play' || !G.script) return; dlgClose(); G.script.done = true; G.cine = false; G.objective = ''; partComplete(); },

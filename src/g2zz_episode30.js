@@ -26,7 +26,7 @@ function wearGear(v, n) {
     if (d <= 0) return; const x = Math.max(v.gearFloor || -1, d - w * PIECE_WEAR[i] * (0.75 + rnd() * 0.5)); g.d[i] = Math.max(0, x);
     if (x > 0) return;
     gearStats(v); SFX.play('armorbreak', { x: v.x, vol: 1 });
-    if (v.human) toast('Your ' + M.name + ' ' + PIECE[i] + ' broke!');
+    if (v.human) toastFor(v, 'Your ' + M.name + ' ' + PIECE[i] + ' broke!');
     for (let k = 0; k < 12; k++) addPart({ x: v.x + (rnd() - 0.5) * 20, y: v.y + 26 - i * 16, vx: (rnd() - 0.5) * 3, vy: 1 + rnd() * 3, tex: g.mat === 'diamond' ? 'b:diamond_block' : g.mat === 'iron' ? 'b:iron_block' : 'b:netherite_block', sub: true, size: 3, life: 24, g: 0.25 });
     if (v.onBreak) v.onBreak(i, v);
   });

@@ -128,13 +128,14 @@ function duelTick() {
     const h = G.hero, L = foes().sort((a, b) => (b.heroToken ? 1 : 0) - (a.heroToken ? 1 : 0) || Math.abs(a.x - h.x) - Math.abs(b.x - h.x));
     L.forEach((f, i) => { f.heroToken = i < m.cfg.turns; if (f.bot) f.bot.gap = f.heroToken ? null : 8 + (f.id % 5) * 1.5; });
   }
+  if (m.net) { vsTick(); return; }
   if (m.phase === 'end' && m.t >= 130) {
     if (m.score[0] >= m.need || m.score[1] >= m.need) duelFinish();
     else { m.round++; duelRound(); }
   }
 }
 function duelDeath(p) {
-  const m = G.match; if (!m || m.phase !== 'fight') return;
+  const m = G.match; if (!m || m.phase !== 'fight') return; if (m.net) { vsDeath(p); return; }
   if (!p.human && foes().some(f => f !== p)) { chat(p.name + ' is down', p.nameColor); return; }
   m.phase = 'end'; m.t = 0; m.score[p.human ? 1 : 0]++;
   SFX.play(p.human ? 'lose' : 'win', { vol: 0.6 });
@@ -158,7 +159,7 @@ function drawDuelHUD() {
   const rows = drawHearts(p, pad, y, sz); y += rows * (sz + 2) + 4;
   g.font = hudFont(7.5 * h); g.textAlign = 'left';
   const tw = Math.round(11 * h); let cx = pad;
-  const inv = [['i:totem_of_undying', p.totems], ['i:golden_apple', p.gaps], ['i:firework_rocket', p.rockets]];
+  const inv = [['i:totem_of_undying', p.totems], ['i:golden_apple', p.gaps], ['i:firework_rocket', p.rockets]].slice(0, p.no && p.no.includes('rocket') ? 2 : 3);
   if (p.canWeb) inv.push(['i:cobweb', p.webs]); if (G.restockOn) inv.push(['i:shulker_box', p.boxes]); if (G.orbitalOn) inv.push(['b:tnt_side', p.orbitals]);
   inv.forEach(([tex, n], i) => {
     if (i === 3) { cx = pad; y += tw + 4 * h; }                              // two short rows instead of one long one
@@ -174,7 +175,7 @@ function drawDuelHUD() {
     g.fillStyle = '#ff5f5f'; g.fillRect(bx, ey + 8.5 * h, bw * Math.max(0, o.health / o.maxH), (one ? 5 : 3) * h);
     if (o.abs > 0) { g.fillStyle = '#ffd75e'; g.fillRect(bx, ey + 7.5 * h, bw * Math.min(1, o.abs / CFG.totem.abs), 1.4 * h); }
     const iw = (one ? 9 : 7) * h, iy = ey + (one ? 15 : 12) * h; g.font = hudFont((one ? 6.5 : 5.6) * h);
-    let ix = rx; for (const [tex, n] of [['i:shulker_box', o.boxes], ['i:golden_apple', o.gaps], ['i:totem_of_undying', o.totems]]) { const l = cnt(n); g.globalAlpha = n ? 1 : 0.4; hudText(l, ix, iy + iw * 0.8, '#ddd'); ix -= g.measureText(l).width + iw + 1.5 * h; spr(tex, ix, iy, iw, iw); ix -= 4 * h; g.globalAlpha = 1; }
+    let ix = rx; for (const [tex, n] of [m.net && !G.restockOn ? null : ['i:shulker_box', o.boxes], ['i:golden_apple', o.gaps], ['i:totem_of_undying', o.totems]].filter(Boolean)) { const l = cnt(n); g.globalAlpha = n ? 1 : 0.4; hudText(l, ix, iy + iw * 0.8, '#ddd'); ix -= g.measureText(l).width + iw + 1.5 * h; spr(tex, ix, iy, iw, iw); ix -= 4 * h; g.globalAlpha = 1; }
     ey += rh;
   }
   if (!one && alive.length > room) { g.textAlign = 'right'; g.font = hudFont(6.2 * h); hudText('and ' + (alive.length - room) + ' more', rx, ey + 6 * h, '#ddd'); }

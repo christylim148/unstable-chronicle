@@ -62,7 +62,7 @@ function webTarget(p) {
 }
 function placeWeb(p) {
   if (p.cd.web > 0) return false;
-  if (p.human && p.webs <= 0) { toast('Out of cobwebs'); return false; }
+  if (p.human && p.webs <= 0) { toastFor(p, 'Out of cobwebs'); return false; }
   const e = webTarget(p);
   let c, r;
   if (e) {
@@ -101,8 +101,8 @@ function drawWebs() {
 // ---------- op loot boxes: place a shulker box, restock from it, pick it back up ----------
 const BOX = { t: 66, botT: 84, cd: 150 };
 function startRestock(p) {
-  if (p.restock || p.boxes <= 0 || p.cd.box > 0 || p.eat >= 0) { if (p.human && p.boxes <= 0) toast('No op loot boxes left'); return; }
-  if (!p.grounded) { if (p.human) toast('Land first, then open the box'); return; }
+  if (p.restock || p.boxes <= 0 || p.cd.box > 0 || p.eat >= 0) { if (p.human && p.boxes <= 0) toastFor(p, 'No op loot boxes left'); return; }
+  if (!p.grounded) { if (p.human) toastFor(p, 'Land first, then open the box'); return; }
   p.restock = { t: 0, need: p.human ? BOX.t : BOX.botT, x: p.x + facingS(p) * 26, y: p.y - CFG.halfH };
   p.aim = null; SFX.play('boxopen', { x: p.x, vol: 0.9 });
 }
@@ -110,7 +110,7 @@ function restockTick(p) {
   const s = p.restock; if (!s) return false;
   if (!p.alive || p.hurtT < 2) {
     p.restock = null; p.cd.box = BOX.cd; SFX.play('boxclose', { x: p.x, vol: 0.7 });
-    if (p.human && p.alive) toast('Restock interrupted! Get some space first', 1600); return false;
+    if (p.human && p.alive) toastFor(p, 'Restock interrupted! Get some space first', 1600); return false;
   }
   s.t++;
   if (s.t % 22 === 11) SFX.play('drink', { x: p.x, vol: 0.5 });
@@ -119,7 +119,7 @@ function restockTick(p) {
   SFX.play('boxclose', { x: p.x, vol: 0.9 }); SFX.play('equip1', { x: p.x, vol: 0.7 });
   const M = p.kitMax;                                                      // duels: back to what you started the round with
   const worn = p.wearsDown; if (worn || p.human) repairAll(p);              // every piece, the broken ones too
-  if (M) { p.totems = Math.max(p.totems, M.totems); p.gaps = Math.max(p.gaps, M.gaps); if (p.human) { p.webs = Math.max(p.webs, M.webs); p.rockets = Math.max(p.rockets, M.rockets); toast(worn ? 'Restocked, armor repaired' : 'Restocked', 1300); } else chat(p.name + ' restocked', p.nameColor); }
+  if (M) { p.totems = Math.max(p.totems, M.totems); p.gaps = Math.max(p.gaps, M.gaps); if (p.human) { p.webs = Math.max(p.webs, M.webs); p.rockets = Math.max(p.rockets, M.rockets); toastFor(p, worn ? 'Restocked, armor repaired' : 'Restocked', 1300); } else chat(p.name + ' restocked', p.nameColor); }
   else if (p.human) { p.totems = Math.max(p.totems, 3); p.gaps = Math.max(p.gaps, 10); p.webs = 64; p.rockets = Math.max(p.rockets, 4); if (p.spd > 1) p.speedT = 60 * 480; toast('Restocked: totems, apples, cobwebs, armor, Speed II', 1800); }
   else { p.gaps = Math.max(p.gaps, 2); }
   p.health = Math.min(p.maxH, p.health + (p.human ? 2 : p.maxH * 0.45)); p.regenN = 4; p.regenT = 40; p.abs = Math.max(p.abs, 2);

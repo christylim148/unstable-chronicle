@@ -229,7 +229,7 @@ function physics(p) {
   }
   const sp = (p.walkTo != null && p.walkFast ? CFG.moveSpeed * 1.25 : CFG.moveSpeed) * (p.spdMul || 1) * (p.spdZ || 1) * (p.spd > 1 && p.speedT > 0 ? p.spd : 1) * (p.webT > 0 ? WEB.slow : 1) * (p.swAir > 0 ? 0.35 : 1) * (p.human && !p.isBot ? funSprint(p, move) * nearUse(p, move) : 1);   // swAir: flying from a sword hit, little air control as in 1.8 (this is what makes combos)
   const fa = p.glide && p.human ? flyAim(p) : null; if (!p.glide) p.mfly = null; p.aimV = fa;
-  if (p.glide && p.human && !G.cine) { const v = Math.hypot(p.vx, p.vy); SFX.hold('fly', 'elytra', 0.06 + 0.34 * clamp((v - 3) / 11, 0, 1), 0.85 + v * 0.02); }
+  if (p.glide && p.human && !p.remote && !G.cine) { const v = Math.hypot(p.vx, p.vy); SFX.hold('fly', 'elytra', 0.06 + 0.34 * clamp((v - 3) / 11, 0, 1), 0.85 + v * 0.02); }
   if (fa) { aimFly(p, fa); p.fallH = p.y; }
   else if (p.glide) {
     // elytra without a mouse or a stick: speed builds along your facing, you sink slowly, steer by turning around; fall distance stays at zero
@@ -264,13 +264,13 @@ function physics(p) {
 function startGlide(p) {
   if (!p.elytra || p.grounded || p.glide) return;
   p.glide = true; p.wallT = 0; p.vx = facingS(p) * Math.max(Math.abs(p.vx), 4); if (p.vy < -4) p.vy = -4;
-  if (p.human && !G.cine && !G.flyTip) { G.flyTip = true; toast(G.touch ? 'Push the stick where you want to fly. Attack folds the wings' : 'You fly toward your mouse. Click folds the wings', 3400); }
+  if (p.human && !p.remote && !G.cine && !G.flyTip) { G.flyTip = true; toast(G.touch ? 'Push the stick where you want to fly. Attack folds the wings' : 'You fly toward your mouse. Click folds the wings', 3400); }
   SFX.play('elytra', { x: p.x, vol: 0.35 });
 }
 function stopGlide(p) { p.glide = false; p.rocketT = 0; p.fallH = p.y; p.aimV = null; }
 // where the player wants to fly: toward the mouse, or where the stick points. null: neither is in use, so the keys turn him around
 function flyAim(p) {
-  if (G.cine) return null;
+  if (p.remote) return p.netAim || null; if (G.cine) return null;
   if (G.touch) { const j = G.joy, d = j && j.on ? Math.hypot(j.x, j.y) : 0; return d > 0.25 ? [j.x / d, j.y / d] : null; }
   const m = G.mouse; if (!m) return null;
   if (p.mfly == null) { p.mfly = G.tick - m.t < 360; p.mt0 = m.n; } if (!p.mfly) { if (m.n - p.mt0 > 1) p.mfly = true; else return null; }

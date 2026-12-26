@@ -1091,7 +1091,7 @@ if os.path.exists(LP):
 if LA: head = steps(1, css_pieces() + json_pieces('__A', A), .02); LA += steps(2, LP2, 0, .82); tick = '<script>__lp(2,.90)</script>'
 else: head = '<style>' + '\n'.join(rules) + '</style>\n<script>' + assets_js + '</script>'; tick = ''
 tpl = tpl.replace('/*__TICK__*/', tick)
-html = tpl.replace('/*__ASSETS__*/', head).replace('/*__GAME__*/', game).replace('/*__LIBASSETS__*/', LA).replace('/*__LIBRARY__*/', LJ).replace('/*__STORY__*/', story)
+html = tpl.replace('/*__ASSETS__*/', head).replace('/*__GAME__*/', game.replace('/*__VER__*/', __import__('hashlib').md5(game.encode()).hexdigest())).replace('/*__LIBASSETS__*/', LA).replace('/*__LIBRARY__*/', LJ).replace('/*__STORY__*/', story)
 os.makedirs(os.path.dirname(OUT), exist_ok=True)
 open(OUT, 'w', encoding='utf-8').write(html)
 print('atlas', W, 'x', H, 'sprites', len(placed), 'sounds', len(snd), 'html bytes', len(html))

@@ -31,7 +31,7 @@ function breakObs(b, quiet) { if (b.gone) return; b.gone = true; if (W.grid[idx(
 function towerUp(p) {
   if (p.cd.wind > 0 || !p.grounded || p.tower) return; const c0 = cellC(p.x - CFG.halfW + 1), c1 = cellC(p.x + CFG.halfW - 1), r = footRow(p);
   let n = 0; while (n < 2 && !solidAt(c0, r + 3 + n) && !solidAt(c1, r + 3 + n)) n++;
-  if (!n) { if (p.human) toast('No room above you', 900); p.cd.wind = 20; return; }
+  if (!n) { if (p.human) toastFor(p, 'No room above you', 900); p.cd.wind = 20; return; }
   if (p.human && p.blocks <= 0) { toast(p.disarm17 != null || p.noPearls ? 'You have no blocks here' : 'Out of obsidian', 1200); p.cd.wind = 20; return; }
   p.tower = { r, n, k: 0, t: 0 }; p.vy = n === 2 ? 9.7 : 7.1; p.grounded = false; p.fallH = p.y; p.cd.wind = 24; p.swAir = 0;
 }

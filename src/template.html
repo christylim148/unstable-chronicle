@@ -222,6 +222,14 @@ input[type=range]:focus-visible{outline:var(--u) solid #fff}
 /* duel setup */
 #duels .panel{padding-bottom:0}
 .fighters{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,266px),1fr));gap:7px}
+.mpin{font:17px var(--txt);min-height:46px;padding:8px 12px;background:var(--pbg2);color:var(--ink);border:var(--u) solid var(--line);min-width:0;width:100%;user-select:text;-webkit-user-select:text}.mpin.code{letter-spacing:.14em;text-transform:uppercase;flex:1 1 130px;max-width:200px}
+.mpf{display:block;font-weight:500;font-size:15.5px}.mpf>.mpin{display:block;max-width:340px;margin-top:6px}#mpBox .row{margin:6px 0 0;gap:10px;align-items:center;flex-wrap:wrap}#mpBox{margin-top:16px}#mpBox h3{margin:0 0 6px}#mpBox>h3{margin-top:22px}
+.mptwo{display:grid;grid-template-columns:1fr 1fr;gap:26px 34px;margin:26px 0 20px}.mpfoot{display:flex;justify-content:space-between;align-items:center;gap:12px 20px;margin-top:20px;flex-wrap:wrap}.mpfoot p{margin:0;flex:1 1 200px}
+.mpcode{font:46px/1.2 var(--pix);letter-spacing:.12em;margin:10px 0;color:var(--ac);user-select:text;-webkit-user-select:text}.mpbig{font-size:22px;font-weight:600;margin:0 0 14px}.mperr{color:var(--bad);font-weight:600;margin:0 0 14px}.mpok{color:var(--good);font-weight:600}
+.mpvs{display:grid;grid-template-columns:1fr 1fr;gap:16px 30px}.mpside{display:flex;gap:16px;align-items:center;min-width:0}.mpside>div:last-child{flex:1;min-width:0}.mpside p{margin:6px 0 0}.mppic{height:104px;flex:none}.mpwho{min-height:46px;display:flex;align-items:center}
+.mpkits{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.mpkit{appearance:none;font:inherit;color:var(--ink);text-align:left;display:grid;grid-template-columns:auto 1fr;gap:4px 10px;align-items:center;align-content:start;padding:10px 12px;background:var(--pbg2);border:2px solid var(--line);cursor:pointer}.mpkit small{grid-column:1/3;font-size:13.5px;line-height:1.4;color:var(--ink2)}.mpkit b{font-weight:600}.mpkit.on{border-color:var(--ac);box-shadow:inset 0 0 0 1px var(--ac)}.mpkit.show{cursor:default;max-width:380px}.mpkit:focus-visible{outline:2px solid var(--ac);outline-offset:3px}.mpic{display:flex;gap:2px}.mpic canvas{width:28px;height:28px;image-rendering:pixelated}
+.mpopt{display:grid;grid-template-columns:1fr 1fr;gap:10px 30px;margin-top:18px}
+@media (max-width:760px){.mpkits{grid-template-columns:1fr 1fr}.mpopt,.mptwo{grid-template-columns:1fr}}@media (max-width:520px){.mpvs{grid-template-columns:1fr}.mpkit small{display:none}}
 .dfilt{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:9px}.dfilt input,.dfilt select{font:15px var(--txt);min-height:40px;padding:6px 10px;background:var(--pbg2);color:var(--ink);border:var(--u) solid var(--line);min-width:0;flex:1 1 130px}.dfilt input{flex:2 1 170px;user-select:text;-webkit-user-select:text}.dchosen{gap:6px;margin-bottom:6px}#duelList h4{margin:16px 0 7px;font:400 18px var(--pix);color:var(--ac)}#duelList h4 span{font:13px var(--txt);color:var(--ink2);margin-left:12px}.fpic{flex:0 0 auto;width:28px;height:52px;overflow:hidden;display:flex;justify-content:center}
 .fighter{content-visibility:auto;contain-intrinsic-size:auto 66px;display:flex;align-items:center;gap:9px;padding:6px 8px;background:var(--pbg2);border:var(--u) solid;border-color:#4b3a58 #000 #000 #4b3a58;cursor:pointer;min-width:0}
 html[data-theme="light"] .fighter{border-color:#fff #555 #555 #fff}
@@ -242,7 +250,6 @@ html[data-theme="light"] .fighter{border-color:#fff #555 #555 #fff}
 @media (max-width:480px){.dfoot #dSum{flex-basis:100%}.dfoot .btn{flex:1}}
 @media (max-height:480px){.dfoot{padding:7px 22px}.dfoot .btn{min-height:40px}#duels .panel{padding-top:12px}#duels h2+.sub{display:none}#duels h3{margin-top:8px}}
 /* reading */
-.styles{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}.stl{display:grid;grid-template-columns:32px 1fr;column-gap:10px;align-items:center;text-align:left;min-height:58px;height:auto;padding:8px 10px}.stl canvas{grid-row:1/3;width:32px;height:32px;image-rendering:pixelated}.stl small{opacity:.85}.stl.on{outline:3px solid #7be08a;outline-offset:-3px}.stl.poor{filter:brightness(.72)}
 .howto{line-height:1.55}.howto p{max-width:74ch;margin:0 0 12px}
 .howto table{border-collapse:collapse;width:100%;margin:6px 0 10px}.howto td{border-bottom:1px solid var(--line);padding:6px 6px}.howto td:last-child{text-align:right;white-space:nowrap}
 .howto td.g{font:16px/1.2 var(--pix);color:var(--ac);padding-top:14px}
@@ -336,6 +343,7 @@ try{if(!/[?&]menu=old/.test(location.search)&&typeof DecompressionStream!=='unde
 
 <div class="ov dim" id="duels"><div class="panel">
   <h2>Duels</h2><p class="sub">Pick who you fight and how many of them at once, what they carry and what you carry. Your setup is saved.</p>
+  <div class="row" style="margin:0 0 12px"><button class="btn" data-act="friend">Play with a friend</button></div>
   <h3>Enemies <span id="dCount"></span></h3>
   <div class="dfilt" id="dFilt"></div><div class="row dchosen" id="dChosen" aria-label="Chosen"></div>
   <div id="duelList"></div>
@@ -349,10 +357,12 @@ try{if(!/[?&]menu=old/.test(location.search)&&typeof DecompressionStream!=='unde
   <div class="dfoot"><div id="dSum" aria-live="polite"></div><button class="btn" data-act="back">Back</button><button class="btn primary" id="dFight">Fight</button></div>
 </div></div>
 
+<div class="ov dim" id="mp"><div class="panel" style="max-width:860px"><h2>Play with a friend</h2><div id="mpBox"></div></div></div>
+
 <div class="ov dim" id="settings"><div class="panel" style="max-width:760px">
   <h2>Settings</h2><p class="sub">Saved on this device.</p>
   <div class="tabs" id="setTabs"></div><div id="setBody"></div>
-  <div class="row" style="margin-top:20px;justify-content:space-between"><div class="row" style="gap:8px"><button class="btn small" data-act="style">Style: spend your emeralds</button><button class="btn small" id="setReset">Reset all settings</button><button class="btn small danger" id="saveWipe">Delete save</button></div><button class="btn primary" data-act="back">Done</button></div>
+  <div class="row" style="margin-top:20px;justify-content:space-between"><div class="row" style="gap:8px"><button class="btn small" id="setReset">Reset all settings</button><button class="btn small danger" id="saveWipe">Delete save</button></div><button class="btn primary" data-act="back">Done</button></div>
 </div></div>
 
 <div class="ov dim" id="keys"><div class="panel" style="max-width:700px">
@@ -363,7 +373,7 @@ try{if(!/[?&]menu=old/.test(location.search)&&typeof DecompressionStream!=='unde
 
 <div class="ov dim" id="how"><div class="panel howto">
   <h2>How to play</h2>
-  <p><b>Emeralds</b> lie along your way, over jumps, in the sky when you glide, and sometimes in a chest behind the start. Defeated enemies drop them. Spend them under Style in the pause menu, on trails and effects.<br><b>Combo:</b> hit without being hit. Every fifth hit in a row gives you half a heart and emeralds. <b>Sprint:</b> keep running on open ground and you get faster by yourself.<br><b>Stars:</b> one for finishing a chapter, one for doing it without dying and with little damage, one for three quarters of its emeralds. <b>In conversations</b> hold Enter, Space or a finger to run through them.</p>
+  <p><b>Combo:</b> hit without being hit. Every fifth hit in a row gives you half a heart. <b>Sprint:</b> keep running on open ground and you get faster by yourself.<br><b>In conversations</b> hold Enter, Space or a finger to run through them.</p>
   <p>You are <b>Wemmbu</b>. Each episode has its own chapters and progress. The server is hardcore: if you die, you are banned, and the part of the chapter starts again. A Totem of Undying saves you once.</p>
   <h3>Your kit</h3>
   <ul class="kit">
@@ -393,7 +403,7 @@ try{if(!/[?&]menu=old/.test(location.search)&&typeof DecompressionStream!=='unde
   <h2>About</h2>
   <p>The big builds in the distance (Capitol City, Highwater, the City of Gods and about forty more) are laid out block by block after pictures on the Unstable Universe wiki.</p>
   <p><b>Music in the library:</b> J. S. Bach, Goldberg Variations (Aria, Variation 13, Aria da capo), played by Kimiko Ishizaka, from The Open Goldberg Variations; F. Chopin, Prelude op. 28 no. 13, from Musopen’s Chopin collection. All released as CC0.</p>
-  <p><b>Emeralds, combos and stars</b> are the game’s own idea. They are not in the videos.</p>
+  <p><b>Combos</b> are the game’s own idea. They are not in the videos.</p>
   <div class="tabs" id="epTabs2"></div>
   <div data-ep="ep3">
   <p>This part retells Wemmbu's first episode, <b>"Breaking Into Minecraft's Most Illegal Vault"</b> (4 May 2024, 52 minutes): SpokeIsHere, JamatoP, armor that should not exist, and a prison built to look like a vault.</p>
@@ -971,18 +981,11 @@ try{if(!/[?&]menu=old/.test(location.search)&&typeof DecompressionStream!=='unde
     <button class="btn sndBtn" data-act="mute" title="M key">Sound: on</button>
     <button class="btn" data-act="restart">Restart this part</button>
     <button class="btn" data-act="duels" id="pauseSetup">Change the setup</button>
-    <button class="btn" data-act="style">Style: spend your emeralds</button>
     <button class="btn" data-act="how">How to play</button>
     <button class="btn" data-act="settings">Settings</button>
     <button class="btn" data-act="keys">Keybinds</button>
     <button class="btn" data-act="menu">Main menu</button>
   </div></div></div>
-
-<div class="ov dim" id="style"><div class="panel">
-  <h2>Style</h2><p class="sub">You have <b id="styleGems">0 emeralds</b>. Find them on your way, win them with combos, defeated enemies and stars.</p>
-  <div id="styleBody"></div>
-  <div class="row end" style="margin-top:16px"><button class="btn primary" data-act="back">Back</button></div>
-</div></div>
 
 <div class="ov" id="result"><div class="rbox">
   <h2 id="resTitle">Banned</h2><p class="sub" id="resSub"></p>

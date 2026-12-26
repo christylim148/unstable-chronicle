@@ -387,7 +387,7 @@ export function createLibraryContent(api) {
   function duelIndex(sh, b) {
     const x = sh.x0, r = sh.x1, F = fighters(); sh.text('Opponents', x, 206, D(96), sh.ac); sh.rule(x, 246, sh.w, 2); let y = 292;
     for (let lv = 5; lv; lv--) { const L = F.filter(d => d.lv === lv), o = L.filter(d => d.open).length, Y = y; sh.region({ x: x - 14, y: Y, w: sh.w + 28, h: 172, act: 'goto', data: { index: b.at['lv' + lv] }, label: `${LEVELS[lv][0]}, ${o} of ${L.length} unlocked` }, () => { sh.add(x, Y + 20, 110, 90, g => climb(g, x + 2, Y + 96, 92, 42, lv, BLACK)); sh.text(LEVELS[lv][0], x + 140, Y + 76, D(58), sh.ac, { ul: 'hover' }); sh.text(o === L.length ? String(o) : `${o} of ${L.length}`, r, Y + 76, T(42), BLACK, { al: 'r' }); sh.text(LEVELS[lv][1], x + 140, Y + 126, Ti(33), SOFT); }); y += 188; }
-    y += 40; linkTo(sh, 'Choose somebody for me', x, y + 30, { random: true }, 'duel'); y += 96; const n = F.filter(d => !d.open).length;
+    y += 30; linkTo(sh, 'Play with a friend', x, y + 30, {}, 'friend'); y += 78; linkTo(sh, 'Choose somebody for me', x, y + 30, { random: true }, 'duel'); y += 86; const n = F.filter(d => !d.open).length;
     if (n) { y = sh.para(`${Word(n)} more unlock as you play the chapters they appear in.`, x, y + 20, sh.w, Ti(35), 48, SOFT) + 76; if (A.duelUnlock) linkTo(sh, 'Unlock everybody now', x, y, { unlock: true }, 'duel'); } sh.foot(folio(sh.i), 'Duels');
   }
   function foeRow(sh, d, y) {
@@ -555,7 +555,7 @@ export function createLibraryContent(api) {
   function act(r) {
     if (!r || r.enabled === false) return null; const d = r.data || {};
     if (r.act === 'goto') return { goto: d.index }; if (r.act === 'play') return { play: { episode: d.episode, chapter: d.chapter, part: d.part || 0 } }; if (r.act === 'link') return { link: d.url };
-    if (r.act === 'difficulty') { A.setDifficulty(d.k); return { redraw: [r.page] }; } if (r.act === 'duel') return duelAct(d, r.page); if (r.act === 'fight') return { duel: JSON.parse(JSON.stringify(duelCfg())) };
+    if (r.act === 'difficulty') { A.setDifficulty(d.k); return { redraw: [r.page] }; } if (r.act === 'duel') return duelAct(d, r.page); if (r.act === 'friend') return { dialog: 'mp' }; if (r.act === 'fight') return { duel: JSON.parse(JSON.stringify(duelCfg())) };
     if (r.act === 'turn') { turns[d.k] = ((turns[d.k] || 0) + 1) % 8; return { redraw: [r.page] }; }
     if (r.act === 'open') return { open: d.volume }; if (r.act === 'openEpisode') return { openEpisode: d.id }; return null;
   }

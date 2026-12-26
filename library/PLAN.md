@@ -78,7 +78,7 @@ Send the preview; then the FlameFrags episodes (41 videos, mace only when he has
 ## Added on 26 Dec, later: music, textures, levels
 - Music in the library: `web/music.js` streams site/music/*.mp3 (CC0, see CREDITS.md), one piece at a time with pauses; slider "Music" under Weather and light.
 - Textures: `build.py` keeps animated strips whole and names frame count, time and order in the atlas map (`spr` picks the frame); small block models are put together there; end crystals are turned in 3D by `crystalAt` (g2zzz_episode3.js).
-- Levels: `src/g5b_fun.js`: sprint, emerald trails, combos, stars, slow motion at the end of a fight, help after two deaths, the Style page, running through talk by holding a key.
+- Levels: `src/g5b_fun.js`: sprint, combos, slow motion at the end of a fight, help after two deaths, running through talk by holding a key.
 - Tests in tools/testkit: `share.js` (what a player's time goes to), `smoke.js` (every part starts and runs), `mb.js` (blocks without a picture), `duel/pen.js` (what passes through what).
 
 ## Loading page, feel and the iPad (added on 26 Dec, after a playtest and a clip)
@@ -102,3 +102,9 @@ Send the preview; then the FlameFrags episodes (41 videos, mace only when he has
 - 333 fighters. `src/g7zz_duels2.js` is made by `tools/roster/make.py` (cast, what they wear in the parts, wiki data); `src/g7zz_duels3.js` gives them class, gear, weapon and supplies. Classes from the bots' tiers: Beginner, Easy, Medium, Hard, Master. "Their own" supplies follow the class. Any chapter somebody appears in unlocks them; "Unlock everybody now" opens all.
 - Measured with `tools/testkit/levels.js` (one bot, 12 opponents per class): 12, 12, 12, 6 and 1 wins.
 - `src/g4b_fast.js`: still blocks are painted once in pieces of 8 x 8 at screen size and then moved; the camera is shown on whole pixels. `tools/testkit/same2.js` compares with painting block by block (needs the old painting patched into the test page): only pixels exactly between two texels differ, and see-through blocks by 1 of 255.
+
+## Play with a friend
+- `src/g8b_net.js`: the room and the line. Appwrite (TablesDB `duels`, tables `rooms` and `signals`) only passes the handshake on; anonymous sign-in, no key in the code. The room code stays on the devices: the server sees a PBKDF2 fingerprint, the handshake is AES-GCM encrypted. Then WebRTC, two channels: fast (may lose messages) and safe. STUN only, no TURN: some networks cannot connect, and the page says so. A client can only delete its own rows, so everyone clears their own, expired ones at the next visit.
+- `src/g8c_versus.js`: the host runs the fight, the guest sends keys and draws what it hears, a little later and smoothly. Both need the same version of the game (md5 of the source, put in by build.py).
+- The host picks one kit for both (`VSKITS`): sword and webs, spear mace, elytra mace, sword only, axe and sword, everything; plus armor, totems, rounds. `p.no` lists the actions a kit does not have.
+- Tests: `tools/testkit/mpkits.js` (every kit), `mp.js` (lobby, match, pause, cut line, rematch), `mpwild.js lag loss` (both screens must agree; `REAL=1`: over the real project), `mpbad.js` (error messages), `mplib.js` (from the library, with an iPad), `aw.js` (rights in Appwrite).

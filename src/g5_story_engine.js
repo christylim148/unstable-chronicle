@@ -97,7 +97,7 @@ function drawHUD() {
     if (G.restockOn) inv.push(['i:shulker_box', p.boxes]);
     let cx = x;
     for (const [tex, n] of inv) { g.globalAlpha = n === 0 ? 0.35 : 1; spr(tex, cx, y, tw, tw); g.globalAlpha = 1; const l = 'x' + n; hudText(l, cx + tw + 2 * h, y + tw * 0.78, n === 0 ? '#ff8080' : '#fff'); cx += tw + 2 * h + g.measureText(l).width + 7 * h; }
-    y += tw + 5 * h; if (p.gear) y = drawGear(p, x, y, h); if (G.mode === 'play' && (funSave().gems > 0 || FUN.made)) { const k = 1 + FUN.pop * 0.02, e = tw * k; spr('i:emerald', x + (tw - e) / 2, y + (tw - e) / 2, e, e); g.font = hudFont(7.5 * h); g.textAlign = 'left'; hudText('x' + funSave().gems, x + tw + 2 * h, y + tw * 0.78, '#8ff5b0'); y += tw + 4 * h; }
+    y += tw + 5 * h; if (p.gear) y = drawGear(p, x, y, h);
   }
   // (armor durability and XP bottles are drawn with the inventory, above)
   // objective and boss bar (top centre)
@@ -151,7 +151,7 @@ function drawHotbar(p) {
   const g = R.g, h = R.hs;
   const u = h * (G.touch ? 0.85 : 1.0), slot = 20 * u, gap = 5 * u;
   // T is the orbital strike; without cannons it opens the op loot box. With both, the box has its own key
-  const abil = ABIL.filter(([a]) => a === 'orbital' ? G.special || G.orbitalOn || (G.orbitalMsg && !G.restockOn) : a === 'box' ? G.restockOn : a === 'xp' ? p.gear && p.xp != null : a === 'rocket' ? p.elytra || !G.old : true), kA = webOk(p) ? 3 : 2;
+  const abil = ABIL.filter(([a]) => p.no && p.no.includes(a) ? false : a === 'orbital' ? G.special || G.orbitalOn || (G.orbitalMsg && !G.restockOn) : a === 'box' ? G.restockOn : a === 'xp' ? p.gear && p.xp != null : a === 'rocket' ? p.elytra || !G.old : true), kA = webOk(p) ? 3 : 2;
   const barA = (kA * 20 + 3) * u, barB = (abil.length * 20 + 3) * u, total = barA + gap + barB;
   const x0 = G.touch ? 8 * h : (R.W - total) / 2, y0 = G.touch ? 4 * h + 40 * h : R.H - 26 * u;
   if (G.touch) return; // touch layout shows the same on its buttons
@@ -333,7 +333,6 @@ function partComplete() {
   if (G.hero && !G.hero.alive && G.mode === 'dead') return;
   if (PROGRESS.part + 1 < C.parts.length) { startPart(PROGRESS.ch, PROGRESS.part + 1); return; }
   // chapter done
-  funDone(PROGRESS.ch);
   const next = PROGRESS.ch + 1;
   G.save.done[C.id] = true; { const P = prog(); P.unlocked = Math.max(P.unlocked || 1, next + 1); } persist();
   if (next >= CHAPTERS.length) { G.mode = 'ending'; MUSIC.play('sad'); showEpisodeText(); { const e = epAfter(EP()), b = document.getElementById('endNext'); b.style.display = e ? '' : 'none'; if (e) b.textContent = 'Play ' + e.tab; } openOverlay('ending', true); return; }

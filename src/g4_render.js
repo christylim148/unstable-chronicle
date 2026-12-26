@@ -20,7 +20,7 @@ const SFX = {
   live: [], holds: {},
   fade(q, t) { if (!q || q.dead) return; q.dead = true; try { const n = this.ctx.currentTime, g = q.g.gain; const v = g.value; g.cancelScheduledValues(n); g.setValueAtTime(v, n); g.linearRampToValueAtTime(0, n + t); q.s.stop(n + t + 0.02); } catch (e) { /* already over */ } },
   // everything of one name (or everything that would ring on) goes quiet
-  cut(name, t) { for (const q of this.live) if (q.n === name) this.fade(q, t || 0.12); },
+  cut(name, t) { if (VS.inTick) VS.out.push(['x', name, t]); for (const q of this.live) if (q.n === name) this.fade(q, t || 0.12); },
   hush(t) { if (!this.ctx) return; const n = this.ctx.currentTime; for (const q of this.live) if (q.end - n > 0.35) this.fade(q, t || 0.35); for (const k in this.holds) { this.fade(this.holds[k], 0.15); delete this.holds[k]; } },
   // a sound that lasts exactly as long as the action: call it every tick, it fades by itself when the calls stop
   hold(key, name, vol, rate) {
@@ -43,6 +43,7 @@ const SFX = {
   },
   unlock() { if (this.ctx && this.ctx.state !== 'running') this.ctx.resume().catch(() => {}); MUSIC.unlock(); },
   play(name, o) {
+    if (VS.inTick) VS.out.push(['s', name, o]);
     if (this.muted) return null;
     o = o || {};
     if (this.alias[name]) name = this.alias[name];
@@ -436,7 +437,7 @@ function drawPlayer(p, alpha) {
     g.save(); g.translate(SX(x), SY(y + 14)); g.rotate(-Math.atan2(vy, vx));
     g.globalAlpha = 0.6; g.fillStyle = '#1f8f78'; g.fillRect(0, -2 * s, 30 * s, 4 * s);
     g.beginPath(); g.moveTo(42 * s, 0); g.lineTo(28 * s, -9 * s); g.lineTo(28 * s, 9 * s); g.closePath(); g.fill(); g.restore(); g.globalAlpha = 1;
-    if (G.settings.aimPath && p.human) { g.fillStyle = 'rgba(40,220,180,.85)'; simPearl(p, vx, vy, 120).forEach((q, i) => { if (i % 3 === 0) g.fillRect(SX(q[0]) - 1.5 * s, SY(q[1]) - 1.5 * s, 3 * s, 3 * s); }); }
+    if (G.settings.aimPath && p.human && !p.remote) { g.fillStyle = 'rgba(40,220,180,.85)'; simPearl(p, vx, vy, 120).forEach((q, i) => { if (i % 3 === 0) g.fillRect(SX(q[0]) - 1.5 * s, SY(q[1]) - 1.5 * s, 3 * s, 3 * s); }); }
   }
   if (p.human) {
     const ch = maceCharge(p), it = SLOTS[p.slot];
@@ -463,7 +464,7 @@ function drawProps() {
 }
 // Minecraft-style nametags (and a health bar for anyone hurt)
 function drawTag(p, alpha) {
-  if (!p.alive || p.gone || !p.tag || (p.invis && !p.revealT) || p.human || p.sprite) return;
+  if (!p.alive || p.gone || !p.tag || (p.invis && !p.revealT) || p.human && !p.remote || p.sprite) return;
   const g = R.g, s = R.s, [x, y] = lerpPos(p, alpha);
   const top = SY(y - CFG.halfH + CFG.spriteH + (p.glide ? -20 : 0)) - 6 * s;
   let label = p.ghost || p.noTag ? '' : p.label || p.name;                        // the mafia's invisible players show no name
@@ -559,7 +560,7 @@ function fxTotem(p) {
     const col = rnd() < 0.5 ? [255, 230, 60] : rnd() < 0.5 ? [110, 230, 70] : [200, 255, 90];
     addPart({ x: p.x, y: p.y + 4, vx: Math.cos(a) * v, vy: Math.sin(a) * v + 2, tex: 'p:glitter_' + randInt(0, 7), tint: col, size: 4 + rnd() * 3, life: 30 + randInt(0, 25), drag: 0.9, g: 0.12 });
   }
-  if (p.human && lv === 'full') G.totemPop = { t: 0, id: p.id };
+  if (p.human && p.remote) VS.out.push(['T', p.vs]); else if (p.human && lv === 'full') G.totemPop = { t: 0, id: p.id };
 }
 function fxHit(p, crit) {
   const lv = level('pHit'); if (lv === 'off') return;
