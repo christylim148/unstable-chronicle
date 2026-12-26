@@ -36,6 +36,7 @@ function spawn(key, c, o) {
   if (o.dmgTaken) p.dmgTaken = o.dmgTaken;
   if (o.dmgDealt) p.dmgDealt = o.dmgDealt;
   if (o.slowArrows) p.slowArrows = true;
+  if (p.kit === 'cart') cartKit(p, o.carts);
   if (o.dropFood) p.dropFood = o.dropFood;
   if (o.boss) { p.boss = true; p.heroToken = true; }
   if (o.lookAt) p.lookAt = o.lookAt;
@@ -244,8 +245,8 @@ function* ch1b(S) {
   const hero = S.hero(mid + 8, { totems: 1, gaps: 3, rockets: 3, dir: 1 });
   hero.wearsDown = true; hero.wearRate = 1.1;
   const egg = S.ally('eggchan', mid + 4, { gaps: 3, armor: 0.3 });
-  const flow = S.spawn('Flowtives', mid + 20, { team: 1, kit: 'archer', tier: 'ht2', gaps: 4, slowArrows: true, floorHP: 2.5, dir: -1, onFloor: p => { G.flags.flee = true; p.npc = true; } });
-  flow.bot.ai = 'archer';
+  const flow = S.spawn('Flowtives', mid + 20, { team: 1, kit: 'cart', carts: 12, tier: 'ht2', gaps: 4, slowArrows: true, dmgDealt: 0.72, totems: 2, floorHP: 2.5, dir: -1, onFloor: p => { G.flags.flee = true; p.npc = true; } });
+  flow.ct.need = 70; flow.popFirst = true;   // two totems first, then he looks for the way out
   G.boss = { p: flow, name: 'Flowtives, the assassin' };
   G.orbitalOn = true; G.orbitalCd = 99999;
   MUSIC.play('boss');
@@ -254,10 +255,11 @@ function* ch1b(S) {
   let t = 0, minions = [];
   yield S.until(() => {
     t++;
+    if (t === 130 || !G.flags.cartTip && G.icarts.length) { if (!G.flags.cartTip) { G.flags.cartTip = 1; toast('A red ring: rail, TNT minecart, bolt. Step off it, smash the cart, or hit him while he builds', 5200); } }
     if (t === 360) { bubble(flow, 'Oh, hello friends.', 160); minions = [spawnMinion(edgeCol(1, 22)), spawnMinion(edgeCol(1, 25)), spawnMinion(edgeCol(-1, 24))]; chat("Flowtives's reinforcements are here, with Slow Falling arrows", '#f2f2f2'); }
     if (t === 420) toast('Slow Falling arrows stop your smash for a while. Your strongest weapon: press ' + K('orbital') + ' for one orbital strike. This base is already griefed anyway.', 7000);
     if (t > 600 && t % 600 === 0) bubble(flow, 'Guys, just shoot him with the slow falling!', 140);
-    return hero.armor <= 0.45 || hero.health <= 4 || t > 70 * 60 || G.flags.flee;
+    return hero.armor <= 0.45 || (hero.health <= 4 && (t > 20 * 60 || hero.totems === 0)) || t > 70 * 60 || G.flags.flee;
   });
   bubble(flow, 'Yo, your armor has to be getting low.', 150);
   yield S.wait(60);
@@ -1441,7 +1443,7 @@ function* ch10a(S) {
 }
 
 const CHAPTERS_154 = [
-  { id: 'c1', title: 'The Famine', desc: 'A server-wide famine, a griefed base, bandits, and Flowtives the assassin with a bounty and Slow Falling arrows.', parts: [ch1a, ch1b] },
+  { id: 'c1', title: 'The Famine', desc: 'A server-wide famine, a griefed base, bandits, and Flowtives the assassin: a bounty, a crossbow, TNT minecarts and Slow Falling arrows.', parts: [ch1a, ch1b] },
   { id: 'c2', title: 'The Emperor of the End', desc: "Spoke's End civilization and its NULL army. A house for Egg, a secret warning from MinuteTech, and Spoke's offer.", parts: [ch2a] },
   { id: 'c3', title: 'The Favour', desc: "Escape Cinderrest's spawn trap. Egg goes to find the Wraith while Wemmbu prepares for the worst.", parts: [ch3a] },
   { id: 'c4', title: 'Pick a Side', desc: "Spoke's ultimatum, the coordinates, Jaden's dive, and a desperate escape across the End.", parts: [ch4a, ch4b] },

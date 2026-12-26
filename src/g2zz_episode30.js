@@ -78,7 +78,7 @@ function drawGear(p, x, y, h) {
 function giveShield(p, tex) { p.shield = { tex: tex || 'x:pirate_shield', up: false, stun: 0, t: randInt(20, 90), shake: 0 }; }
 function shieldBlocks(v, a, o) {
   const s = v.shield; if (!s || !s.up || !a || o.pierce && !o.crit) return false;
-  if ((a.x - v.x) * facingS(v) < -8) return false;                            // from behind
+  if (((o.from != null ? o.from : a.x) - v.x) * facingS(v) < -8) return false;                            // from behind
   if (o.stun) {
     s.up = false; s.stun = 300; s.t = 0; SFX.play('shieldbreak', { x: v.x, vol: 1 });
     G.floats.push({ x: v.x, y: v.y + 58, v: 0, label: 'shield down', t: 0, col: '#8fd0ff', icon: s.tex });

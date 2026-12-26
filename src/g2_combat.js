@@ -62,7 +62,7 @@ function regear(v) {
   fxSparkle(v.x, v.y, [200, 160, 255], 18);
 }
 function popTotem(p) {
-  p.totems--; p.health = CFG.totem.health; p.abs = CFG.totem.abs; p.invuln = CFG.totem.invuln;
+  p.popTk = G.tick; p.totems--; p.health = CFG.totem.health; p.abs = CFG.totem.abs; p.invuln = CFG.totem.invuln;
   p.regenN = CFG.apple.regenPulses; p.regenT = CFG.apple.regenEvery; p.eat = -1; p.stats.pops++;
   if (p.invis) { p.invis = false; }   // a popped totem breaks invisibility
   SFX.play('totem', { x: p.x, vol: 1 }); fxTotem(p);
@@ -147,6 +147,7 @@ function actions(p) {
   const k = p.key, pk = p.prev, ed = a => k[a] && !pk[a];
   if (!p.alive || p.gone || !fightOn() || p.npc || p.captured) { p.aim = null; return; }
   if (p.kit === 'archer') { archerActions(p); return; }
+  if (p.kit === 'cart' && p.bot) { cartActions(p); return; }
   if (p.kit === 'sword') { swordActions(p); return; }
   if (p.jam) { if (p.human && (ed('eat') || ed('wind') || ed('lunge') || ed('jump') || ed('vpearl') || ed('fpearl'))) toast('You are packed in. You can only push and hit the chests', 1600); return; }
   if (p.human) { if (p.eatOn && p.eat < 0) SFX.cut('eat', 0.08); p.eatOn = p.eat >= 0; }
@@ -156,14 +157,14 @@ function actions(p) {
   if (k.xp && p.gear && p.human && p.xp != null) mend(p);
   if (p.restock) { if (restockTick(p)) return; }
   { const mv = (k.right ? 1 : 0) - (k.left ? 1 : 0), m = SwordAddon.tick(p, mv, p.eat < 0 && !p.glide, facingS(p)); p.spdMul = SLOTS[p.slot] === 'sword' ? m : 1; }
+  // elytra: jump in mid-air opens or closes the wings. Eating goes on in flight: steer, open the wings, use a rocket
+  if (p.elytra && ed('jump') && !p.grounded && p.prevAir) { if (p.glide) stopGlide(p); else startGlide(p); }
+  p.prevAir = !p.grounded;
+  if (ed('rocket')) useRocket(p);
   if (p.eat >= 0) {
     if (++p.eat >= CFG.apple.eat) finishApple(p);
     return;
   }
-  // elytra: jump in mid-air opens or closes the wings
-  if (p.elytra && ed('jump') && !p.grounded && p.prevAir) { if (p.glide) stopGlide(p); else startGlide(p); }
-  p.prevAir = !p.grounded;
-  if (ed('rocket')) useRocket(p);
   if (p.human && G.restockOn && (ed('box') || (ed('orbital') && !G.orbitalOn))) { startRestock(p); if (p.restock) return; }
   else if (p.human && ed('orbital')) callOrbital(p);
   if (ed('eat')) { startApple(p); if (p.eat >= 0) return; }
@@ -192,7 +193,6 @@ function actions(p) {
 function startApple(p) {
   if (p.gaps <= 0 || p.eat >= 0) return;
   if (p.health >= p.maxH && p.abs >= CFG.apple.abs) return;
-  if (p.glide) stopGlide(p);
   p.eat = 0; p.aim = null; SFX.play('eat', { x: p.x, vol: 0.7 });
 }
 function finishApple(p) {
@@ -394,7 +394,7 @@ function explode(x, y, o) {
     let k = 1 - d / rad;
     if (shielded(x, y, p.x, p.y)) k *= 0.12;
     const raw = (k * k + k) / 2 * 7 * power + 1;
-    const hearts = Math.round(armorHearts(raw, p) * 10) / 10 * (o.mult || 1);
+    const hearts = Math.round(armorHearts(raw, p) * 10) / 10 * (o.mult == null ? 1 : o.mult);
     if (hearts < 0.2) continue;
     hurt(p, hearts, o.src || null, { dir: Math.sign(p.x - x) || 1, kb: 0.6 + k, sound: 'hit', pierce: !!o.pierce, cause: o.cause || 'explosion', noIframes: true });
     if (o.wither) p.witherT = Math.max(p.witherT, 200);

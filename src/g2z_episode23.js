@@ -124,6 +124,7 @@ function restockTick(p) {
   else { p.gaps = Math.max(p.gaps, 2); }
   p.health = Math.min(p.maxH, p.health + (p.human ? 2 : p.maxH * 0.45)); p.regenN = 4; p.regenT = 40; p.abs = Math.max(p.abs, 2);
   fxSparkle(p.x, p.y, [150, 220, 255], 14);
+  if (p.ct) { p.ct.n = p.ct.max; p.ct.said = 0; }
   if (p.onRestock) p.onRestock(p);
   return false;
 }

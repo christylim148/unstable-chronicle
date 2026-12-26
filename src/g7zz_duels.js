@@ -5,7 +5,7 @@ const DUELS = [
   { key: 'Bandit', open: true, tier: 'lt4', style: 'lancer', armor: 0.7, tag: 'Sword, worn armor' },
   { key: 'Iron', open: true, tier: 'lt3', kit: 'sword', ghost: true, tag: 'Sword, invisible' },
   { key: 'eggchan', ch: 'c1', tier: 'lt2', style: 'allround', tag: 'Sword' },
-  { key: 'Flowtives', ch: 'c1', tier: 'ht2', kit: 'archer', slow: true, tag: 'Bow (Slow Falling) and sword' },
+  { key: 'Flowtives', ch: 'c1', tier: 'ht2', kit: 'cart', slow: true, tag: 'Crossbow, TNT minecarts, Slow Falling' },
   { key: 'MinuteTech', ch: 'c1', tier: 'ht2', style: 'swapper', tag: 'Swaps sword to mace' },
   { key: 'Wraith', ch: 'c4', tier: 'ht3', style: 'diver', skin: 'wraith_armored', tag: 'Mace dives, pearls' },
   { key: 'Jaden_MAN', ch: 'c4', tier: 'ht1', style: 'diver', tag: 'Mace, straight out of the sky' },
@@ -24,12 +24,16 @@ const DUELS = [
   { key: 'Arcn30', ch: 'e6', tier: 'ht3', style: 'allround', kit: 'sword', mat: 'netherite', shield: 'x:pirate_shield', tag: 'Sword and pirate shield' },
   { key: 'loppezz30', ch: 'e9', tier: 'ht2', style: 'allround', kit: 'sword', mat: 'diamond', shield: 'x:pirate_shield', tag: 'Sword, pearls, pirate shield' },
   { key: 'Jaden30', ch: 'e7', tier: 'ht1', style: 'allround', kit: 'sword', mat: 'netherite', shield: 'x:pirate_shield', label: 'Jaden, pirate king', tag: 'Sword and pirate shield' },
+  { key: 'The01', ch: 'fe6', tier: 'ht2', style: 'allround', kit: 'cart', mat: 'netherite', tag: 'Cart master: crossbow, TNT minecarts' },
+  { key: 'Leo01', ch: 'fg4', tier: 'ht2', style: 'allround', kit: 'cart', mat: 'netherite', tag: 'Crossbow carts, one against five' },
+  { key: 'Sar23', ch: 'fx7', tier: 'ht3', style: 'allround', kit: 'cart', mat: 'netherite', tag: 'TNT minecarts, 137 of them' },
+  { key: 'God25', ch: 'fz11', tier: 'ht1', style: 'allround', kit: 'cart', mat: 'netherite', shield: 'x:shieldlaw', tag: 'Crossbow carts and a sword' },
 ];
 const DUEL_MAX = 12, INF = 999, DUEL_WEAR = 0.6;
 const cnt = n => n >= INF ? '\u221e' : String(n);
 const STEPS = { totems: [0, 1, 2, 3, 4, 5, 6, 8, 10, 15, 20], gaps: [0, 2, 4, 6, 8, 12, 16, 24, 32, 64], boxes: [0, 1, 2, 3, 4, 5, 6, 8, 10, INF], webs: [0, 8, 16, 32, 64], rockets: [0, 2, 4, 8, 16, 32], orbitals: [0, 1, 2, 3, 5, 10, INF] };
 const DUEL_SEG = {
-  weapon: [['own', 'Their own'], ['sword', 'Sword'], ['mace', 'Mace'], ['archer', 'Bow']],
+  weapon: [['own', 'Their own'], ['sword', 'Sword'], ['mace', 'Mace'], ['archer', 'Bow'], ['cart', 'Carts']],
   skill: [['own', 'Their own'], ['lt4', 'Easy'], ['ht3', 'Medium'], ['ht2', 'Hard'], ['ht1', 'Max']],
   webs: [['own', 'Their own'], ['on', 'All'], ['off', 'None']],
   dmg: [[0.5, '50%'], [0.75, '75%'], [1, '100%'], [1.25, '125%']],

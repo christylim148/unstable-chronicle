@@ -320,7 +320,7 @@ function drawWorld(alpha) {
   draw3Front();
   drawParts(alpha);
   for (const p of G.players) drawTag(p, alpha);
-  if (G.loot.length) drawLootMarks(); drawEdge();
+  if (G.loot.length) drawLootMarks(); drawICarts(); drawEdge();
   drawBubbles(alpha);
   if (W.weather === 'rain') drawRain(g);
   if (W.weather === 'snow') drawSnow(g);
@@ -336,6 +336,19 @@ function drawWorld(alpha) {
   drawCard();
 }
 function lerpPos(p, alpha) { return [p.px + (p.x - p.px) * alpha, p.py + (p.y - p.py) * alpha]; }
+function drawApple(p, x, y, u, fs, sy) {
+    const g = R.g, s = R.s;
+    const w = 10 * u, bite = Math.min(2, Math.floor(p.eat / (CFG.apple.eat / 3))), frac = 1 - bite / 3;
+    const m = R.map[p.foodTex || 'i:golden_apple'];
+    if (m) {
+      const yy = SY(y) - 15 * u + 2 * u * Math.sin(G.tick * 0.4);
+      const sx0 = fs > 0 ? m[0] : m[0] + m[2] * (1 - frac), dx0 = fs > 0 ? SX(x) - w / 2 : SX(x) - w / 2 + w * (1 - frac);
+      g.drawImage(R.atlas, sx0, m[1], m[2] * frac, m[3], dx0, yy, w * frac, w);
+    }
+    const pr = p.eat / CFG.apple.eat, rx = SX(x), ry = sy - 12 * s;
+    g.lineWidth = 4 * s; g.strokeStyle = 'rgba(0,0,0,0.35)'; g.beginPath(); g.arc(rx, ry, 8 * s, 0, Math.PI * 2); g.stroke();
+    g.strokeStyle = '#ffd75e'; g.beginPath(); g.arc(rx, ry, 8 * s, -Math.PI / 2, -Math.PI / 2 + pr * Math.PI * 2); g.stroke();
+}
 function drawItemAt(key, hx, hy, len, ang, fs) {
   const g = R.g, m = R.map[key]; if (!m) return;
   g.save(); g.translate(hx, hy); if (fs < 0) g.scale(-1, 1);
@@ -395,6 +408,7 @@ function drawPlayer(p, alpha) {
     g.drawImage(hurtNow ? sk.hurt : sk.img, -sw / 2, -sh / 2, sw, sh);
     g.restore(); g.globalAlpha = 1;
     if (p.aimV && !G.cine) { const [ax, ay] = p.aimV; g.save(); g.fillStyle = '#ffffff'; for (let i = 0; i < 4; i++) { g.globalAlpha = 0.55 - i * 0.11; const d = (62 + i * 17) * s, z = (4.6 - i * 0.7) * s; g.fillRect(SX(x) + ax * d - z / 2, SY(y) - ay * d - z / 2, z, z); } g.restore(); }
+    if (p.eat >= 0) drawApple(p, x, y, u, fs, SY(y) - 34 * s);
     if (p.rocketT > 0 && p.aimV && G.tick % 2 === 0) addPart({ x: x - p.vx * 2, y: y - p.vy * 2, vx: -p.vx * 0.2, vy: -p.vy * 0.2 + (rnd() - 0.5), tex: 'p:spark_' + randInt(0, 7), size: 3, life: 14, drag: 0.9 });
     else if (p.rocketT > 0 && G.tick % 2 === 0) addPart({ x: x - fs * 20, y: y - 6, vx: -fs * 2, vy: (rnd() - 0.5), tex: 'p:spark_' + randInt(0, 7), size: 3, life: 14, drag: 0.9 });
     return;
@@ -409,21 +423,16 @@ function drawPlayer(p, alpha) {
   g.globalAlpha = 1;
   const hx = SX(x) + fs * 6 * u, hy = SY(y) - 2 * u;
   if (p.eat >= 0) {
-    const w = 10 * u, bite = Math.min(2, Math.floor(p.eat / (CFG.apple.eat / 3))), frac = 1 - bite / 3;
-    const m = R.map[p.foodTex || 'i:golden_apple'];
-    if (m) {
-      const yy = SY(y) - 15 * u + 2 * u * Math.sin(G.tick * 0.4);
-      const sx0 = fs > 0 ? m[0] : m[0] + m[2] * (1 - frac), dx0 = fs > 0 ? SX(x) - w / 2 : SX(x) - w / 2 + w * (1 - frac);
-      g.drawImage(R.atlas, sx0, m[1], m[2] * frac, m[3], dx0, yy, w * frac, w);
-    }
-    const pr = p.eat / CFG.apple.eat, rx = SX(x), ry = sy - 12 * s;
-    g.lineWidth = 4 * s; g.strokeStyle = 'rgba(0,0,0,0.35)'; g.beginPath(); g.arc(rx, ry, 8 * s, 0, Math.PI * 2); g.stroke();
-    g.strokeStyle = '#ffd75e'; g.beginPath(); g.arc(rx, ry, 8 * s, -Math.PI / 2, -Math.PI / 2 + pr * Math.PI * 2); g.stroke();
+    drawApple(p, x, y, u, fs, sy);
   } else if (p.restock) {
     drawRestock(p, x);
   } else if (p.hold) {
     drawItemAt(p.hold, hx, hy, 14 * u, p.holdAng || 60, fs);
   } else if (p.noItem || p.disarm17) { /* bare hands */ } else if (p.kit === 'sword') {
+    drawSwordAt(p, hx, hy, u, fs, 15 * u);
+  } else if (p.kit === 'cart' && p.ct && (p.ct.n > 0 || p.ct.own)) {
+    if (p.swing > 0 && !p.ct.own) drawSwordAt(p, hx, hy, u, fs, 15 * u); else drawCrossbow(p, hx, hy, u, fs);
+  } else if (p.kit === 'cart') {
     drawSwordAt(p, hx, hy, u, fs, 15 * u);
   } else if (p.kit === 'archer') {
     if (p.bowDraw > 0) { const f = p.bowDraw < 10 ? 0 : p.bowDraw < 18 ? 1 : 2; drawItemAt('i:bow_pulling_' + f, hx, SY(y) - 4 * u, 16 * u, 45 + (p.bowAim || 0) / D2R, fs); }

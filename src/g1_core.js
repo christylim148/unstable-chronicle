@@ -127,7 +127,7 @@ function surfaceY(x, fromY) {
 function clearWorld() { W.grid.fill(0); W.bg.fill(0); W.deco.fill(0); }
 
 // ===== STATE =====
-const G = { mode: 'boot', match: null, players: [], items: [], parts: [], floats: [], weather: [], proj: [], tick: 0, shake: 0, settings: null, keys: null, save: null,
+const G = { mode: 'boot', match: null, icarts: [], players: [], items: [], parts: [], floats: [], weather: [], proj: [], tick: 0, shake: 0, settings: null, keys: null, save: null,
   clickUse: false, mouseHeld: false, chat: [], bubbles: [], strikes: [], flash: 0, bolts: [], fade: 0, fadeTo: 0, objective: '', boss: null, compass: null,
   webs: [], props: [], signs: [], loot: [], lootNear: null, withers: [], restockOn: false, goalC: null, cam: { x: 0, y: 0, s: 2, init: false, focus: null, zoom: 1 }, script: null, cine: false, hero: null, paused: false };
 // hostility: teams 0 (Wemmbu's side) and 1 (enemies) fight; team 2 is neutral (story characters standing around)
@@ -262,7 +262,7 @@ function physics(p) {
   if (p.y > TOP + 380) { p.y = TOP + 380; if (p.vy > 0) p.vy = 0; }
 }
 function startGlide(p) {
-  if (!p.elytra || p.grounded || p.glide || p.eat >= 0) return;
+  if (!p.elytra || p.grounded || p.glide) return;
   p.glide = true; p.wallT = 0; p.vx = facingS(p) * Math.max(Math.abs(p.vx), 4); if (p.vy < -4) p.vy = -4;
   if (p.human && !G.cine && !G.flyTip) { G.flyTip = true; toast(G.touch ? 'Push the stick where you want to fly. Attack folds the wings' : 'You fly toward your mouse. Click folds the wings', 3400); }
   SFX.play('elytra', { x: p.x, vol: 0.35 });

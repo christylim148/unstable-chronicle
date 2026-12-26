@@ -88,3 +88,12 @@ Send the preview; then the FlameFrags episodes (41 videos, mace only when he has
 - **Library.** `.lib-start`: "Start/Continue the story" and "Chapters" (`api.resume`).
 - **iPad.** Safari ignores `user-scalable=no` and zooms on two quick taps. The game surfaces swallow `touchstart`/`touchend`, a quick second tap elsewhere becomes a click, `unzoom()` puts a zoomed page back or pauses with a hint.
 - Checks: `tools/testkit/` load.js (bars), feel.js, zoomfix.js, startbtn.js, ltl.js.
+
+## Cart PvP for NPCs (added on 26 Dec)
+- `src/g3b_carts.js`, `kit: 'cart'` (or `cartKit(p, n)`): crossbow and instacarts. Rail, TNT minecart, fire, bolt, blast. Only bots run it; the player has no key for it.
+- Damage: the wiki's blast formula with Protection IV (power 4 to 4.5): about seven hearts point blank in full netherite, half of that one block further out, nothing outside the ring (3.1 blocks).
+- Counters: step off, break the cart, hit him while he builds, rush him while he loads (he walks slowly), shield towards it, `p.blast` (Blast Protection), water, and his own friends in the ring.
+- Measured with `tools/testkit/cartsim.js` (24 fights each, tiers LT4 to HT1): carts beat the sword 72 %, the mace 33 % (8 % at LT4, 63 % at HT1); the mace beats the sword about 92 %.
+- Who has it: Flowtives (episode 49 and the duels), the unseen assassin (ep128), Theo (ep134), the elite bandits (ff21), Smokebomb_ (ff36), and in the duels Theo, Leow0ok, SargeLAW, TheG0DofWar; "Weapon: Carts" for any opponent. The scripted carts of the other episodes show rail, cart and fire too.
+- `explode(..., { mult: 0 })` now really does no damage (it did full damage before).
+- Eating goes on in flight, wings can open while eating, rockets work meanwhile.

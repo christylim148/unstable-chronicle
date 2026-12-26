@@ -644,8 +644,10 @@ items['b:bell_side'] = tex('item/bell')
 if 'b:attached_pumpkin_stem' in items: items['b:attached_pumpkin_stem'] = tint(items['b:attached_pumpkin_stem'], (0xE0, 0xC7, 0x1C))
 dr = tex('entity/enderdragon/dragon'); items['x:dragon_body'] = dr.crop((0, 64, 64, 88)); items['x:dragon_neck'] = dr.crop((192, 114, 202, 124)); items['x:dragon_wing'] = dr.crop((0, 88, 56, 144)); items['x:dragon_wing2'] = dr.crop((0, 144, 56, 200))
 dh = Image.new('RGBA', (32, 21), (0, 0, 0, 0)); dh.paste(dr.crop((112, 46, 128, 62)), (16, 0)); dh.paste(dr.crop((176, 60, 192, 65)), (0, 9)); dh.paste(dr.crop((176, 81, 192, 85)), (1, 15)); de = tex('entity/enderdragon/dragon_eyes').crop((112, 46, 128, 62)); dh.alpha_composite(de, (16, 0)); items['x:dragon_head'] = dh
-# chest minecart: the chest in its cart
+# the crossbow while it is loaded; the TNT minecart from the side: the block in its cart
+for n in ['crossbow_pulling_0', 'crossbow_pulling_1', 'crossbow_pulling_2', 'crossbow_standby', 'crossbow_arrow']: items['i:' + n] = tex('item/' + n)
 mc = tex('entity/minecart/minecart'); cm = Image.new('RGBA', (20, 20), (0, 0, 0, 0)); cm.alpha_composite(chest('normal'), (2, 0)); cm.paste(mc.crop((2, 2, 18, 10)).resize((20, 9), 0), (0, 10)); items['x:chest_minecart'] = cm
+tc = Image.new('RGBA', (20, 20), (0, 0, 0, 0)); tc.paste(tex('block/tnt_side').crop((0, 0, 16, 11)), (2, 2)); tc.paste(mc.crop((2, 2, 18, 10)).resize((20, 9), 0), (0, 11)); items['x:tnt_cart'] = tc
 ga = tex('item/golden_apple'); gp = ga.copy(); gx = gp.load()          # the enchanted apple has the same texture under a purple glint
 for yy in range(16):
     for xx in range(16):

@@ -54,6 +54,7 @@ function botTick(b) {
   b.bot.pick = pickTarget(b);
   if (ep23Bot(b)) return;
   if (b.bot.ai === 'archer') { archerThink(b); return; }
+  if (b.kit === 'cart' && b.bot.pick) { cartThink(b); return; }
   if (b.kit === 'sword' && b.bot.pick) { swordThink(b); if (b.shield) shieldThink(b); return; }
   if (b.shield) b.shield.up = false;
   if (!b.bot.pick) { followThink(b); return; }
