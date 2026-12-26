@@ -183,22 +183,17 @@ for sy in (-1, 1): box(table, (TX - .33, TY + sy * .84 - .011, TZ - .11), (TX + 
 sx_, sy_ = TX + .80, TY - .30; lathe(table, [(0, .432), (.165, .432), (.178, .438), (.180, .448), (.176, .458), (0, .458)], (sx_, sy_, 0), 40, oakM, VS)
 for i in range(3): a = i * 2.094 + .5; tube(table, [(sx_ + math.cos(a) * r, sy_ + math.sin(a) * r, z) for r, z in ((.12, .435), (.155, .22), (.185, 0))], [.017, .015, .012], 16, oakM, VS)
 lathe(linen, [(0, .497), (.10, .496), (.150, .488), (.170, .474), (.166, .460), (0, .458)][::-1], (sx_, sy_, 0), 40, (.86, .82, .74), 1 / .5)
-# ---------- the lecterns: one for every main character ----------
-CX = X0 + 3.99; TILT = math.radians(25); LEC = [(CX - 1.06, 4.10, math.radians(-13)), (CX + 1.06, 4.10, math.radians(13))]; LECT = []
-def lectern(x, y, a):
-    Z = rot('z', a); o = np.array([x, y, 0.]); T = Z @ rot('x', TILT); top = np.array([0, 0, 1.075]); w = lambda p: Z @ np.array(p, float) + o; t = lambda p: T @ np.array(p, float) + Z @ top + o
-    box(table, (-.23, -.17, 0), (.23, .19, .032), 'x', .006, oakM, VS, M=Z, o=o)                                             # foot
-    for sx in (-1, 1): box(table, (sx * .058 - .021, -.055, .032), (sx * .058 + .021, .075, 1.06), 'z', .005, oakL, VS, M=Z, o=o, grid=.4)   # two uprights with a gap of light between them
-    for z in (.30, .72): box(brass, (-.040, .004, z), (.040, .016, z + .012), 'x', .001, M=Z, o=o)
-    box(table, (-.10, -.075, 1.035), (.10, .10, 1.062), 'x', .004, oakM, VS, M=T @ np.eye(3), o=Z @ np.array([0, 0, .022]) + o - T @ np.array([0, 0, 1.048]) + Z @ np.array([0, 0, 1.048]))
-    box(table, (-.315, -.225, -.012), (.315, .225, .012), 'x', .005, oakL, VS, M=T, o=Z @ top + o, grid=.15); box(table, (-.315, -.236, -.012), (.315, -.222, .034), 'x', .004, oakM, VS, M=T, o=Z @ top + o)
-    pts = [t((0, .222, -.004)), t((0, .236, .02)), t((0, .240, .10)), t((0, .234, .17)), t((0, .205, .212)), t((0, .165, .222))]; q = []                       # a thin brass arm with a slim light
-    for i in range(len(pts) - 1): q += [pts[i] * (1 - k) + pts[i + 1] * k for k in np.linspace(0, 1, 6)[:-1]]
-    q.append(pts[-1]); q = np.array(q)
-    for _ in range(3): q[1:-1] = (q[:-2] + q[1:-1] * 2 + q[2:]) / 4
-    tube(brass, q, .0048, 12); c = t((0, .165, .222)); ax = T @ np.array([1., 0, 0]); tube(brass, [c - ax * .150, c - ax * .149, c + ax * .149, c + ax * .150], [.002, .0115, .0115, .002], 18); dn = T @ np.array([0, -.25, -1.]); dn /= np.linalg.norm(dn); tube(opalA, [c - ax * .138 + dn * .0065, c - ax * .137 + dn * .0065, c + ax * .137 + dn * .0065, c + ax * .138 + dn * .0065], [.002, .0085, .0085, .002], 14)
-    LECT.append(dict(p=[float(v) for v in t((0, -.01, .012))], a=float(a), tilt=float(TILT), lamp=[float(v) for v in c + dn * .02]))
-for l in LEC: lectern(*l)
+# ---------- the coffee table on the rug: four volumes lie on it, one for every main character ----------
+CX = X0 + 3.99; KX, KY, KZ = CX, 3.62, .44; KL, KW = 1.56, .78; LECT = []
+rrect_top(table, (KX, KY, KZ - .017), KL, KW, .034, .16, .008, 14, oakL, 'x', VS)
+rrect_top(table, (KX, KY, .150), KL - .34, KW - .26, .018, .10, .006, 12, oakM, 'x', VS)                                   # a lower shelf for magazines
+for sx in (-1, 1):
+    for sy in (-1, 1): p = np.array([KX + sx * (KL / 2 - .20), KY + sy * (KW / 2 - .15)]); q = p + np.array([sx * .055, sy * .045]); tube(table, [(p[0] * (1 - t) + q[0] * t, p[1] * (1 - t) + q[1] * t, (KZ - .034) * (1 - t)) for t in np.linspace(0, 1, 16)], [.027 - .010 * t for t in np.linspace(0, 1, 16)], 20, oakM, VS)
+for i in range(4): LECT.append(dict(p=[float(KX + (i - 1.5) * .335), float(KY - .135), float(KZ)], a=[.035, -.02, .025, -.04][i]))
+LK = (KX, KY + .235, KZ)                                                                                                 # a low lamp of brass and milk glass behind the books
+lathe(brass, [(0, .000), (.060, .000), (.063, .003), (.063, .010), (.058, .014), (.022, .018), (.0095, .028), (.0085, .10), (.0085, .175), (.013, .183), (.013, .190), (0, .190)], (*LK,), 48)
+_t = np.linspace(0, math.pi / 2, 16); _d = [(.112 * math.cos(t), .150 + .088 * math.sin(t)) for t in _t]; lathe(opalA, _d, LK, 56); lathe(opalA, [(r * .965, q - .003) for r, q in _d][::-1], LK, 56); lathe(brass, [(.004, .238), (.010, .238), (.011, .243), (.007, .250), (0, .252)], LK, 24)
+LAMPK = [float(LK[0]), float(LK[1]), float(LK[2] + .19)]
 # ---------- lamps ----------
 def lampTable(x, y, z):
     lathe(brass, [(0, .000), (.078, .000), (.082, .003), (.082, .012), (.076, .017), (.030, .021), (.014, .030), (.0095, .055), (.0085, .15), (.0085, .335), (.0135, .345), (.0135, .356), (0, .356)], (x, y, z), 48)

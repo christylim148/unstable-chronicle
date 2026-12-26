@@ -1,0 +1,16 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>The duel</title>
+<style>
+html,body{margin:0;height:100%;background:#0b0b0c;overflow:hidden;font:400 15px/1.4 Georgia,'Times New Roman',serif;color:#ece7dc}
+#view canvas{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
+#ui{position:fixed;left:0;right:0;bottom:max(14px,env(safe-area-inset-bottom));display:flex;flex-wrap:wrap;justify-content:center;gap:6px;padding:0 10px;transition:opacity .6s}
+#ui button{font:inherit;color:#ece7dc;background:rgba(18,17,16,.62);border:1px solid rgba(236,231,220,.18);border-radius:4px;padding:0 14px;min-height:44px;cursor:pointer}
+#ui button:hover{background:rgba(48,44,40,.8)}#ui button:focus-visible{outline:2px solid #e0b071;outline-offset:2px}
+body.idle #ui{opacity:0;pointer-events:none}body.idle{cursor:none}
+#info{position:fixed;left:12px;top:12px;margin:0;font:13px/1.45 ui-monospace,Menlo,Consolas,monospace;background:rgba(10,10,10,.6);padding:8px 10px;white-space:pre;pointer-events:none}
+#load{position:fixed;inset:0;display:grid;place-items:center;background:#0b0b0c;transition:opacity 1.2s;pointer-events:none}body.ready #load{opacity:0}
+</style>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/"}}</script></head>
+<body><div id="view"></div><div id="load">The courtyard is still empty. One moment.</div><pre id="info" hidden></pre>
+<div id="ui"><button id="play" type="button">Pause</button><button id="restart" type="button">Restart</button><button id="speed" type="button">1×</button><button id="fight" type="button">Fight</button><button id="camera" type="button">Camera</button><button id="sound" type="button">Sound</button><button id="quality" type="button">Quality</button></div>
+<script type="module">/*APP*/</script></body></html>

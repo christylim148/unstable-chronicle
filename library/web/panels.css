@@ -142,9 +142,9 @@ body.lib #result{background:rgba(38,25,15,.5);-webkit-backdrop-filter:blur(6px);
 @media (prefers-reduced-motion:reduce){.lib-root *,.lib-load,.lib-load *,body.lib .ov.show>.panel{animation:none!important;transition-duration:.01s!important}}
 
 /* ---------- places in the room, walking, the way out of a book (web/main.js) ---------- */
-.lib-places { position: fixed; left: 0; right: 0; top: max(10px, env(safe-area-inset-top)); display: flex; flex-wrap: wrap; justify-content: center; gap: 0 4px; padding: 0 12px; opacity: .9; }
+.lib-places { position: fixed; left: 0; right: 0; top: max(10px, env(safe-area-inset-top)); display: flex; flex-wrap: wrap; justify-content: center; gap: 0; padding: 0 12px; opacity: .9; }
 .lib-places[hidden], .lib-closebook[hidden], .lib-prompt[hidden], .lib-stick[hidden], .lib-root.open .lib-places, .lib-root.open .lib-prompt, .lib-root.open .lib-stick, .lib-root.open .lib-closebook { display: none; }
-.lib-places button, .lib-closebook, .lib-prompt { pointer-events: auto; font: 400 17px/1.2 "Library Text", Georgia, serif; color: #f7efe0; background: none; border: 0; padding: 12px 13px; min-height: 44px; border-radius: 6px; cursor: pointer; text-shadow: 0 1px 10px rgba(20,12,6,.75), 0 0 2px rgba(20,12,6,.6); }
+.lib-places button, .lib-closebook, .lib-prompt { pointer-events: auto; font: 400 17px/1.2 "Library Text", Georgia, serif; color: #f7efe0; background: none; border: 0; padding: 12px 11px; min-height: 44px; border-radius: 6px; cursor: pointer; text-shadow: 0 1px 10px rgba(20,12,6,.75), 0 0 2px rgba(20,12,6,.6); }
 .lib-places button:hover { background: rgba(38,26,17,.34); }
 .lib-places button:focus-visible, .lib-closebook:focus-visible, .lib-prompt:focus-visible { outline: 2px solid #f7efe0; outline-offset: 1px; }
 .lib-closebook, .lib-prompt { position: fixed; background: rgba(38,26,17,.62); }

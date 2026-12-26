@@ -67,3 +67,10 @@ Send the preview; then the FlameFrags episodes (41 videos, mace only when he has
 - BUILDS batch 1 done (flame38, wht116/wht131, most stripes gone, ent121 still has some). List and state: library/BUILDS.md. NEXT batch 2: zam13/emp53, mer74/mer134/fes116, spc128, hq85, hal97/rng107.
 - BUILDS batch 2 done (zam13, emp53, mer74, mer134, fes116, spc128, rng107). NEXT batch 3: see the end of BUILDS.md.
 - BUILDS batch 3 done (scu121, kin134, ent121); sky20, cty60, cit164, cas76, bas111, farlands compared and left. Far Lands City, the Mist city and The_end_civ were not matched to a world. WORK LIST FINISHED (25 Dec 2026).
+
+## Added on 26 Dec: the low table and the two knights
+- The two lecterns are gone. A low table in the middle of the room carries four volumes: Wemmbu, FlameFrags, Spoke and Parrot. Spoke and Parrot have no episodes yet; their volumes say so and borrow the pages about the player (`LATER` in web/pages.js).
+- Outside the entrance two knights fight (web/duel/). The door slides open when you come near; looking at them shows the button "Go to the duels", which hands you the book of duels.
+- web/duel: `sim.js` body, sword, contact (no three.js scene needed), `fight.js` choreography as data (`SCRIPT`) and the director who improvises, `armour.js`, `materials.js`, `cloth.js`, `knight.js` the look, `yard.js` the courtyard, `effects.js`, `audio.js`, `stage.js` all of it together, `outside.js` for the library, `app.js` + `page.html` the page of its own.
+- `bash library/duel.sh` writes that page to site/duel/index.html (three.js from a CDN). Keys: space, R, C, D (debug view); `?free` starts undecided, `window.duel.seek(seconds)` jumps.
+- After a change to scene.py: `bake.py export`, then bake sun, A, B, C (1024) and sky (2048), `lm.py 1024`, `dev.sh a`. `KEEP=1` goes on where an interrupted bake stopped.

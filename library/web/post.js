@@ -25,8 +25,8 @@ void main(){ vec3 c = texture2D(tC, vUv).rgb; if (dof > .001) { float z = lin(te
     const sw = Math.max(2, W * Q.shaftScale | 0), sh = Math.max(2, H * Q.shaftScale | 0); shaft = new THREE.WebGLRenderTarget(sw, sh, HF); shaft2 = new THREE.WebGLRenderTarget(sw, sh, HF); mips = []; let a = W, b = H; for (let i = 0; i < 6; i++) { a = Math.max(2, a >> 1); b = Math.max(2, b >> 1); mips.push(new THREE.WebGLRenderTarget(a, b, HF)); }
     mOut.uniforms.px.value.set(1 / H * H / W, 1 / H).multiplyScalar(H / 900);
   }
-  function render(scene, camera) {
-    R.setRenderTarget(main); R.clear(); R.render(scene, camera); inv.value.multiplyMatrices(camera.matrixWorld, camera.projectionMatrixInverse); cp.value.setFromMatrixPosition(camera.matrixWorld);
+  function render(scene, camera, before) {
+    R.setRenderTarget(main); R.clear(); const keep = R.autoClear; R.autoClear = false; if (before) before(camera); R.render(scene, camera); R.autoClear = keep; inv.value.multiplyMatrices(camera.matrixWorld, camera.projectionMatrixInverse); cp.value.setFromMatrixPosition(camera.matrixWorld);
     run(mShaft, shaft); for (let i = 0; i < 2; i++) { mBlur.uniforms.t.value = shaft.texture; mBlur.uniforms.d.value.set(1 / shaft.width, 0); run(mBlur, shaft2); mBlur.uniforms.t.value = shaft2.texture; mBlur.uniforms.d.value.set(0, 1 / shaft.height); run(mBlur, shaft); }
     let src = main; for (let i = 0; i < mips.length; i++) { mDown.uniforms.t.value = src.texture; mDown.uniforms.px.value.set(1 / src.width, 1 / src.height); mDown.uniforms.first.value = i ? 0 : 1; run(mDown, mips[i]); src = mips[i]; } mOut.uniforms.tSoft.value = main.texture;
     const ac = R.autoClear; R.autoClear = false; for (let i = mips.length - 1; i > 1; i--) { mUp.uniforms.t.value = mips[i].texture; mUp.uniforms.px.value.set(1 / mips[i].width, 1 / mips[i].height); mUp.uniforms.k.value = .9; run(mUp, mips[i - 1]); } R.autoClear = ac;

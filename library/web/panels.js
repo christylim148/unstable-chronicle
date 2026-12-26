@@ -3,7 +3,7 @@
 const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
 const clamp = (v, a, b) => v < a ? a : v > b ? b : v, copy = o => JSON.parse(JSON.stringify(o));
 export const DEFAULT_STATE = { weather: 'drizzle', hour: 17.2, sun: 1, lamps: { table: 1, ceiling: 0.6, corner: 1 }, warmth: 0, vol: { master: 0.8, rain: 0.5, birds: 0.35, room: 0.4 }, motion: 'full', sound: true };
-const WEATHER = [['clear', 'Clear'], ['drizzle', 'Light rain'], ['rain', 'Steady rain'], ['mist', 'Mist'], ['snow', 'Snow']], LAMPS = [['table', 'Lectern lamps'], ['ceiling', 'Ceiling'], ['corner', 'Table and corner']], VOLS = [['master', 'Everything'], ['rain', 'Rain'], ['birds', 'Birds'], ['room', 'The room']];
+const WEATHER = [['clear', 'Clear'], ['drizzle', 'Light rain'], ['rain', 'Steady rain'], ['mist', 'Mist'], ['snow', 'Snow']], LAMPS = [['table', 'Lamp on the low table'], ['ceiling', 'Ceiling'], ['corner', 'Table and corner']], VOLS = [['master', 'Everything'], ['rain', 'Rain'], ['birds', 'Birds'], ['room', 'The room']];
 export const HOURS = [5, 23];                                                  // the slider runs from early morning to night
 const dayWord = h => h < 7 ? 'Early morning' : h < 10 ? 'Morning' : h < 12 ? 'Late morning' : h < 14 ? 'Midday' : h < 16 ? 'Afternoon' : h < 18.5 ? 'Late afternoon' : h < 20.25 ? 'Dusk' : h < 21.75 ? 'Evening' : 'Night';
 const clock = h => { const m = Math.round(h * 12) * 5; return Math.floor(m / 60) + ':' + String(m % 60).padStart(2, '0'); };

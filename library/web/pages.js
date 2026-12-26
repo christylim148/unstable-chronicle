@@ -148,6 +148,8 @@ function putFigure(sh, fig, x, y, w, h, tint) {
 const VOL = {
   wemmbu: { title: 'Wemmbu', ink: '#4c2045', cloth: '#3a1b36', foil: '#d8bd84' },
   flamefrags: { title: 'FlameFrags', ink: '#8c3a16', cloth: '#74301a', foil: '#e0c08a' },
+  spoke: { title: 'Spoke', ink: '#1d3f66', cloth: '#1c3450', foil: '#cfc6a4' },
+  parrot: { title: 'Parrot', ink: '#6d5310', cloth: '#6a5a22', foil: '#efe0a6' },
   duels: { title: 'Duels', ink: '#1f4c3b', cloth: '#1d3a2f', foil: '#d2bf8c' },
 };
 const WHO = {
@@ -155,6 +157,7 @@ const WHO = {
     'A mace, a netherite sword, golden apples and a totem of undying. Ender pearls and wind charges to get around, an elytra when there is one, and from December 2025 on a spear.'],
   flamefrags: ['FlameFrags fought a team, a clan and a whole civilization alone, and won the great tournament of June 2025 with Wemmbu in the final. This volume tells the same years from the other side. It is still being written: a new episode opens as soon as it can be played.', 'It changes from video to video. The mace appears only where FlameFrags really has it.'],
 };
+const LATER = { spoke: 'spokeishere', parrot: 'parrotx2' };   // volumes without episodes: the player whose pages they borrow
 const DIFFS = [['easy', 'Easy', 'Enemies hit softer and play like lower tiers. More golden apples.'], ['normal', 'Normal', 'The intended challenge.'], ['hard', 'Hard', 'Enemies hit harder and play a tier higher. Fewer apples.']];
 const clamp = (v, a, b) => v < a ? a : v > b ? b : v;
 // LEVEL of a character. Every finished chapter counts one, every finished episode three more; five of them make a level. Wemmbu's volume: 345 chapters + 50 episodes = 495 = level 100.
@@ -183,6 +186,7 @@ export function createLibraryContent(api) {
   function book(id) {
     if (books[id]) return books[id]; const V = VOL[id], P = [], eps = episodes(id), made = eps.filter(e => e.made), at = {}; let b;
     if (id === 'duels') { b = duelBook(V); b.id = id; return books[id] = b; }
+    if (LATER[id]) { const p = (PEOPLE.people || []).find(q => q.id === LATER[id]); if (!p) return books[id] = { id, V, P: [null], kind: 'person', eps: [], made: [], at: {} }; b = personBook('person:' + p.id, p); b.id = id; b.sealed = true; b.V = Object.assign(b.V, { ink: V.ink }); b.P.splice(0, 1, sh => laterTitle(sh, V)); b.P.splice(2, 0, sh => laterPage(sh, V)); return books[id] = b; }
     if (id.startsWith('person:')) { const p = (PEOPLE.people || []).find(q => 'person:' + q.id === id); return books[id] = p ? personBook(id, p) : { id, V: { title: '', ink: '#4a3a30' }, P: [null], kind: 'person', eps: [], made: [], at: {} }; }
     if (id.startsWith('place:')) { const p = (PEOPLE.places || []).find(q => 'place:' + q.id === id); return books[id] = p ? placeBook(id, p) : { id, V: { title: '', ink: '#4a3a30' }, P: [null], kind: 'place', eps: [], made: [], at: {} }; }
     if (id.startsWith('item:')) { const p = (PEOPLE.items || []).find(q => 'item:' + q.id === id); return books[id] = p ? placeBook(id, p) : { id, V: { title: '', ink: '#4a3a30' }, P: [null], kind: 'place', eps: [], made: [], at: {} }; }
@@ -262,6 +266,14 @@ export function createLibraryContent(api) {
   function soonPage(sh, b) {
     const x = sh.x0; sh.text('In preparation', x, 206, D(96), b.V.ink); let y = sh.para(`The ${word(b.eps.length)} episodes on the next pages are being written. Each will open here as soon as it can be played, in the order the videos came out.`, x, 316, sh.w, T(40), 58, BLACK);
     y = sh.para('Until then, FlameFrags already stands in your way in Wemmbu\u2019s volume, and waits among the opponents in the book of duels.', x, y + 92, sh.w, T(40), 58, BLACK); const by = k => b.eps.slice().sort((p, q) => (q.v[k] || 0) - (p.v[k] || 0))[0], lo = by('seconds'), mo = by('views'); sh.rule(x, 866, sh.w, 2); facts(sh, [['First', `${b.eps[0].title}, ${date(b.eps[0].date)}`], ['Longest', `${lo.title}, ${length(lo.v.seconds, lo.v.approx)}`], ['Most seen', `${mo.title}, ${millions(mo.v.views)} times`]], 940, 78, 200); sh.foot(folio(sh.i));
+  }
+
+  // a volume that lies ready on the table but has no episodes yet
+  function laterTitle(sh, V) { const x = sh.x0, z = fit(V.title, D, 230, 120, sh.w); sh.text(V.title, x - z * 0.03, 640, D(z), V.ink); sh.para('The volume that comes next on this table', x, 768, 900, Di(62), 78, BLACK, { bal: true }); sh.rule(x, 1560, 150, 3, V.ink); sh.text('Unstable: the story mode fan game', x, 1640, T(38), BLACK); sh.para('Made by a fan. Not affiliated with the creators of the series or with Mojang.', x, 1696, 900, T(32), 46, SOFT); }
+  function laterPage(sh, V) {
+    const x = sh.x0; sh.text('In preparation', x, 206, D(96), V.ink); let y = sh.para(`The story as ${V.title} lived it cannot be played yet. Its episodes will be listed here, one after the other, once they are ready.`, x, 316, sh.w, T(40), 58, BLACK);
+    y = sh.para(`Until then ${V.title} turns up in the volumes of Wemmbu and FlameFrags. The pages that follow tell what is known: friends, rivals, sides and the history so far.`, x, y + 92, sh.w, T(40), 58, BLACK); sh.rule(x, 866, sh.w, 2); y = 960;
+    for (const [t, id] of [['Wemmbu\u2019s volume', 'wemmbu'], ['FlameFrags\u2019s volume', 'flamefrags']]) { const Y = y; sh.region({ x: x - 14, y: Y - 56, w: wid(t, T(44)) + 28, h: 84, act: 'open', data: { volume: id }, label: 'Open ' + t }, () => sh.text(t, x, Y, T(44), V.ink, { ul: true })); y += 104; } sh.foot(folio(sh.i));
   }
 
   // ---------- contents: the episodes in the arcs the series itself uses
@@ -572,6 +584,7 @@ export function createLibraryContent(api) {
   const volumes = [
     vol('wemmbu', 'Wemmbu', 'Fifty episodes of the Unstable SMP', 'open'),
     vol('flamefrags', 'FlameFrags', 'The same years from the other side', () => get(() => A.episodes('flamefrags'), []).length ? 'open' : 'sealed'),
+    vol('spoke', 'Spoke', 'In preparation', 'sealed'), vol('parrot', 'Parrot', 'In preparation', 'sealed'),
     vol('duels', 'Duels', 'Choose an opponent', 'open'),
     ...(PEOPLE.people || []).map(p => vol('person:' + p.id, typo(p.name), typo(p.tagline), 'open', { kind: 'person', group: p.group })),
     ...(PEOPLE.items || []).map(p => vol('item:' + p.id, typo(p.name), typo(p.tagline), 'open', { kind: 'place', group: p.kind })),
