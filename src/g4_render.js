@@ -280,7 +280,11 @@ function drawWorld(alpha) {
   for (let c = c0; c <= c1; c++) for (let r = r0; r <= r1; r++) { if (!W.bg[idx(c, r)] || W.grid[idx(c, r)]) continue; const rc = cellRect(c, r); g.fillRect(rc[0], rc[1], rc[2], rc[3]); }
   for (let c = c0; c <= c1; c++) for (let r = r0; r <= r1; r++) {
     const id = W.grid[idx(c, r)];
-    if (id) { const rc = cellRect(c, r); spr(BL[id].tex, rc[0], rc[1], rc[2], rc[3]); continue; }
+    if (id) {
+      const rc = cellRect(c, r); spr(BL[id].tex, rc[0], rc[1], rc[2], rc[3]);
+      // where you can stand or bump into something: a lit upper edge, a dark side and underside, so that ground never melts into the backdrop
+      const e = Math.max(1, Math.round(2.2 * s)); if (!solidAt(c, r + 1)) { g.fillStyle = 'rgba(255,246,220,.30)'; g.fillRect(rc[0], rc[1], rc[2], e); g.fillStyle = 'rgba(0,0,0,.20)'; g.fillRect(rc[0], rc[1] + e, rc[2], e); } g.fillStyle = 'rgba(0,0,0,.30)'; if (!solidAt(c - 1, r) && c > 0) g.fillRect(rc[0], rc[1], e, rc[3]); if (!solidAt(c + 1, r) && c < CFG.COLS - 1) g.fillRect(rc[0] + rc[2] - e, rc[1], e, rc[3]); if (r > 0 && !solidAt(c, r - 1)) g.fillRect(rc[0], rc[1] + rc[3] - e, rc[2], e); continue;
+    }
     const d = W.deco[idx(c, r)];
     if (d) {
       const rc = cellRect(c, r); const df = BL[d];
@@ -305,7 +309,7 @@ function drawWorld(alpha) {
   }
   drawMarkers();
   drawProps();
-  if (G.loot.length) drawLoot();
+  if (G.loot.length) drawLoot(); if (G.mode === 'play' && !G.hideHud) drawFun();
   if (G.withers.length) drawWithers();
   draw3Back();
   for (const p of G.players) if (!p.front) drawPlayer(p, alpha);

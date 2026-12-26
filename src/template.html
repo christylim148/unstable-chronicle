@@ -235,6 +235,7 @@ html[data-theme="light"] .fighter{border-color:#fff #555 #555 #fff}
 @media (max-width:480px){.dfoot #dSum{flex-basis:100%}.dfoot .btn{flex:1}}
 @media (max-height:480px){.dfoot{padding:7px 22px}.dfoot .btn{min-height:40px}#duels .panel{padding-top:12px}#duels h2+.sub{display:none}#duels h3{margin-top:8px}}
 /* reading */
+.styles{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}.stl{display:grid;grid-template-columns:32px 1fr;column-gap:10px;align-items:center;text-align:left;min-height:58px;height:auto;padding:8px 10px}.stl canvas{grid-row:1/3;width:32px;height:32px;image-rendering:pixelated}.stl small{opacity:.85}.stl.on{outline:3px solid #7be08a;outline-offset:-3px}.stl.poor{filter:brightness(.72)}
 .howto{line-height:1.55}.howto p{max-width:74ch;margin:0 0 12px}
 .howto table{border-collapse:collapse;width:100%;margin:6px 0 10px}.howto td{border-bottom:1px solid var(--line);padding:6px 6px}.howto td:last-child{text-align:right;white-space:nowrap}
 .howto td.g{font:16px/1.2 var(--pix);color:var(--ac);padding-top:14px}
@@ -340,7 +341,7 @@ try{if(!/[?&]menu=old/.test(location.search)&&typeof DecompressionStream!=='unde
 <div class="ov dim" id="settings"><div class="panel" style="max-width:760px">
   <h2>Settings</h2><p class="sub">Saved on this device.</p>
   <div class="tabs" id="setTabs"></div><div id="setBody"></div>
-  <div class="row" style="margin-top:20px;justify-content:space-between"><div class="row" style="gap:8px"><button class="btn small" id="setReset">Reset all settings</button><button class="btn small danger" id="saveWipe">Delete save</button></div><button class="btn primary" data-act="back">Done</button></div>
+  <div class="row" style="margin-top:20px;justify-content:space-between"><div class="row" style="gap:8px"><button class="btn small" data-act="style">Style: spend your emeralds</button><button class="btn small" id="setReset">Reset all settings</button><button class="btn small danger" id="saveWipe">Delete save</button></div><button class="btn primary" data-act="back">Done</button></div>
 </div></div>
 
 <div class="ov dim" id="keys"><div class="panel" style="max-width:700px">
@@ -351,6 +352,7 @@ try{if(!/[?&]menu=old/.test(location.search)&&typeof DecompressionStream!=='unde
 
 <div class="ov dim" id="how"><div class="panel howto">
   <h2>How to play</h2>
+  <p><b>Emeralds</b> lie along your way, over jumps, in the sky when you glide, and sometimes in a chest behind the start. Defeated enemies drop them. Spend them under Style in the pause menu, on trails and effects.<br><b>Combo:</b> hit without being hit. Every fifth hit in a row gives you half a heart and emeralds. <b>Sprint:</b> keep running on open ground and you get faster by yourself.<br><b>Stars:</b> one for finishing a chapter, one for doing it without dying and with little damage, one for three quarters of its emeralds. <b>In conversations</b> hold Enter, Space or a finger to run through them.</p>
   <p>You are <b>Wemmbu</b>. Each episode has its own chapters and progress. The server is hardcore: if you die, you are banned, and the part of the chapter starts again. A Totem of Undying saves you once.</p>
   <h3>Your kit</h3>
   <ul class="kit">
@@ -378,6 +380,8 @@ try{if(!/[?&]menu=old/.test(location.search)&&typeof DecompressionStream!=='unde
 <div class="ov dim" id="credits"><div class="panel howto">
   <h2>About</h2>
   <p>The big builds in the distance (Capitol City, Highwater, the City of Gods and about forty more) are laid out block by block after pictures on the Unstable Universe wiki.</p>
+  <p><b>Music in the library:</b> J. S. Bach, Goldberg Variations (Aria, Variation 13, Aria da capo), played by Kimiko Ishizaka, from The Open Goldberg Variations; F. Chopin, Prelude op. 28 no. 13, from Musopen’s Chopin collection. All released as CC0.</p>
+  <p><b>Emeralds, combos and stars</b> are the game’s own idea. They are not in the videos.</p>
   <div class="tabs" id="epTabs2"></div>
   <div data-ep="ep3">
   <p>This part retells Wemmbu's first episode, <b>"Breaking Into Minecraft's Most Illegal Vault"</b> (4 May 2024, 52 minutes): SpokeIsHere, JamatoP, armor that should not exist, and a prison built to look like a vault.</p>
@@ -954,11 +958,18 @@ try{if(!/[?&]menu=old/.test(location.search)&&typeof DecompressionStream!=='unde
     <button class="btn primary" data-act="resume">Resume</button>
     <button class="btn" data-act="restart">Restart this part</button>
     <button class="btn" data-act="duels" id="pauseSetup">Change the setup</button>
+    <button class="btn" data-act="style">Style: spend your emeralds</button>
     <button class="btn" data-act="how">How to play</button>
     <button class="btn" data-act="settings">Settings</button>
     <button class="btn" data-act="keys">Keybinds</button>
     <button class="btn" data-act="menu">Main menu</button>
   </div></div></div>
+
+<div class="ov dim" id="style"><div class="panel">
+  <h2>Style</h2><p class="sub">You have <b id="styleGems">0 emeralds</b>. Find them on your way, win them with combos, defeated enemies and stars.</p>
+  <div id="styleBody"></div>
+  <div class="row end" style="margin-top:16px"><button class="btn primary" data-act="back">Back</button></div>
+</div></div>
 
 <div class="ov" id="result"><div class="rbox">
   <h2 id="resTitle">Banned</h2><p class="sub" id="resSub"></p>

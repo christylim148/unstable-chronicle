@@ -227,7 +227,7 @@ function physics(p) {
     else { move = Math.sign(d); p.dir = move > 0 ? 90 : -90; }
     if (p.grounded && move) { const fr = footRow(p), nc = cellC(p.x + move * 18); if (solidAt(nc, fr) && !solidAt(nc, fr + 1) && !solidAt(nc, fr + 2)) { p.vy = CFG.jumpVel; p.grounded = false; } }
   }
-  const sp = (p.walkTo != null && p.walkFast ? CFG.moveSpeed * 1.25 : CFG.moveSpeed) * (p.spdMul || 1) * (p.spdZ || 1) * (p.spd > 1 && p.speedT > 0 ? p.spd : 1) * (p.webT > 0 ? WEB.slow : 1) * (p.swAir > 0 ? 0.35 : 1);   // swAir: flying from a sword hit, little air control as in 1.8 (this is what makes combos)
+  const sp = (p.walkTo != null && p.walkFast ? CFG.moveSpeed * 1.25 : CFG.moveSpeed) * (p.spdMul || 1) * (p.spdZ || 1) * (p.spd > 1 && p.speedT > 0 ? p.spd : 1) * (p.webT > 0 ? WEB.slow : 1) * (p.swAir > 0 ? 0.35 : 1) * (p.human && !p.isBot ? funSprint(p, move) : 1);   // swAir: flying from a sword hit, little air control as in 1.8 (this is what makes combos)
   const fa = p.glide && p.human ? flyAim(p) : null; if (!p.glide) p.mfly = null; p.aimV = fa;
   if (p.glide && p.human && !G.cine) { const v = Math.hypot(p.vx, p.vy); SFX.hold('fly', 'elytra', 0.06 + 0.34 * clamp((v - 3) / 11, 0, 1), 0.85 + v * 0.02); }
   if (fa) { aimFly(p, fa); p.fallH = p.y; }

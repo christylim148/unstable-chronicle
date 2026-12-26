@@ -97,7 +97,7 @@ function drawHUD() {
     if (G.restockOn) inv.push(['i:shulker_box', p.boxes]);
     let cx = x;
     for (const [tex, n] of inv) { g.globalAlpha = n === 0 ? 0.35 : 1; spr(tex, cx, y, tw, tw); g.globalAlpha = 1; const l = 'x' + n; hudText(l, cx + tw + 2 * h, y + tw * 0.78, n === 0 ? '#ff8080' : '#fff'); cx += tw + 2 * h + g.measureText(l).width + 7 * h; }
-    y += tw + 5 * h; if (p.gear) y = drawGear(p, x, y, h);
+    y += tw + 5 * h; if (p.gear) y = drawGear(p, x, y, h); if (G.mode === 'play' && (funSave().gems > 0 || FUN.made)) { const k = 1 + FUN.pop * 0.02, e = tw * k; spr('i:emerald', x + (tw - e) / 2, y + (tw - e) / 2, e, e); g.font = hudFont(7.5 * h); g.textAlign = 'left'; hudText('x' + funSave().gems, x + tw + 2 * h, y + tw * 0.78, '#8ff5b0'); y += tw + 4 * h; }
   }
   // (armor durability and XP bottles are drawn with the inventory, above)
   // objective and boss bar (top centre)
@@ -136,7 +136,7 @@ function drawHUD() {
   const foes = G.players.filter(q => q.team === 1 && q.alive && !q.gone && !q.captured).length;
   if (foes && !G.cine) { g.font = hudFont(6.5 * h); g.textAlign = 'right'; hudText('Enemies: ' + foes, rx, py + 7 * h, '#ff9c9c'); }
   g.restore();
-  if (!G.cine && !G.hideHud) drawHotbar(p);
+  if (!G.cine && !G.hideHud) drawHotbar(p); if (G.mode === 'play') drawFunHud(h);
   drawChat();
   if (G.totemPop) {
     const t = G.totemPop.t / 40, w = (40 + 60 * Math.sin(Math.min(1, t * 2) * Math.PI / 2)) * h;
@@ -314,12 +314,12 @@ function resetScene() {
   ep3Reset(); G.objective = ''; G.objTimer = null; G.boss = null; G.compass = null; G.card = null; G.cine = false; G.hero = null; G.orbitalOn = false; G.orbitalMsg = '';
   G.cam.focus = null; G.cam.zoom = 1; G.cam.init = false; G.starving = false; G.hideHud = false; G.flags = {}; G.flash = 0; G.shake = 0; G.totemPop = null;
   W.backdrop = null; W.tint = null; W.protect = null; W.bgShade = null; W.voidBelow = false; W.weather = 'clear'; W.dark = false; W.lights = []; G.ships = []; G.pair = null;
-  dlgClose(); MUSIC.play(null);
+  dlgClose(); funClear(); MUSIC.play(null);
 }
 function startPart(ch, part) {
   closeAllOverlays(); document.getElementById('toast').style.display = 'none';
   PROGRESS.ch = ch; PROGRESS.part = part; G.lastKind = 'story'; G.match = null;
-  resetScene();
+  resetScene(); funStart(ch, part);
   G.mode = 'play'; G.paused = false; tapped.clear(); down.clear(); directorReset();
   G.fade = 1; G.fadeTo = 0; G.fadeSpeed = 0.03;
   const C = CHAPTERS[ch];
@@ -332,6 +332,7 @@ function partComplete() {
   if (G.hero && !G.hero.alive && G.mode === 'dead') return;
   if (PROGRESS.part + 1 < C.parts.length) { startPart(PROGRESS.ch, PROGRESS.part + 1); return; }
   // chapter done
+  funDone(PROGRESS.ch);
   const next = PROGRESS.ch + 1;
   G.save.done[C.id] = true; { const P = prog(); P.unlocked = Math.max(P.unlocked || 1, next + 1); } persist();
   if (next >= CHAPTERS.length) { G.mode = 'ending'; MUSIC.play('sad'); showEpisodeText(); { const e = epAfter(EP()), b = document.getElementById('endNext'); b.style.display = e ? '' : 'none'; if (e) b.textContent = 'Play ' + e.tab; } openOverlay('ending', true); return; }

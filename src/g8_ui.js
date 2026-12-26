@@ -9,14 +9,14 @@ function loadSave() {
   G.keys = Object.assign({}, KEYS_DEFAULT, d.keys || {});
   // actions added since that save: if their default key is already taken by something else, take a free one
   for (const a of ACTIONS) if (d.keys && !d.keys[a] && ACTIONS.some(b => b !== a && G.keys[b] === G.keys[a])) G.keys[a] = ['KeyV', 'KeyB', 'KeyH', 'KeyZ', 'KeyY', 'KeyN'].find(k => !ACTIONS.some(b => G.keys[b] === k)) || '';
-  G.save = { done: d.done || {}, duels: d.duels || {}, duelCfg: normDuel(d.duelCfg), ep: EPISODES.some(e => e.id === d.ep) ? d.ep : d.unlocked ? 'ep154' : 'ep3', eps: {} };
+  G.save = { done: d.done || {}, duels: d.duels || {}, fun: d.fun || {}, duelCfg: normDuel(d.duelCfg), ep: EPISODES.some(e => e.id === d.ep) ? d.ep : d.unlocked ? 'ep154' : 'ep3', eps: {} };
   // each episode keeps its own progress; saves from before there was a second one hold Episode 49's in `unlocked`
   for (const e of EPISODES) G.save.eps[e.id] = { unlocked: Math.max(1, (d.eps && d.eps[e.id] && d.eps[e.id].unlocked) || (e.id === 'ep154' && d.unlocked) || 1) };
   if (!epOpen(EP())) G.save.ep = epNext().id;
   CHAPTERS = EP().list;
 }
 function persist() {
-  const json = JSON.stringify({ v: 1, settings: G.settings, keys: G.keys, unlocked: G.save.eps.ep154.unlocked, ep: G.save.ep, eps: G.save.eps, done: G.save.done, duels: G.save.duels, duelCfg: G.save.duelCfg });
+  const json = JSON.stringify({ v: 1, settings: G.settings, keys: G.keys, unlocked: G.save.eps.ep154.unlocked, ep: G.save.ep, eps: G.save.eps, done: G.save.done, duels: G.save.duels, duelCfg: G.save.duelCfg, fun: G.save.fun });
   try { localStorage.setItem(SAVE_KEY, json); } catch (e) { /* storage blocked: progress lasts for this visit only */ }
 }
 function resetSceneKeepScript() { const m = MUSIC.want, f = G.fade; resetScene(); G.fade = f; G.fadeTo = f; MUSIC.play(m); }
@@ -264,6 +264,7 @@ function tick() {
   for (const sh of G.ships || []) { if (sh.follow && G.hero) sh.tx = G.hero.x + sh.off; if (sh.tx != null) sh.x += clamp(sh.tx - sh.x, -sh.sp, sh.sp); if (sh.glow > 0) sh.glow--; }
   for (const p of G.players) { if (!p.gone) { voidCheck(p); timers(p); } p.prev = p.key; if (p.hitFlash > 0) p.hitFlash--; }
   G.players = G.players.filter(p => p.alive || p.human || p.deadT < 90 || (G.boss && G.boss.p === p));
+  funTick(); funTalk();
   if (G.tick % 2 === 0) updateParts();
 }
 let last = 0, acc = 0, fpsT = 0, fpsN = 0;
@@ -274,7 +275,7 @@ function frame(t) {
   if (dt > 0.25) dt = 0.25;
   if (!G.paused && G.mode !== 'boot' && !LIB.on) {
     acc += dt; let n = 0;
-    while (acc >= STEP && n < 5) { tick(); acc -= STEP; n++; }
+    while (acc >= STEP && n < 5) { if (!funHold()) tick(); acc -= STEP; n++; }
     if (n >= 5) acc = 0;
   }
   MUSIC.update(); SFX.update();
@@ -293,14 +294,14 @@ function openOverlay(id, replace) {
   if (replace) { overlayStack.forEach(o => document.getElementById(o).classList.remove('show')); overlayStack.length = 0; }
   else if (overlayStack.length) document.getElementById(overlayStack[overlayStack.length - 1]).classList.remove('show');
   overlayStack.push(id);
-  const el = document.getElementById(id); el.classList.add('show');
+  document.getElementById('toast').style.display = 'none'; const el = document.getElementById(id); el.classList.add('show');
   if (id === 'title') setTitleLabels();
   if (id === 'chapters' || id === 'credits') showEpisodeText();
   if (id === 'chapters') buildChapters();
   if (id === 'duels') buildDuels();
   if (id === 'settings') buildSettings();
   if (id === 'keys') buildKeys();
-  if (id === 'how') buildHow();
+  if (id === 'how') buildHow(); if (id === 'style') buildStyle();
   if (id === 'result') el.classList.toggle('win', G.mode === 'result' && !!(G.match && G.match.score[0] > G.match.score[1]));
   if (id === 'result') document.getElementById('resSetup').style.display = G.lastKind === 'duel' ? '' : 'none';
   const f = el.querySelector('.btn.primary'); if (f && !G.touch) setTimeout(() => f.focus({ preventScroll: true }), 30);
@@ -323,7 +324,7 @@ document.addEventListener('click', e => {
   else if (a === 'episode') { if (G.save.ep !== b.dataset.ep) { selectEpisode(b.dataset.ep); if (overlayOpen('chapters')) buildChapters(); if (G.mode === 'menu') enterMenu(); const nb = document.querySelector('.ov.show [data-act="episode"].on'); if (nb) nb.focus(); } }
   else if (a === 'continue') startStory();
   else if (a === 'nextep') { const e = epAfter(EP()); if (e && epOpen(e)) { selectEpisode(e.id); closeAllOverlays(); startStory(); } }
-  else if (['chapters', 'duels', 'how', 'settings', 'keys', 'credits'].includes(a)) openOverlay(a);
+  else if (['chapters', 'duels', 'how', 'settings', 'keys', 'credits', 'style'].includes(a)) openOverlay(a);
   else if (a === 'back') backOverlay();
   else if (a === 'resume') resumeGame();
   else if (a === 'restart' || a === 'retry') retry();
@@ -485,7 +486,7 @@ async function boot() {
 }
 // test hooks
 window.__G = G;
-window.__T = {
+window.__T = { FUN, funSave, 
   WORLDS, BL, pirate, addWither, addLoot, setGear, mend, dress, zombie, resetScene, W, PROGRESS, EPISODES, selectEpisode, epOpen, partComplete, WEB, placeWeb, putWeb, predictPos, websOn, startRestock, spawn, spawnHero, SwordAddon, SLOTS, SW_A, get CHAPTERS() { return CHAPTERS; }, partySize: () => G.players.filter(q => q.team === 0 && q.alive && !q.gone && !q.npc).length, mkBrain, makeBot, DUELS, spawnAlly, mafia, setB, clearWebs, hurt, killPlayer, dlgAdvance, placeFighter, groundTop, OPS, startPart, startDuel: quickDuel, customDuel: c => startDuel(Object.assign(normDuel(c), { test: true })), normDuel, duelList, startStrike: callOrbital, toMenu, XC, C, foes, CFG, R, SFX, DLG,
   rowY, tick, G, keyDown: c => { down.add(c); tapped.add(c); }, keyUp: c => down.delete(c),
   skip() { if (G.mode !== 'play' || !G.script) return; dlgClose(); G.script.done = true; G.cine = false; G.objective = ''; partComplete(); },

@@ -74,3 +74,9 @@ Send the preview; then the FlameFrags episodes (41 videos, mace only when he has
 - web/duel: `sim.js` body, sword, contact (no three.js scene needed), `fight.js` choreography as data (`SCRIPT`) and the director who improvises, `armour.js`, `materials.js`, `cloth.js`, `knight.js` the look, `yard.js` the courtyard, `effects.js`, `audio.js`, `stage.js` all of it together, `outside.js` for the library, `app.js` + `page.html` the page of its own.
 - `bash library/duel.sh` writes that page to site/duel/index.html (three.js from a CDN). Keys: space, R, C, D (debug view); `?free` starts undecided, `window.duel.seek(seconds)` jumps.
 - After a change to scene.py: `bake.py export`, then bake sun, A, B, C (1024) and sky (2048), `lm.py 1024`, `dev.sh a`. `KEEP=1` goes on where an interrupted bake stopped.
+
+## Added on 26 Dec, later: music, textures, levels
+- Music in the library: `web/music.js` streams site/music/*.mp3 (CC0, see CREDITS.md), one piece at a time with pauses; slider "Music" under Weather and light.
+- Textures: `build.py` keeps animated strips whole and names frame count, time and order in the atlas map (`spr` picks the frame); small block models are put together there; end crystals are turned in 3D by `crystalAt` (g2zzz_episode3.js).
+- Levels: `src/g5b_fun.js`: sprint, emerald trails, combos, stars, slow motion at the end of a fight, help after two deaths, the Style page, running through talk by holding a key.
+- Tests in tools/testkit: `share.js` (what a player's time goes to), `smoke.js` (every part starts and runs), `mb.js` (blocks without a picture), `duel/pen.js` (what passes through what).
