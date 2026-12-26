@@ -93,6 +93,9 @@ var CUT = {
   over: { wind: [G([0.04, 1.82, 0.05], [0.06, 0.3, -0.95], [0, 0.95, 0.3])], mid: G([0.03, 1.66, 0.34], [0.05, 0.96, 0.02], [0, -0.02, 1]), hand: [0.01, 0.5], w: 0.4, s: 0.24 },
   low: { wind: [G([0.31, 1.3, 0.14], [0.62, 0.52, -0.58], [-0.3, 0.7, 0.6])], mid: G([0.2, 1.12, 0.34], [0.92, 0.05, 0.34], [-0.4, 0, 0.9]), hand: [0.04, 0.48], w: 0.32, s: 0.22 },
   lowL: { wind: [G([-0.2, 1.32, 0.18], [-0.66, 0.5, -0.55], [0.3, 0.7, 0.6])], mid: G([-0.09, 1.14, 0.35], [-0.92, 0.05, 0.36], [0.4, 0, 0.9]), hand: [0, 0.48], w: 0.32, s: 0.22 },
+  mow: { wind: [G([0.32, 1.46, 0.12], [0.62, 0.34, -0.7], [-0.3, 0.5, 0.8])], mid: G([0.2, 1.5, 0.36], [0.92, 0.1, 0.36], [-0.4, 0, 0.9]), hand: [0.04, 0.48], w: 0.32, s: 0.22 },
+  mowL: { wind: [G([-0.2, 1.48, 0.16], [-0.66, 0.32, -0.66], [0.3, 0.5, 0.8])], mid: G([-0.09, 1.5, 0.37], [-0.92, 0.1, 0.37], [0.4, 0, 0.9]), hand: [0, 0.48], w: 0.32, s: 0.22 },
+  sweep: { wind: [G([0.31, 1.16, 0.16], [0.72, 0.4, -0.56], [-0.3, 0.6, 0.7])], mid: G([0.2, 0.86, 0.42], [0.84, -0.44, 0.34], [-0.4, -0.2, 0.9]), hand: [0.04, 0.48], w: 0.32, s: 0.22 },
   thrust: { wind: [G([0.2, 1.04, 0.24], [-0.1, 0.24, 0.97], [0, -0.97, 0.24])], mid: G([0.11, 1.12, 0.3], [-0.08, 0.16, 0.98], [0, -0.98, 0.16]), hand: [0.03, 0.53], w: 0.3, s: 0.24 }
 };
 var PARRY = {
@@ -433,6 +436,21 @@ var Fighter = class {
     }
     return d;
   }
+  // once round, ending at r at time t + dur: one smooth turn of the body, three quick steps under it
+  spin(t, dur, r, dirn) {
+    const p = this.plan, a = p.r.slice(), dx = r[0] - a[0], dz = r[1] - a[1], dy = wrap(r[2] - a[2]) + dirn * 2 * Math.PI, o = (s2) => s2 === "R" ? "L" : "R";
+    this.root.add(t, dur, [dx, dz, dy]);
+    let s = p.lead;
+    for (let i = 1; i <= 4; i++) {
+      const k = i / 4, e = s5(Math.min(1, k + 0.04)), q = [a[0] + dx * e, a[1] + dz * e, a[2] + dy * e];
+      s = o(s);
+      this.step(s, t + dur * (k - 0.25) * 0.98, dur * 0.27, q, s, { h: 0.06, fwd: 1 });
+      p.lead = s;
+    }
+    p.r = [r[0], r[1], a[2] + dy];
+    p.footT = t + dur;
+    p.busy = Math.max(p.busy, t + dur + 0.25);
+  }
   // ---------- feet: a planted foot stays where it is until its step begins ----------
   feet(t, dt) {
     for (const s of ["R", "L"]) {
@@ -491,6 +509,17 @@ var Fighter = class {
   raw(t, P, Q2, dt = 0) {
     this.root.at(t, this.r);
     this.sword.at(t, P, Q2);
+    {
+      const h = this.hop, u = h ? (t - h[0]) / h[1] : -1;
+      this.up = u > 0 && u < 1 ? 4 * h[2] * u * (1 - u) : 0;
+      if (h && u >= 1) {
+        this.hop = null;
+        this.S.py.v -= 1.1;
+        this.S.cp.v += 0.8;
+        if (dt && this.sim) for (const s of ["R", "L"]) this.sim.event({ kind: "step", f: this.id, x: this.foot[s].p.x, z: this.foot[s].p.z, k: 0.8 });
+      }
+      P.y += this.up * 0.8;
+    }
     {
       const k = this.sword.k;
       let i = k.length - 1;
@@ -558,7 +587,8 @@ var Fighter = class {
     const gap = Math.hypot(fr.p.x - bk.p.x, fr.p.z - bk.p.z);
     const want = mix(B.hipY - 0.055 - 0.06 * cl((gap - 0.5) / 0.5, 0, 1) - b[1] + br * 0.12, 0.475, kn);
     S2.py.to(want, dt);
-    let py = S2.py.x;
+    const lift = this.up || 0;
+    let py = S2.py.x + lift;
     const hyaw = yaw + S2.hy.x, pel = p[0];
     const hq = q[0];
     hq.setFromAxisAngle(UP, hyaw);
@@ -575,7 +605,7 @@ var Fighter = class {
       if (isK) pit = mix(pit, 1.18, kn);
       for (let i = 0; i < 15; i++) {
         const cp = Math.cos(pit), sp = Math.sin(pit), bx = B.ankleBack * cp - B.ankleUp * sp, by = B.ankleUp * cp + B.ankleBack * sp, a = ank[s] || (ank[s] = { p: v(), pit: 0 });
-        a.p.set(f.p.x - Math.sin(f.yaw) * bx, f.p.y + Math.max(0.03, by), f.p.z - Math.cos(f.yaw) * bx);
+        a.p.set(f.p.x - Math.sin(f.yaw) * bx, f.p.y + lift * (f === bk ? 1.12 : 0.95) + Math.max(0.03, by), f.p.z - Math.cos(f.yaw) * bx);
         a.pit = pit;
         const hx = S2.px.x + sx * B.hipX * W * Math.cos(hyaw), hz = S2.pz.x - sx * B.hipX * W * Math.sin(hyaw), hd = Math.hypot(hx - a.p.x, hz - a.p.z), top = a.p.y + Math.sqrt(Math.max(0.01, (LEG * 0.982) ** 2 - hd * hd)) + 0.012;
         if (isK || top >= py) break;
@@ -587,9 +617,9 @@ var Fighter = class {
         break;
       }
     }
-    if (py < S2.py.x) {
-      S2.py.v = Math.max(-1.2, Math.min(S2.py.v, (py - S2.py.x) / dt * 0.25));
-      S2.py.x = py;
+    if (py < S2.py.x + lift) {
+      S2.py.v = Math.max(-1.2, Math.min(S2.py.v, (py - lift - S2.py.x) / dt * 0.25));
+      S2.py.x = py - lift;
     }
     pel.set(S2.px.x, py, S2.pz.x);
     const cp0 = S2.cp.x, cq = q[3], seg = B.spine;
@@ -742,7 +772,7 @@ var Fighter = class {
       q[i0 + 2].setFromAxisAngle(UP, f.yaw);
       q2.setFromAxisAngle(t2.set(1, 0, 0), a.pit);
       q[i0 + 2].multiply(q2);
-      p[i0 + 3].set(f.p.x, f.p.y + 0.012, f.p.z);
+      p[i0 + 3].set(f.p.x, f.p.y + lift * (f === bk ? 1.12 : 0.95) + 0.012, f.p.z);
       q[i0 + 3].setFromAxisAngle(UP, f.yaw);
       q2.setFromAxisAngle(t2.set(1, 0, 0), a.pit > 0 ? a.pit * (f.sw ? 0.55 : 0.05) : a.pit);
       q[i0 + 3].multiply(q2);
@@ -948,34 +978,44 @@ var SCRIPT = [
   { t: 2.3, act: "circle", dur: 1.9, dir: 1, dist: 2.35, guard: { A: "alber", B: "ochs" } },
   { t: 4.2, act: "feint", by: "B", cut: "diagR", back: 0.42, guard: { A: "pflug", B: "tag" } },
   { t: 5.6, act: "wait", dur: 0.4 },
-  { t: 6.4, act: "cut", by: "B", cut: "diagR", parry: "left", back: 0.3, force: 0.8, after: "rebound" },
-  { act: "cut", by: "B", cut: "diagL", parry: "right", back: 0.34, force: 0.9, after: "rebound", chain: true },
-  { act: "void", by: "B", cut: "over", side: 0.55, back: 0.15, chain: true },
-  { act: "wait", dur: 0.5, guard: { A: "pflug", B: "pflug" }, dist: 2.5 },
-  { act: "circle", dur: 1.5, dir: -1, dist: 2.3, guard: { A: "pflug", B: "tag" } },
-  { act: "cut", by: "A", cut: "thrust", parry: "aside", back: 0, force: 0.5, after: "bind", hold: 2 },
+  // B drives A back, blow after blow; A goes under the last one and turns it round
+  { act: "cut", by: "B", cut: "diagR", parry: "left", back: 0.4, force: 0.8, chain: true, flow: true, more: true },
+  { act: "cut", by: "B", cut: "diagL", parry: "right", back: 0.42, force: 0.9, chain: true, flow: true, more: true },
+  { act: "cut", by: "B", cut: "over", parry: "crown", back: 0.3, force: 0.9, chain: true, flow: true, more: true },
+  { act: "void", by: "B", cut: "mow", how: "duck", chain: true, more: true },
+  { act: "cut", by: "A", cut: "lowL", back: 0.3, force: 0.8, chain: true, flow: true, more: true },
+  { act: "cut", by: "A", cut: "diagR", parry: "left", spin: 1, back: 0.2, force: 1, chain: true, flow: true, more: true },
+  { act: "cut", by: "B", cut: "diagL", back: 0.2, force: 0.8, chain: true, flow: true, more: true },
+  { act: "apart", dist: 2.6 },
+  { act: "circle", dur: 1.5, dir: -1, dist: 2.4, twirl: "A" },
+  // blade on blade, and off again
+  { act: "cut", by: "A", cut: "diagL", parry: "right", back: 0.2, force: 0.7, chain: true, flow: true, more: true },
+  { act: "cut", by: "A", cut: "thrust", parry: "aside", back: 0, force: 0.6, after: "bind", hold: 1.7, chain: true, flow: true },
   { act: "shove", force: 1 },
-  { act: "rest", dur: 1.9, roll: "B" },
-  { act: "circle", dur: 2.2, dir: 1, dist: 2.3, guard: { A: "alber", B: "tag" } },
-  { act: "cut", by: "A", cut: "low", parry: "lowL", back: 0.16, force: 0.7, after: "rebound" },
-  { act: "cut", by: "A", cut: "diagL", parry: "right", back: 0.3, force: 0.8, after: "rebound", chain: true },
-  { act: "cut", by: "B", cut: "diagR", parry: "left", back: 0.2, force: 0.95, after: "rebound", chain: true },
-  { act: "cut", by: "B", cut: "over", parry: "crown", back: 0.1, force: 1, after: "press", chain: true },
+  { act: "cut", by: "B", cut: "diagR", parry: "left", spin: 1, back: 0.25, force: 1, chain: true, flow: true, more: true },
+  { act: "void", by: "B", cut: "sweep", how: "leap", chain: true, more: true },
+  { act: "cut", by: "A", cut: "over", parry: "crown", back: 0.3, force: 1, chain: true, flow: true, more: true },
+  { act: "cut", by: "B", cut: "low", parry: "lowL", back: 0.2, force: 0.8, chain: true, flow: true, more: true },
+  { act: "void", by: "A", cut: "over", side: 0.55, back: 0.15, chain: true, more: true },
+  { act: "cut", by: "B", cut: "diagL", parry: "right", back: 0.3, force: 0.9, chain: true, flow: true, more: true },
+  { act: "apart", dist: 2.8, guard: { A: "rest", B: "alber" } },
+  { act: "rest", dur: 1.6, roll: "B" },
+  { act: "circle", dur: 1.9, dir: 1, dist: 2.5, guard: { A: "ochs" }, twirl: "B" },
+  // the quickest of all
+  { act: "cut", by: "A", cut: "low", parry: "lowL", back: 0.16, force: 0.7, chain: true, flow: true, more: true },
+  { act: "cut", by: "B", cut: "diagR", parry: "left", back: 0.2, force: 0.9, chain: true, flow: true, more: true },
+  { act: "void", by: "A", cut: "mowL", how: "duck", chain: true, more: true },
+  { act: "void", by: "B", cut: "mow", how: "duck", chain: true, more: true },
+  { act: "cut", by: "A", cut: "diagL", parry: "right", spin: 1, back: 0.2, force: 1, chain: true, flow: true, more: true },
+  { act: "cut", by: "B", cut: "over", parry: "crown", back: 0.1, force: 1, after: "press", chain: true, flow: true },
   { act: "pommel", by: "B", force: 0.9 },
   { act: "glance", by: "A", cut: "diagL", force: 0.6 },
   { act: "apart", dist: 2.7, guard: { A: "pflug", B: "tag" } },
-  { act: "circle", dur: 1.8, dir: -1, dist: 2.45, guard: { A: "pflug", B: "high" } },
+  { act: "circle", dur: 1.5, dir: -1, dist: 2.45, guard: { A: "pflug", B: "high" } },
   { act: "finish", by: "A" },
   { act: "end", dur: 1.2 }
 ];
 var STYLE = { A: { cut: { diagR: 3, diagL: 2, over: 1, low: 2, lowL: 1, thrust: 4 }, start: 0.35, len: [1, 2], guards: ["pflug", "alber", "ochs", "pflug", "tagL", "pflugL"] }, B: { cut: { diagR: 4, diagL: 4, over: 4, low: 2, lowL: 1, thrust: 1 }, start: 0.65, len: [1, 3], guards: ["tag", "high", "tag", "ochs", "tagL", "tail"] } };
-var pick = (r, o) => {
-  let s = 0;
-  for (const k in o) s += o[k];
-  let x = r() * s;
-  for (const k in o) if ((x -= o[k]) <= 0) return k;
-  return Object.keys(o)[0];
-};
 D.start = function(t) {
   return Math.max(t, this.cursor);
 };
@@ -1024,6 +1064,7 @@ D.act_circle = function(t, c4) {
     this.moveTo(this.A, T + (i % 2 ? lag : 0), h * 0.84, ra, "side");
     this.moveTo(this.B, T + (i % 2 ? 0 : lag), h * 0.84, rb, "side");
   }
+  if (c4.twirl) this.twirl(this.f(c4.twirl), t + 0.1, c4.turns || 1);
   if (c4.guard) {
     for (const f of ["A", "B"]) if (c4.guard[f] && c4.guard[f] !== this.f(f).plan.guard) {
       const T = this.hands(this.f(f), t + c4.dur * (0.15 + 0.3 * this.rand()));
@@ -1055,11 +1096,12 @@ D.act_cut = function(t, c4) {
       t += c4.chain ? 0.22 : 0.4;
     }
   }
-  const wind = (c4.chain ? C.w * 0.86 : C.w) * slow2, s = C.s * slow2, tc0 = Math.max(t + wind + s, this.hands(d, 0) + 0.3);
+  const wind = (c4.flow ? C.w * 0.66 : c4.chain ? C.w * 0.86 : C.w) * slow2, s = C.s * slow2, tc0 = Math.max(t + wind + s, this.hands(d, 0) + 0.3);
   let tc = tc0;
   {
     const M0 = this.meetAt(d.plan.r, a, c4.cut, par2), g0 = Math.hypot(M0.ra[0] - a.plan.r[0], M0.ra[1] - a.plan.r[1]) + (c4.back || 0) * 0.8;
     tc = Math.max(tc, (a.plan.footT || 0) + (g0 > 0.36 ? 0.32 + g0 * 0.26 : 0.28 + g0 * 0.55), (d.plan.footT || 0) + (c4.back ? 0.34 : 0));
+    if (c4.spin) tc = Math.max(tc, Math.max(t, a.plan.footT || 0) + 0.84);
   }
   if (c4.back || c4.side) {
     const back = c4.back || 0;
@@ -1068,9 +1110,12 @@ D.act_cut = function(t, c4) {
   const rd = d.root.at(tc, []);
   let M = this.meetAt(rd, a, c4.cut, par2);
   const go = Math.hypot(M.ra[0] - a.plan.r[0], M.ra[1] - a.plan.r[1]), ps = go > 0.36, dur = ps ? 0.34 + go * 0.26 : 0.3 + go * 0.55;
-  this.moveTo(a, tc + 0.015 - dur, dur, M.ra, ps ? "pass" : "gather", 1);
+  if (c4.spin) {
+    const D0 = Math.min(0.86, tc + 0.015 - Math.max(t, (a.plan.footT || 0) - 0.02));
+    a.spin(tc + 0.015 - D0, D0, M.ra, /L$/.test(c4.cut) ? -1 : 1);
+  } else this.moveTo(a, tc + 0.015 - dur, dur, M.ra, ps ? "pass" : "gather", 1);
   const ra = a.root.at(tc, []), K = this.poseIn(M, ra, rd);
-  t = Math.max(t, tc - wind - s);
+  t = Math.max(t, tc - Math.max(wind + s, c4.spin ? 0.8 : 0));
   this.swing(a, t, tc, c4.cut);
   a.key(tc, K.a, { hit: 1, gin: 1.2, gout: 0.9 });
   const td = Math.max(this.hands(d, 0), tc - (0.34 + 0.06 * this.rand()));
@@ -1082,7 +1127,7 @@ D.act_cut = function(t, c4) {
   });
   const ct = { t: tc, t0: tc - 0.014, t1: tc + 0.012, a, d, F, kind: c4.cut === "thrust" ? "slide" : "clash", M };
   this.contacts.push(ct);
-  this.say(t, c4.cut === "thrust" ? "thrust" : "cut, " + { diagR: "from the right", diagL: "from the left", over: "from above", low: "low", lowL: "low, from the left" }[c4.cut], a.id, { tc, C: M.C, parry: par2, dist: M.dist });
+  this.say(t, c4.spin ? "spinning cut" : c4.cut === "thrust" ? "thrust" : "cut, " + { diagR: "from the right", diagL: "from the left", over: "from above", low: "low", lowL: "low, from the left" }[c4.cut], a.id, { tc, C: M.C, parry: par2, dist: M.dist });
   a.name = "cut";
   d.name = "parry";
   a.tired = Math.min(1, a.tired + 0.035);
@@ -1109,8 +1154,8 @@ D.act_cut = function(t, c4) {
     d.key(tc + 0.17, tip(K.d, nD, 0.22, [nD[0] * 0.06, 0.02, 0.02]));
     e = tc + 0.3;
   } else {
-    const R3 = 0.2 + 0.2 * F;
-    a.key(tc + 0.12, tip(K.a, nA, R3, [nA[0] * 0.03, 0.03, -0.05]), {});
+    const R3 = c4.more ? 0.34 + 0.24 * F : 0.2 + 0.2 * F;
+    a.key(tc + 0.12, tip(K.a, nA, R3, c4.more ? [nA[0] * 0.07, 0.06, -0.09] : [nA[0] * 0.03, 0.03, -0.05]), {});
     d.key(tc + 0.11, tip(K.d, nD, -0.11 * F, [-nD[0] * 0.025, -0.01, -0.035 * F]));
     e = tc + 0.16;
   }
@@ -1234,29 +1279,59 @@ D.act_shove = function(t, c4) {
   this.recover(B, t + 0.34, 0.68, c4.guard && c4.guard.B);
   return t + 1.15;
 };
-var PAST = { diagR: G2([-0.17, 0.92, 0.34], [-0.62, -0.5, 0.6], [-0.5, -0.7, 0]), diagL: G2([0.22, 0.92, 0.32], [0.62, -0.5, 0.6], [0.5, -0.7, 0]), over: G2([0.03, 0.92, 0.42], [0.02, -0.56, 0.83], [0, -0.83, -0.56]), low: G2([-0.18, 1.05, 0.34], [-0.9, 0.06, 0.42], [-0.4, 0, -0.9]), lowL: G2([0.22, 1.05, 0.34], [0.9, 0.06, 0.42], [0.4, 0, -0.9]), thrust: G2([0.04, 1.18, 0.6], [-0.04, 0.1, 0.99], [0, -1, 0]) };
+var PAST = { diagR: G2([-0.17, 0.92, 0.34], [-0.62, -0.5, 0.6], [-0.5, -0.7, 0]), diagL: G2([0.22, 0.92, 0.32], [0.62, -0.5, 0.6], [0.5, -0.7, 0]), over: G2([0.03, 0.92, 0.42], [0.02, -0.56, 0.83], [0, -0.83, -0.56]), low: G2([-0.18, 1.05, 0.34], [-0.9, 0.06, 0.42], [-0.4, 0, -0.9]), lowL: G2([0.22, 1.05, 0.34], [0.9, 0.06, 0.42], [0.4, 0, -0.9]), mow: G2([-0.18, 1.46, 0.34], [-0.88, 0.04, 0.46], [-0.4, 0, -0.9]), mowL: G2([0.22, 1.46, 0.34], [0.88, 0.04, 0.46], [0.4, 0, -0.9]), sweep: G2([-0.16, 0.88, 0.38], [-0.8, -0.42, 0.42], [-0.4, -0.2, -0.9]), thrust: G2([0.04, 1.18, 0.6], [-0.04, 0.1, 0.99], [0, -1, 0]) };
 D.act_void = function(t, c4) {
   const a = this.f(c4.by), d = a.foe, C = CUT[c4.cut], slow2 = 1 + 0.22 * a.tired;
   t = Math.max(t, this.hands(a, 0));
   const tc = t + C.w * slow2 + C.s * slow2, r0 = d.plan.r.slice();
-  this.walk(d, tc - 0.46, 0.56, -(c4.back == null ? 0.45 : c4.back), c4.side || 0, Math.hypot(c4.back || 0, c4.side || 0) > 0.5 && !c4.side ? "pass" : "side");
-  const go = c4.reach == null ? Math.max(0.1, Math.hypot(r0[0] - a.plan.r[0], r0[1] - a.plan.r[1]) - 1.72) : c4.reach;
+  if (!c4.how) this.walk(d, tc - 0.46, 0.56, -(c4.back == null ? 0.45 : c4.back), c4.side || 0, Math.hypot(c4.back || 0, c4.side || 0) > 0.5 && !c4.side ? "pass" : "side");
+  const go = c4.reach == null ? Math.max(c4.how ? -0.3 : 0.1, Math.hypot(r0[0] - a.plan.r[0], r0[1] - a.plan.r[1]) - (c4.how ? 1.46 : 1.72)) : c4.reach;
   const y = this.yawTo(a.plan.r, r0), n = [a.plan.r[0] + Math.sin(y) * go, a.plan.r[1] + Math.cos(y) * go, y];
   this.moveTo(a, tc - 0.42, 0.46, n, go > 0.4 ? "pass" : "gather");
   this.swing(a, t, tc, c4.cut);
   const mid = CUT[c4.cut], through = PAST[c4.cut], m = G2(mid.mid.p.map((x, i) => mix2(x, through.p[i], 0.5) + (i === 2 ? 0.12 : 0)), nrm(mid.mid.d.map((x, i) => x * 0.35 + through.d[i] * 0.55 + (i === 2 ? 0.5 : 0))), mid.mid.e.map((x, i) => (x + through.e[i]) / 2));
   a.key(tc, m);
   a.key(tc + 0.17, through);
-  a.key(tc + 0.36, G2(through.p.map((x, i) => x + (i === 0 ? Math.sign(through.d[0]) * 0.03 : 0)), through.d, through.e));
+  if (!c4.more) a.key(tc + 0.36, G2(through.p.map((x, i) => x + (i === 0 ? Math.sign(through.d[0]) * 0.03 : 0)), through.d, through.e));
   a.body.hold(tc - 0.15);
   a.body.add(tc + 0.16, [0.66, 0.05, 0.16, 0, 0]);
   a.body.add(tc + 0.9, [0.46, 0, 0, 0, 0]);
+  if (c4.how) {
+    const td2 = this.hands(d, tc - 0.36);
+    d.sword.add(td2, ...this.cur(d, td2));
+    d.key(Math.max(td2 + 0.16, tc), c4.how === "duck" ? G2([0.14, 1, 0.36], [0.3, 0.3, 0.9], [0, -0.9, 0.3]) : G2([0.1, 1.3, 0.36], [0.2, 0.92, 0.3], [0, -0.3, 0.9]));
+    if (c4.how === "duck") {
+      d.body.hold(tc - 0.34);
+      d.body.add(tc - 0.03, [0.52, 0.33, 0.24, 0, 0.06]);
+      d.body.add(tc + 0.12, [0.55, 0.32, 0.22, 0, 0]);
+      d.body.add(tc + 0.5, [0.52, 0, 0.03, 0, 0]);
+    } else {
+      d.body.hold(tc - 0.46);
+      d.body.add(tc - 0.24, [0.5, 0.1, 0.08, 0, 0]);
+      d.body.add(tc + 0.05, [0.5, 0, 0, 0, 0]);
+      this.event_at(tc - 0.22, { leap: 1, f: d.id, t: tc - 0.22, dur: 0.52, h: 0.36 });
+    }
+    this.say(t, c4.how === "duck" ? "ducks under it" : "leaps over it", d.id, { tc });
+    this.event_at(tc, { kind: "whoosh", f: a.id, k: 1 });
+    a.plan.guard = d.plan.guard = "";
+    if (!c4.more) {
+      this.recover(a, tc + 0.36, 0.5);
+      this.recover(d, tc + 0.1, 0.5);
+    }
+    this.last = null;
+    return tc + 0.3;
+  }
   const td = this.hands(d, tc - 0.4), side = (c4.side || 0) >= 0;
   d.sword.add(td, ...this.cur(d, td));
   d.key(tc + 0.02, side ? GUARD.tag : GUARD.tagL);
   this.say(t, "cut that misses", a.id, { tc });
   this.event_at(tc, { kind: "whoosh", f: a.id, k: 1 });
   a.tired = Math.min(1, a.tired + 0.05);
+  if (c4.more) {
+    this.last = null;
+    a.plan.guard = d.plan.guard = "";
+    return tc + 0.24;
+  }
   this.recover(a, tc + 0.36, 0.55, c4.guard && c4.guard[a.id]);
   this.recover(d, tc + 0.1, 0.6, c4.guard && c4.guard[d.id] || (side ? "tag" : "tagL"));
   this.last = null;
@@ -1303,7 +1378,10 @@ D.act_rest = function(t, c4) {
 D.act_apart = function(t, c4) {
   const T = Math.max(t, this.free(0) - 0.5);
   this.close(T, c4.dist || 2.7, 0.6);
-  for (const f of ["A", "B"]) if (c4.guard && c4.guard[f]) this.guard(this.f(f), this.hands(this.f(f), T), 0.6, c4.guard[f]);
+  for (const f of ["A", "B"]) {
+    const F = this.f(f), g = c4.guard && c4.guard[f] || !F.plan.guard && STYLE[f].guards[Math.floor(this.rand() * 4)];
+    if (g) this.guard(F, this.hands(F, T), 0.55, g);
+  }
   this.say(t, "apart", "");
   return T + 0.85;
 };
@@ -1466,6 +1544,17 @@ D.act_end = function(t, c4) {
   this.ending = [t, t + c4.dur];
   return t + c4.dur + 0.6;
 };
+D.twirl = function(f, t, n = 1, dur = 0.62) {
+  t = this.hands(f, t);
+  f.sword.add(t, ...this.cur(f, t));
+  const N = 5 * n;
+  for (let i = 0; i <= N; i++) {
+    const a = 0.5 + i / N * 2 * Math.PI * n;
+    f.key(t + 0.22 + i / N * dur * n, G2([0.33, 1.12 + 0.05 * Math.cos(a), 0.36 + 0.05 * Math.sin(a)], nrm([0.16, Math.cos(a), Math.sin(a)]), [0, -Math.sin(a), Math.cos(a)]));
+  }
+  f.plan.guard = "";
+  return t + 0.22 + dur * n;
+};
 D.event_at = function(t, e) {
   (this.later || (this.later = [])).push([t, e]);
 };
@@ -1496,7 +1585,7 @@ D.next = function() {
       this.act({ act: "rest", dur: 1.5 + 0.9 * r(), roll: r() < 0.5 ? "B" : "A" });
       return true;
     }
-    this.act({ act: "circle", dur: (1 + Math.floor(r() * 2)) * 0.98, dir: r() < 0.62 ? m.dir = m.dir || 1 : m.dir = -(m.dir || 1), dist: 2.45 + 0.4 * r(), guard: { A: g("A"), B: g("B") } });
+    this.act({ act: "circle", dur: (1 + Math.floor(r() * 2)) * 0.98, dir: r() < 0.62 ? m.dir = m.dir || 1 : m.dir = -(m.dir || 1), dist: 2.45 + 0.4 * r(), guard: { A: g("A"), B: g("B") }, twirl: r() < 0.5 ? r() < 0.5 ? "A" : "B" : null });
     return true;
   }
   if (m.calm < 2 && r() < 0.26) {
@@ -1516,32 +1605,31 @@ D.next = function() {
     m.queue = [{ act: "circle", dur: 1, dir: 1, dist: 2.45, guard: { [w2]: "pflug", [of[w2]]: "high" } }, { act: "finish", by: w2, resume: 1 }, { act: "rest", dur: 1.5 }];
     return this.next();
   }
-  for (let i = 0; i < n; i++) {
-    let cut = pick(r, STYLE[by].cut);
-    if (prev && prev.by === by) {
-      const nx = { diagR: ["diagL", "over", "lowL"], diagL: ["diagR", "over", "low"], over: ["diagR", "low", "diagL"], low: ["diagL", "over"], lowL: ["diagR", "over"], thrust: ["diagL", "over"] }[prev.cut];
-      cut = nx[Math.floor(r() * nx.length)];
-    }
-    const last2 = i === n - 1, k = r(), chain = i > 0;
-    prev = { by, cut };
-    if (last2 && k < 0.2) {
-      Q2.push({ act: "void", by, cut: cut === "thrust" ? "diagR" : cut, chain, side: r() < 0.55 ? cut === "diagR" ? 0.46 : -0.46 : 0, back: 0.22 + 0.3 * r() });
-      if (r() < 0.55) Q2.push({ act: "cut", by: of[by], cut: r() < 0.5 ? "thrust" : "diagR", back: 0.22, force: 0.7, after: "rebound", chain: true });
-      break;
-    }
-    if (last2 && k < 0.42 && cut !== "low" && cut !== "lowL") {
-      Q2.push({ act: "cut", by, cut: r() < 0.6 ? "thrust" : "diagR", parry: null, back: 0, force: 0.7, after: "bind", hold: 1 + 1 * r(), chain });
-      if (r() < 0.3) Q2.push({ act: "pommel", by: r() < 0.7 ? "B" : "A", force: 0.85 });
-      else Q2.push({ act: "shove" });
-      break;
-    }
-    if (last2 && k < 0.52 && i > 0) {
-      Q2.push({ act: "glance", by, force: 0.6 });
-      break;
-    }
-    Q2.push({ act: "cut", by, cut, back: 0.12 + 0.28 * r(), force: 0.6 + 0.4 * r(), after: "rebound", chain });
-    if (r() < 0.48) by = of[by];
-  }
+  const X = by, Y = of[by], cut = (by_, k, o) => Object.assign({ act: "cut", by: by_, cut: k, back: 0.16 + 0.26 * r(), side: r() < 0.4 ? r() < 0.5 ? 0.22 : -0.22 : 0, force: 0.6 + 0.4 * r(), after: "rebound", chain: true, flow: true, more: true }, o), miss = (by_, k, how, o) => Object.assign({ act: "void", by: by_, cut: k, how, back: 0.3, chain: true, more: true }, o), any = () => ["diagR", "diagL", "over", "low", "lowL"][Math.floor(r() * 5)], opp = (k) => ({ diagR: "diagL", diagL: "diagR", over: r() < 0.5 ? "low" : "lowL", low: "diagL", lowL: "diagR" })[k], k1 = any(), k2 = opp(k1), k3 = opp(k2), head = () => r() < 0.5 ? "mow" : "mowL";
+  const PH = [
+    () => [cut(X, k1, { back: 0.42 }), cut(X, k2, { back: 0.42 }), cut(X, k3, { back: 0.36 }), miss(X, head(), "duck"), cut(Y, r() < 0.5 ? "diagR" : "lowL"), cut(Y, "over", { back: 0.4 })],
+    // driven back, under the last one, and forward again
+    () => [cut(X, k1), cut(Y, k2), cut(X, k3), cut(Y, r() < 0.5 ? "diagR" : "diagL", { spin: 1, force: 1 })],
+    // blow for blow, the last with the whole body
+    () => [cut(X, "diagL"), miss(X, "sweep", "leap"), cut(Y, "over", { force: 1 }), cut(X, "lowL"), cut(Y, "thrust", { force: 0.6 })],
+    // over the sweep and down on him
+    () => [miss(X, "over", null, { side: r() < 0.5 ? 0.55 : -0.55, back: 0.1 }), cut(Y, "diagR", { spin: r() < 0.5 }), cut(X, k2), miss(Y, head(), "duck"), cut(X, "low")],
+    // out of the line and round
+    () => [cut(X, "diagR", { spin: 1, force: 1 }), cut(X, "diagL"), cut(Y, "over"), cut(X, "low", { back: 0.1 }), cut(Y, "diagL", { spin: 1 })],
+    () => [miss(X, head(), "duck"), miss(Y, head(), "duck"), miss(X, "sweep", "leap"), cut(Y, "diagR"), cut(X, "diagL"), cut(Y, "over")],
+    // slip, slip again, leap
+    () => [cut(X, k1), cut(X, k2), cut(X, "thrust", { after: "bind", hold: 0.8 + 0.5 * r(), force: 0.8, back: 0, side: 0, more: false }), { act: "pommel", by: Y, force: 0.9 }],
+    () => [cut(X, k1), cut(Y, k2), cut(X, r() < 0.5 ? "over" : "diagR", { after: "bind", hold: 0.7 + 0.5 * r(), back: 0, side: 0, more: false }), { act: "shove" }, cut(Y, "diagR", { spin: 1 }), miss(X, "sweep", "leap"), cut(Y, "over")],
+    () => [cut(X, k1), miss(X, "sweep", "leap"), cut(Y, k3), cut(Y, opp(k3), { back: 0.44 }), { act: "glance", by: Y, force: 0.7 }]
+  ];
+  m.used = m.used || [];
+  let q = 0;
+  do
+    q = Math.floor(r() * PH.length);
+  while (m.used.includes(q));
+  m.used.push(q);
+  if (m.used.length > 4) m.used.shift();
+  Q2.push(...PH[q]());
   Q2.push({ act: "apart", dist: 2.6 + 0.3 * r() });
   m.queue = Q2;
   return this.next();
@@ -1795,7 +1883,7 @@ D.step = function(dt = STEP) {
       T.plate.v += 1.6 * F;
     }
   }
-  if (this.later) this.later = this.later.filter(([x, e]) => t < x || (this.event(Object.assign({}, e)), e.kind === "knee" && (this.f(e.f).S.py.v -= 0.3, this.f(e.f).S.plate.v += 4), false));
+  if (this.later) this.later = this.later.filter(([x, e]) => t < x || (e.leap ? (this.f(e.f).hop = [e.t, e.dur, e.h], false) : this.event(Object.assign({}, e)), e.kind === "knee" && (this.f(e.f).S.py.v -= 0.3, this.f(e.f).S.plate.v += 4), false));
   this.contacts = this.contacts.filter((c4) => t < c4.t1 + 1.2);
   if (this.n % 240 === 0) for (const f of [A, B]) {
     f.root.trim(t - 2);
@@ -3137,7 +3225,7 @@ var Effects = class {
 // stage.js
 var v3 = new THREE6.Vector3();
 var w = new THREE6.Vector3();
-var PACE = 1.35;
+var PACE = 2.7;
 var Stage = class {
   constructor(o = {}) {
     this.o = o;
@@ -3208,7 +3296,7 @@ var Stage = class {
     const D2 = this.sim;
     this.acc += Math.min(dt, 0.1) * s * PACE;
     let n = 0;
-    while (this.acc >= STEP && n < 24) {
+    while (this.acc >= STEP && n < 44) {
       this.acc -= STEP;
       n++;
       D2.step();
@@ -3227,7 +3315,7 @@ var Stage = class {
         this.br[id] = b;
       }
     }
-    if (n >= 24) this.acc = 0;
+    if (n >= 44) this.acc = 0;
     this.alpha = this.acc / STEP;
     this.pose(this.alpha);
     this.finish();
@@ -3782,7 +3870,7 @@ function director(dt) {
   let dA = ax - c.axis;
   while (dA > Math.PI) dA -= 6.2832;
   while (dA < -Math.PI) dA += 6.2832;
-  c.axis += dA * (1 - Math.exp(-dt * 1.1));
+  c.axis += dA * (1 - Math.exp(-dt * 2));
   c.since += dt;
   const nm = D2.now.name, calm = /circl|wait|breath|apart|yield/.test(nm) || !nm;
   let want = c.shot;
@@ -3810,9 +3898,9 @@ function director(dt) {
   for (const k in g) c.cur[k] += (g[k] - c.cur[k]) * (1 - Math.exp(-dt * 0.9));
   c.ang += dt * 0.035;
   const an = c.axis + Math.PI / 2 + c.swing + Math.sin(c.ang * 2.2) * 0.22, d = (c.cur.d + Math.max(0, gap - 2.2) * 0.9) * port, m = V6().addVectors(a, b).multiplyScalar(0.5), P = V6(m.x + Math.sin(an) * d, c.cur.h, m.z + Math.cos(an) * d), T = V6(m.x, c.cur.th, m.z);
-  const k1 = c.first || cut ? 1 : 1 - Math.exp(-dt * 2.6);
+  const k1 = c.first || cut ? 1 : 1 - Math.exp(-dt * 4.4);
   c.p.lerp(P, k1);
-  c.t.lerp(T, c.first || cut ? 1 : 1 - Math.exp(-dt * 3.4));
+  c.t.lerp(T, c.first || cut ? 1 : 1 - Math.exp(-dt * 5.6));
   c.first = false;
   if (Math.abs(cam.fov - c.cur.f) > 0.01) {
     cam.fov = c.cur.f;
