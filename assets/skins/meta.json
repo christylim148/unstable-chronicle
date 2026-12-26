@@ -1,0 +1,74 @@
+{
+ "Wemmbu": {
+  "uuid": "8af6c50833d54861b5c2dce1c16c6fae",
+  "slim": false,
+  "url": "http://textures.minecraft.net/texture/542cde2d44ae49d0543a3c432804a8108119f6fd8955d03ac4bd23ef6da8db9b",
+  "cape": false
+ },
+ "eggchan": {
+  "uuid": "b3da07f4d6b24345a880c6287cfc7573",
+  "slim": false,
+  "url": "http://textures.minecraft.net/texture/6cd162746926be3c8eae4cbb55ca8940c38e2b246ba5b5e9eb35050ea28c6315",
+  "cape": false
+ },
+ "SpokeIsHere": {
+  "uuid": "734abedf785e4424a42b32f953c3c78d",
+  "slim": true,
+  "url": "http://textures.minecraft.net/texture/3f99a5b89dc0f80dc390ab372c77ac097a591c873a3d58f0a671eefeff7be338",
+  "cape": false
+ },
+ "Jaden_MAN": {
+  "uuid": "c4c1ab67898a4476ba941b1d42f89981",
+  "slim": false,
+  "url": "http://textures.minecraft.net/texture/7f8a8e76d5c8f327706123e3339d1bafc409889949b2281c8730a52cfe9af355",
+  "cape": false
+ },
+ "MinuteTech": {
+  "uuid": "c520a2dd62464da9977ed2e762574b89",
+  "slim": true,
+  "url": "http://textures.minecraft.net/texture/74cb67b1fc65d16cff5f48292abde708a106eaa577e8515a0888a365e8d7a506",
+  "cape": true
+ },
+ "Flowtives": {
+  "uuid": "05aee93819b641a9a3d28470d597cdf9",
+  "slim": true,
+  "url": "http://textures.minecraft.net/texture/2cbc951eb2b49f21e7c4dc3a85ac49217e3406758fd85316c651d640dc41a951",
+  "cape": true
+ },
+ "saparata": {
+  "uuid": "296d434fe7814d449b66469eab9d9bfe",
+  "slim": false,
+  "url": "http://textures.minecraft.net/texture/8bf61cc6b0275ed5ae022929411bdbd7c059bc707276a7cb881fd5a3762e99da",
+  "cape": false
+ },
+ "4CVIT": {
+  "uuid": "7663199ff927422da38a065b0d26121f",
+  "slim": false,
+  "url": "http://textures.minecraft.net/texture/bccea5a5436f2b97879406a6dbae41150e2cbf4803d5fa6e121c037543e51888",
+  "cape": true
+ },
+ "Firestar2008": {
+  "uuid": "675f2f172fba44bf851dd5dc1e3c6a7e",
+  "slim": false,
+  "url": "http://textures.minecraft.net/texture/a3bd16079f764cd541e072e888fe43885e711f98658323db0f9a6045da91ee7a",
+  "cape": false
+ },
+ "Serpentbound333": {
+  "uuid": "3d9c0a73565c4c7a977015b963a55a61",
+  "slim": false,
+  "url": "http://textures.minecraft.net/texture/5745599d5db2c46473945b45bd566a2e3fadb60db0c5153eb1d3cd7b1c65f0d4",
+  "cape": false
+ },
+ "Nitenly": {
+  "uuid": "91920132cc264b0994649fa38356e9e1",
+  "slim": false,
+  "url": "http://textures.minecraft.net/texture/8ed8b9f7bf81356a608ab9f5a4564c11c22192a519037cb2b11a58f98831774c",
+  "cape": true
+ },
+ "CookieBunsquat": {
+  "uuid": "85c5e3d9b0364a4393bbe40d31aa6a94",
+  "slim": false,
+  "url": "http://textures.minecraft.net/texture/4640d4f45b6934aa216716b19921519f2d492967791e4c2bd63e9b8c29356c8b",
+  "cape": false
+ }
+}

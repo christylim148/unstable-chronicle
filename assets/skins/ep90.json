@@ -1,0 +1,30 @@
+{
+ "Wemmbu_ep90": {
+  "slim": false,
+  "src": "Wemmbu with the prison suit of Fantst (texture 76773d11)"
+ },
+ "Baablu_ep90": {
+  "slim": true,
+  "src": "mojang + suit"
+ },
+ "PrinceZam_ep90": {
+  "slim": false,
+  "src": "labymod cda0d703 (plain yellow, gem crown, as in the frame of episode 92) + suit"
+ },
+ "Blurp_ep90": {
+  "slim": false,
+  "src": "mojang + suit"
+ },
+ "Fantst_ep90": {
+  "slim": true,
+  "src": "labymod 76773d11, worn in Nov 2025"
+ },
+ "Ace_ep90": {
+  "slim": true,
+  "src": "mojang"
+ },
+ "loppezz_ep90": {
+  "slim": true,
+  "src": "labymod bc3945bb"
+ }
+}

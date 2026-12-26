@@ -1,0 +1,2 @@
+import { createPanels } from '../web/panels.js'; import { loadLibraryFonts } from '../web/fonts.js';
+const q = new URLSearchParams(location.search); (async () => { const P = window.P = createPanels({ onChange: s => { window.LAST = s; }, open: id => console.log('open', id) }); document.body.append(P.root); if (q.has('load')) P.setBusy(+q.get('load')); await loadLibraryFonts(); P.wake(); if (q.get('open')) P.open(q.get('open')); if (q.get('hint')) P.setHint(q.get('hint')); window.READY = true; })();

@@ -1,1 +1,15 @@
-# unstable-chronicle
+# Unstable Chronicle
+
+A 2D story-mode fan game about the Unstable SMP. Live: https://uustorymode2d.netlify.app
+
+- `src/` game code, joined in name order by `build.py`
+- `library/` the 3D library (main menu), `library/PLAN.md` history and working notes, `library/BUILDS.md` builds against the real pictures
+- `flame/` research for the FlameFrags episodes
+- `assets/` skins, covers, sounds; `site/` the last published page, playable as it is
+- `tools/testkit/` scripts for checking, testing and publishing. They expect to be in `/tmp/t`
+
+To build again you also need the vanilla textures (`minecraft_26.3_textures.zip`, unpacked to `/tmp/mc_tex`); they are not in this repository.
+
+The library pictures that `build.py` reads from `/tmp/lib/dev/a` are kept in `library/devassets/a`; copy them there first.
+
+Fan project, not affiliated with Mojang or the creators. Minecraft textures and sounds belong to Mojang. Reference pictures and facts come from the Unstable Universe wiki (text CC BY-SA). The full transcripts and the reference pictures are not included.

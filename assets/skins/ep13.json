@@ -1,0 +1,38 @@
+{
+ "ItsLilKae_ep13": {
+  "slim": true,
+  "src": "mojang"
+ },
+ "LuckyMixx_ep13": {
+  "slim": false,
+  "src": "mojang"
+ },
+ "Pangi_ep13": {
+  "slim": true,
+  "src": "24e391b3"
+ },
+ "Dol9hin_ep13": {
+  "slim": true,
+  "src": "mojang"
+ },
+ "WyLL_ep13": {
+  "slim": false,
+  "src": "mojang"
+ },
+ "What_Max_ep13": {
+  "slim": true,
+  "src": "mojang"
+ },
+ "Rasplin_ep13": {
+  "slim": true,
+  "src": "mojang"
+ },
+ "YaBoiTae_ep13": {
+  "slim": true,
+  "src": "mojang"
+ },
+ "ManePear_ep13": {
+  "slim": true,
+  "src": "b8b21161"
+ }
+}

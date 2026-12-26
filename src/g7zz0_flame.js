@@ -1,0 +1,56 @@
+// ===================================================================================================
+// FLAMEFRAGS: the second story. He is the hero here: his skin, his armor, a sword and cobwebs. A mace only when he has one in the video (o.mace).
+// ===================================================================================================
+const F_ = 'FlameFrags';
+Object.assign(MATS, { ffn: { pts: [3, 8, 6, 3], k: 1, wear: 1, name: 'netherite' }, ffd: { pts: [3, 8, 6, 3], k: 0.95, wear: 1.1, name: 'diamond' }, ffh: { pts: [3, 8, 6, 3], k: 0.97, wear: 1.05, name: 'armor' }, ffb: { pts: [3, 8, 6, 3], k: 0.98, wear: 1, name: 'armor' }, ffx: { pts: [3, 8, 6, 3], k: 0.98, wear: 1, name: 'armor' }, ffy: { pts: [3, 8, 6, 3], k: 0.95, wear: 1, name: 'diamond' }, ffi: { pts: [2, 8, 6, 3], k: 0.97, wear: 1, name: 'armor' }, ffr: { pts: [3, 8, 6, 3], k: 1, wear: 1, name: 'netherite' }, ffm: { pts: [3, 8, 5, 3], k: 0.94, wear: 1.1, name: 'armor' } });
+// set: which armor (a key of MATS or an equipment sprite), d: how worn each piece is (0 = not there). Totems are the real number: he often has none
+function flame(S, c, r, o) {
+  o = Object.assign({ set: 'ffn', gaps: 6, totems: 0, webs: 24, tool: 'netherite' }, o || {}); const h = hero33(S, c, r, { armed: o.armed !== false, mace: !!o.mace, mat: 'netherite', gaps: 0, totems: 0, webs: o.webs, elytra: !!o.elytra, rockets: o.rockets || 0, pearls: !!o.pearls, tool: o.tool });
+  const A = CAST[o.as || F_]; h.name = A.name; h.castKey = o.as || F_; h.nameColor = A.color; h.dressKey = A.skin; h.foodTex = 'i:golden_apple'; h.totems = o.totems; h.gaps = o.gaps * 2 + DIFF[G.settings.diff].apples * 2; if (h.gaps < 2 && o.gaps) h.gaps = 2; h.dmgTaken = o.dmg || 0.85;
+  if (o.set) { setGear(h, o.set, o.d); h.wearRate = o.wear != null ? o.wear || 1e-5 : 0.25; } else { h.gear = null; h.wearsDown = false; h.armor = 0.001; h.skin = A.skin; } if (o.shield === false) h.shield = null; else if (o.shield && h.shield) h.shield.tex = o.shield; paintTouchIcons(); return h;
+}
+const setF = (h, set, d) => { setGear(h, set, d); SFX.play('equip1', { x: h.x, vol: 0.9 }); fxSparkle(h.x, h.y, [200, 160, 255], 14); };
+const breakF = (h, i) => { const g = h.gear; if (!g || g.d[i] <= 0) return; g.d[i] = 0; gearStats(h); SFX.play('armorbreak', { x: h.x, vol: 1 }); toast('Your ' + ['helmet', 'chestplate', 'leggings', 'boots'][i] + ' broke!', 1700); for (let k = 0; k < 14; k++) addPart({ x: h.x + (rnd() - 0.5) * 20, y: h.y + 26 - i * 16, vx: (rnd() - 0.5) * 3, vy: 1 + rnd() * 3, tex: 'b:netherite_block', sub: true, size: 3, life: 24, g: 0.25 }); };
+// everybody else. mat: armor sprite
+const nf = (S, k, c, r, o) => { o = o || {}; const p = npc6(S, k, c, { skin: o.mat ? dress(CAST[k].skin, o.mat, o.mask) : CAST[k].skin, dir: o.dir || 1 }); popIn(p, c); if (r != null) at3(p, c, r); p.lookAt = o.look || null; if (o.tool) p.tool = o.tool; return p; };
+const ef = (S, k, c, o) => { o = o || {}; const p = foe6(S, k, c, Object.assign({ skin: o.mat ? dress(CAST[k].skin, o.mat, o.mask) : CAST[k].skin, totems: 0, gaps: 1 }, o)); if (!o.keep) { p.floorHP = 0; p.onFloor = null; p.popFirst = false; } if (o.tool) p.tool = o.tool; popIn(p, c); if (o.r != null) at3(p, c, o.r); if (o.sh) giveShield(p, 'x:shield'); else p.shield = null; return p; };
+// send them in a few at a time: list = [key, options]; cap = how many at once. Returns { left, tick }
+function squadF(S, list, cap, o) {
+  o = o || {}; let i = 0, cd = 0; const L = []; return { L, left: () => list.length - i + L.filter(p => p.alive && !p.gone).length, tick() { if (cd > 0) cd--; const on = L.filter(p => p.alive && !p.gone).length; if (i < list.length && on < cap && cd <= 0) { const [k, q] = list[i++], h = G.hero, side = o.side || (i % 2 ? 1 : -1); let c = colOf(h) + side * (o.dist || 13); if (o.a != null) c = clamp(c, o.a, o.b); const p = ef(S, k, c, q); if (o.r != null) at3(p, c, o.r); L.push(p); cd = o.cd || 50; if (o.on) o.on(p, i); } } };
+}
+// he drinks something
+const drinkF = (h, tint) => { SFX.play('drink', { x: h.x, vol: 0.9 }); fxSparkle(h.x, h.y, tint, 20); };
+// for the tests: what a player would do now. The game itself never reads it
+const tipF = f => { G.tipF = f; };
+
+// a fight against a squad, start to end. text(left) = the goal line; o: a, b (borders), cap, side, dist, cd, r, talk, gap, tick, extra
+function* brawlF(S, list, text, o) {
+  const h = G.hero, Q = squadF(S, list, o.cap || 3, o), tk = o.talk ? chatter(typeof o.talk === 'function' ? o.talk(Q) : o.talk, o.gap || 280) : null; let t = 0; const live = () => Q.L.filter(p => p.alive && !p.gone).sort((x, y) => Math.abs(x.x - h.x) - Math.abs(y.x - h.x))[0]; if (!o.keepTip) tipF(() => { const f = live(), z = (G.potL || []).find(q => Math.abs(q.x - h.x) < 92 && q.t > 8); if (z) return { go: true, s: Math.sign(h.x - z.x) || 1 }; return { web: h.webs > 0 && !o.noWeb && f && Math.abs(f.x - h.x) < 90 && Math.random() < 0.02 }; });
+  yield* act17(S, () => text(Q.left(), Q), () => { t++; if (tk) tk(); Q.tick(); if (o.tick) o.tick(t, Q); bound33(o.a - 5, o.b + 5, h, ...Q.L); return !Q.left(); }, () => { const f = live(); return f ? colOf(f) : null; }); if (!o.keepTip) tipF(null); return Q;
+}
+// a wolf of his: walks behind him and bites whoever is close. w.x can be set; w.off: stays where it is
+function wolfF(h, x, tex, o) {
+  o = o || {}; const q = { tex: tex || 'x:ashen', x, y: groundTop(cellC(x)), w: 1.3, h: 1.05, flip: true }; G.props.push(q); let cd = 0, hop = 0; q.bites = 0;
+  q.tick = () => { if (q.off || G.cine) return; const e = o.bite === false ? null : near01(q.x, 210)[0], gx = e ? e.x : h.x - facingS(h) * 62, d = gx - q.x; if (Math.abs(d) > (e ? 22 : 30)) { q.x += Math.sign(d) * Math.min(4.6, Math.abs(d) * 0.1 + 1.4); q.flip = d > 0; hop++; } if (Math.abs(h.x - q.x) > 900) { q.x = h.x - 40; fxPearl(q.x, h.y); } const base = o.r != null ? rowY(o.r) - 16 : groundTop(cellC(q.x)); q.y += clamp(base - q.y, -9, 9) ; q.y = Math.abs(base - q.y) < 9 ? base + Math.abs(Math.sin(hop / 5)) * (hop % 30 > 15 ? 5 : 0) : q.y; if (cd > 0) cd--; if (e && cd <= 0 && Math.abs(e.x - q.x) < 40) { cd = 58; q.bites++; hurt(e, 1.6, null, { dir: Math.sign(e.x - q.x) || 1, kb: 0.4, sound: 'hit', pierce: true }); e.lastHitBy = h; if (rnd() < 0.35) SFX.play('wolf', { x: q.x, vol: 0.6 }); } };
+  return q;
+}
+const frontF = fn => { const bk = W.front3; W.front3 = () => { if (bk) bk(); fn(); }; return () => { W.front3 = bk; }; };
+const smokeF = (c, r) => { if (G.tick % 9 === (c * 7) % 9) addPart({ x: XC(c) + (rnd() - .5) * 20, y: rowY(r), vx: 0.25, vy: 1.1 + rnd() * 0.5, tex: 'p:big_smoke_' + randInt(0, 7), size: 16, life: 90, fade: true }); };
+// blow a building up: background blocks between a..b and r0..r1 disappear in a chain of blasts
+function boomF(a, b, r0, r1, n) { n = n || 9; for (let i = 0; i < n; i++) later(i * 7, () => { const c = a + rnd() * (b - a) | 0, r = r0 + rnd() * (r1 - r0) | 0; explode(XC(c), rowY(r), { power: 5, breaks: false, mult: 0, vol: 0.7 }); for (let x = c - 5; x <= c + 5; x++) for (let y = r - 5; y <= r + 5; y++) if (inGrid(x, y) && x >= a && x <= b && y >= r0 && y <= r1 && Math.hypot(x - c, y - r) < 4.6 + rnd()) { const id = W.bg[idx(x, y)]; if (id && rnd() < 0.3) dust(x, y, BL[id].name, 1); setB(x, y, 0, 'bg'); setB(x, y, 0, 'deco'); if (W.grid[idx(x, y)] && y > (W.tops[x] || 0)) setB(x, y, 0); } }); later(n * 7 + 6, () => { for (let x = a; x <= b; x++) for (let y = r0; y <= r1; y++) { if (rnd() < 0.86 || y > r0 + 2) { setB(x, y, 0, 'bg'); setB(x, y, 0, 'deco'); if (W.grid[idx(x, y)] && y > (W.tops[x] || 0)) setB(x, y, 0); } } G.props = G.props.filter(p => !p.flat || p.x < XC(a) - 40 || p.x > XC(b) + 40); if (W.glow) W.glow = W.glow.filter(g => g[0] < a || g[0] > b); }); }
+// he gets a mace, or gives it back
+const maceF = (h, on) => { h.noMace = !on; h.axe = !on; h.bounce = on ? 11 : 0; G.wind6 = !!on; h.slot = on ? 0 : 1; paintTouchIcons(); SFX.play('equip', { vol: 1 }); if (on) fxSparkle(h.x, h.y, [200, 120, 255], 30); };
+// a duel against one named player: he pops `n` totems and it is over. o.lines(b) = chatter; o.tick(t, b); o.floor: he never dies
+function* duelF(S, k, c, n, text, o) {
+  o = o || {}; const h = G.hero, b = ef(S, k, c, Object.assign({ mat: o.mat, totems: n + 4, gaps: 14, tier: 'ht3', dmgDealt: 0.6, keep: true, kit: 'sword', sh: true }, o.f || {})); b.always = true; G.boss = { p: b, name: b.name }; const tk = o.lines ? chatter(o.lines(b), o.gap || 280) : null, [a0, b0] = o.room || [74, 166]; let t = 0; if (!o.keepTip) tipF(() => ({ web: h.webs > 0 && Math.abs(b.x - h.x) < 100 && Math.random() < 0.02 }));
+  yield* act17(S, () => typeof text === 'function' ? text(b, Math.max(0, b.totems - 4)) : text + ' (his totems: ' + Math.max(0, b.totems - 4) + ')', () => { t++; if (tk) tk(); if (o.tick) o.tick(t, b); bound33(a0, b0, h, b); if (t > 60 * (o.limit || 75) && t % 240 === 0 && b.totems > 4) { b.totems--; popTotem(b); } return b.totems <= 4; }, () => colOf(b)); G.boss = null; if (!o.keepTip) tipF(null); rest(b); return b;
+}
+// something that has to happen once per game tick, however fast the screen draws
+const everyF = fn => { let last = -1; return frontF(() => { if (G.tick === last || G.paused) return; const n = last < 0 ? 1 : Math.min(6, G.tick - last); last = G.tick; for (let i = 0; i < n; i++) fn(); }); };
+// TNT minecart in his hands: first press puts a cart where he stands, second press shoots it. o.tip: the tester's moves; o.lo, o.hi: edges of the room
+function cartGunF(h, o) {
+  o = o || {}; const CT = [], st = { own: 0, CT }; const dr = frontF(() => { const s = R.s, g = R.g; for (const q of CT) { spr('b:rail', SX(q.x) - 16 * s, SY(q.y) - 8 * s, 32 * s, 8 * s); spr('i:tnt_minecart', SX(q.x) - 18 * s, SY(q.y) - 34 * s, 36 * s, 36 * s); g.strokeStyle = 'rgba(120,255,140,.55)'; g.lineWidth = 2 * s; g.beginPath(); g.ellipse(SX(q.x), SY(q.y), 104 * s, 12 * s, 0, 0, 6.3); g.stroke(); } });
+  special('i:tnt_minecart', 'CART', -1, 30, () => { const q = CT[0]; if (!q) { CT.push({ x: h.x, y: o.r != null ? rowY(o.r) - 16 : groundTop(colOf(h)) }); SFX.play('minecart', { vol: 0.8 }); return true; } CT.shift(); h.swing = 10; const k = 6; addPart({ x: h.x, y: h.y + 8, vx: (q.x - h.x) / k, vy: (q.y + 14 - h.y) / k, g: 0, tex: 'i:arrow', size: 13, life: k }); SFX.play(o.bow || 'xbow', { vol: 0.9 }); later(k, () => { explode(q.x, q.y + 10, { power: 4, breaks: false, mult: 0, vol: 0.9 }); shake(8); for (const p of near01(q.x, 116)) if (Math.abs(p.y - q.y) < 130) { st.own++; hurt(p, o.dmg || 10, h, { dir: Math.sign(p.x - q.x) || 1, kb: 1.8, sound: 'hit', pierce: true }); } if (o.hit) o.hit(q); if (Math.abs(h.x - q.x) < 88) hurt(h, o.self || 1.3, null, { dir: Math.sign(h.x - q.x) || 1, kb: 1.5, sound: 'hit', cause: 'cart' }); }); return true; });
+  if (o.tip !== false) tipF(() => { const q = CT[0], f = (o.near ? [o.near()].filter(Boolean) : near01(h.x, 600))[0]; if (!q) return { thr: !!f && Math.abs(f.x - h.x) < (o.near ? 70 : 210) }; const on = o.near ? Math.abs(f.x - q.x) < 100 : near01(q.x, 100).length > 0, d = h.x - q.x; return { thr: on && Math.abs(d) > 90, go: Math.abs(d) < 114, s: o.lo != null && h.x < XC(o.lo) ? 1 : o.hi != null && h.x > XC(o.hi) ? -1 : Math.sign(d) || (h.dir > 0 ? 1 : -1) }; });
+  st.end = () => { dr(); specNone14(); tipF(null); }; return st;
+}

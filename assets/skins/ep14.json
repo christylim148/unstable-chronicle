@@ -1,0 +1,22 @@
+{
+ "PrinceZam_ep14": {
+  "slim": true,
+  "src": "06438f2c"
+ },
+ "SykerMC_ep14": {
+  "slim": true,
+  "src": "28c77a57"
+ },
+ "Pangi_ep14": {
+  "slim": true,
+  "src": "24e391b3"
+ },
+ "Tai_ep14": {
+  "slim": false,
+  "src": "mojang"
+ },
+ "Kenadian_ep14": {
+  "slim": false,
+  "src": "redrawn from the wiki picture of September 2024"
+ }
+}

@@ -1,0 +1,18 @@
+{
+ "arachn1d_ep121": {
+  "slim": true,
+  "src": "Mojang profile (current), same as the render on the wiki"
+ },
+ "driftop_ep121": {
+  "slim": false,
+  "src": "drawn: no picture without armor is known"
+ },
+ "Bane_ep121": {
+  "slim": false,
+  "src": "drawn after a picture on the wiki"
+ },
+ "marine_ep121": {
+  "slim": false,
+  "src": "drawn after a picture on the wiki"
+ }
+}

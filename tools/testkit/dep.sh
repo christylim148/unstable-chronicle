@@ -1,0 +1,2 @@
+# dep.sh "<proxy path>"
+cd /home/user/unstable && bash library/pack.sh >/dev/null && bash /tmp/t/b.sh | tail -1 && cp dist/index.html site/index.html && cd site && timeout 100 npx -y @netlify/mcp@latest --site-id 8743da34-3099-4e09-8e69-83e7ace77a38 --proxy-path "$1" 2>&1 | tail -1 | cut -c1-60; curl -s "https://uustorymode2d.netlify.app/?v=$RANDOM" -o /tmp/live.html; cmp /tmp/live.html ../dist/index.html && echo LIVE=BUILD; rm -rf /tmp/src_backup_lib; mkdir /tmp/src_backup_lib; cp -r ../src ../library ../build.py /tmp/src_backup_lib/

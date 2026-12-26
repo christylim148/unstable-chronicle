@@ -1,0 +1,22 @@
+{
+ "BigStompa_ep33": {
+  "slim": false,
+  "src": "drawn from the video frame"
+ },
+ "Fisher_ep33": {
+  "slim": true,
+  "src": "vanilla noor"
+ },
+ "GuardA_ep33": {
+  "slim": false,
+  "src": "vanilla efe"
+ },
+ "GuardB_ep33": {
+  "slim": false,
+  "src": "vanilla kai"
+ },
+ "LettuceK_ep33": {
+  "slim": false,
+  "src": "labymod a5e11a3f, 10 Mar 2025"
+ }
+}

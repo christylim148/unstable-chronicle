@@ -1,0 +1,34 @@
+{
+ "Duck_ep38": {
+  "slim": false,
+  "src": "drawn after the video frame"
+ },
+ "Shades_ep38": {
+  "slim": false,
+  "src": "drawn after the video frame"
+ },
+ "Pancake_ep38": {
+  "slim": false,
+  "src": "vanilla wide/steve"
+ },
+ "Sigma_ep38": {
+  "slim": false,
+  "src": "vanilla wide/zuri"
+ },
+ "Wolf17_ep38": {
+  "slim": false,
+  "src": "vanilla wide/ari"
+ },
+ "Fan12_ep38": {
+  "slim": true,
+  "src": "vanilla slim/sunny"
+ },
+ "VilA_ep38": {
+  "slim": true,
+  "src": "vanilla slim/makena"
+ },
+ "VilB_ep38": {
+  "slim": false,
+  "src": "vanilla wide/noor"
+ }
+}

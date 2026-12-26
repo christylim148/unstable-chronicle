@@ -1,0 +1,18 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Library sounds</title>
+<style>body{font:17px/1.5 Georgia,serif;background:#efe6d6;color:#33271c;max-width:820px;margin:0 auto;padding:28px 20px 60px}h1{font-weight:500;font-size:28px}h2{font-weight:500;font-size:20px;margin:30px 0 8px}button,select{font:inherit;color:inherit;background:#f8f2e6;border:1px solid #c9b797;border-radius:5px;min-height:44px;padding:6px 14px;margin:0 6px 8px 0;cursor:pointer}button:focus-visible{outline:2px solid #7a5a34}label{display:flex;gap:14px;align-items:center;margin:4px 0}label span{width:130px}input{flex:1;accent-color:#7a5a34}output{width:64px}#s{color:#7b6a55}</style>
+<h1>Library sounds</h1><p id="s">Loading the sounds.</p>
+<h2>Small sounds</h2><div id="b"></div><label><span>Left to right</span><input id="pan" type="range" min="-1" max="1" step=".05" value="0"><output></output></label><label><span>Distance</span><input id="dist" type="range" min="0" max="1" step=".05" value="0"><output></output></label><button id="story">Take a book, read a little, put it back</button><button id="bird">One phrase of the blackbird</button>
+<h2>Weather and hour</h2><div id="w"></div><label><span>Hour</span><input id="hour" type="range" min="5" max="23" step=".1"><output></output></label><label><span>Door open</span><input id="door" type="range" min="0" max="1" step=".05" value="0"><output></output></label>
+<h2>Volumes</h2><div id="v"></div><button id="mute">Mute</button><button id="rest">Suspend</button><button id="go">Resume</button>
+<script type="module">
+import { createLibrarySound, SOUND_NAMES } from '../web/sound.js';
+const $ = i => document.getElementById(i), S = window.S = { weather: 'drizzle', hour: 17.2, sun: 1, lamps: { table: 1, ceiling: .6, corner: 1 }, warmth: 0, vol: { master: .8, rain: .5, birds: .35, room: .4 }, motion: 'full', sound: true }, snd = window.snd = createLibrarySound(); let muted = false;
+snd.ready.then(() => { $('s').textContent = 'Ready. The room starts with your first click.'; window.isReady = true; }); snd.ambience(S);
+const put = (p, t, f) => { const b = document.createElement('button'); b.textContent = t; b.onclick = f; p.append(b); return b; }, bind = (i, f) => { const o = i.parentNode.querySelector('output'), g = () => { o.textContent = (+i.value).toFixed(2); f(+i.value); }; i.oninput = g; o.textContent = (+i.value).toFixed(2); };
+for (const n of SOUND_NAMES) put($('b'), n, () => snd.play(n, { pan: +$('pan').value, dist: +$('dist').value }));
+for (const w of ['clear', 'drizzle', 'rain', 'mist', 'snow']) put($('w'), w, () => { S.weather = w; snd.ambience(S); });
+$('hour').value = S.hour; bind($('hour'), v => { S.hour = v; snd.ambience(S); }); bind($('door'), v => snd.outside(v)); bind($('pan'), () => { }); bind($('dist'), () => { });
+for (const k in S.vol) { const l = document.createElement('label'); l.innerHTML = '<span>' + k + '</span><input type="range" min="0" max="1" step=".01" value="' + S.vol[k] + '"><output></output>'; $('v').append(l); bind(l.children[1], v => { S.vol[k] = v; snd.ambience(S); }); }
+$('mute').onclick = () => { muted = !muted; snd.setMuted(muted); $('mute').textContent = muted ? 'Unmute' : 'Mute'; }; $('rest').onclick = () => snd.suspend(); $('go').onclick = () => snd.resume(); $('bird').onclick = () => snd._test.song();
+$('story').onclick = () => [['bookTouch', 0], ['bookSlideOut', .7], ['bookPutDown', 2.6], ['bookOpen', 3.6], ['pageTurn', 6], ['pageSettle', 6.65], ['pageTurn', 9.5], ['pageSettle', 10.1], ['bookClose', 13], ['bookSlideIn', 14.8]].forEach(([n, t]) => snd.play(n, { delay: t }));
+</script></html>

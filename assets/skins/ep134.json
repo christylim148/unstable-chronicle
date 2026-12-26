@@ -1,0 +1,22 @@
+{
+ "Bandit_ep134": {
+  "slim": false,
+  "src": "Mojang profile, same as the wiki render"
+ },
+ "Paramount_ep134": {
+  "slim": true,
+  "src": "Mojang profile"
+ },
+ "Andaboar_ep134": {
+  "slim": true,
+  "src": "Mojang profile"
+ },
+ "Trixxio_ep134": {
+  "slim": false,
+  "src": "drawn after the render on the wiki"
+ },
+ "spider_ep134": {
+  "slim": false,
+  "src": "drawn after the thumbnail"
+ }
+}

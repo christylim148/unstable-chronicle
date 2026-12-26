@@ -1,0 +1,30 @@
+{
+ "SpokeIsHere_ep3": {
+  "slim": true,
+  "hash": "7e1cc72e87d963ba93c9faf04e56e087"
+ },
+ "JamatoP_ep3": {
+  "slim": false,
+  "hash": "527b2e40631f9a7e3511f61d23eac202"
+ },
+ "ParrotX2_ep3": {
+  "slim": true,
+  "hash": "5b60044c10a2277a0de1feeff6683031"
+ },
+ "Tyrad_ep3": {
+  "slim": true,
+  "hash": "789de46fde923110d6f5dd6ff636957f"
+ },
+ "RealReeon_ep3": {
+  "slim": false,
+  "hash": "89f9964b3cec2415f8f2269dc85c7a62"
+ },
+ "Sharkilz__ep3": {
+  "slim": true,
+  "hash": "62f707c4af18fbddfb406d8710f24c94"
+ },
+ "Only_A_Squid_ep3": {
+  "slim": false,
+  "hash": "c36ee86dae561f1df6d16e9186af57c7"
+ }
+}

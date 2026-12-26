@@ -1,0 +1,2 @@
+const { chromium } = require('playwright');const fs=require('fs');(async()=>{const b=await chromium.launch();const pg=await b.newPage();await pg.goto('file:///tmp/t/test.html');await pg.waitForFunction(()=>window.__G&&__G.mode==='menu',null,{timeout:40000});
+const r=await pg.evaluate(()=>{const W=__T.WORLDS,w=__T.W,o={};for(const k in W){try{W[k]({})}catch(e){}let h=0;for(let i=0;i<w.grid.length;i++)if(w.grid[i])h=(h*31+i)|0;o[k]=h}return o});fs.writeFileSync(process.argv[2],JSON.stringify(r));await b.close()})();

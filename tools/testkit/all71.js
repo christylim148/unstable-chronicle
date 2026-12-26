@@ -1,0 +1,2 @@
+const { chromium } = require('playwright');(async()=>{const b=await chromium.launch();const pg=await b.newPage();const er=[];pg.on('pageerror',e=>er.push(e.message));await pg.goto('file:///tmp/t/test.html');await pg.waitForFunction(()=>window.__G&&__G.mode==='menu',null,{timeout:40000});
+console.log(await pg.evaluate(()=>{const W=__T.WORLDS;if(!W)return 'no WORLDS '+Object.keys(__T).join(' ');const bad=[];let n=0;for(const k in W){n++;try{W[k]({})}catch(e){bad.push(k+': '+e.message)}}return n+' worlds; bad: '+bad.join(' | ')}));console.log(er);await b.close()})();

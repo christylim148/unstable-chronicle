@@ -1,0 +1,1324 @@
+<!DOCTYPE html>
+<html lang="en" data-ep="ep3" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<title>Unstable: the story mode fan game</title>
+<meta name="claude:search" content="A fan-made side-scrolling Minecraft story game with Wemmbu's Unstable SMP episodes: Breaking Into Minecraft's Most Illegal Vault (fourteen chapters, SpokeIsHere's prison), I Mastered Minecraft Combat (twelve chapters, training under ManePear against the Invisible Mafia), The Eggchan Empire (fourteen chapters, bottles of enchanting, pirates and Egg's tower) and How I Saved the World's Largest Minecraft Server (ten chapters, against NULL's army). Mace, sword, spear, cobwebs, wind charges, ender pearls and elytra, with dialogue scenes, real player skins and vanilla textures. Includes custom duels against the characters.">
+<!-- A fan-made story game about episodes of Wemmbu's Unstable SMP: Episode 1 (4 May 2024), Episode 9 (4 Dec 2024), Episode 12 (27 Feb 2025) and Episode 49 (19 Sep 2026).
+     Built on the PvP Land Mace PvP engine (physics, mace, spear, wind charges, pearls). Textures, sounds and bitmap font: Minecraft 26.3 assets (c) Mojang Studios,
+     used for a personal fan project. Player skins: the players' own public Minecraft skins. Not affiliated with the Unstable SMP creators or Mojang. -->
+<style>
+/*__UICSS__*/
+/* Every panel is an item tooltip, every button is the vanilla button, progress is the XP bar. --u is one interface pixel. The accent follows the episode. */
+:root{--u:2px;--ink:#f3eef8;--ink2:#b3a9c0;--pbg:#130916;--pbg2:#1f1326;--slot:#0c0610;--line:#3d2b49;--good:#6fe06a;--bad:#ff6b5e;--gold:#ffcf3f;--shadowc:rgba(0,0,0,.75);--btnink:#fff;--btnsh:#3f3f3f;
+  --ac:#c59aff;--t1:#7d35f0;--t2:#2c0b78;--pix:UPix,ui-monospace,Menlo,Consolas,monospace;--txt:Rubik,"Segoe UI",system-ui,-apple-system,sans-serif}
+html[data-ep="ep3"]{--ac:#8fd8ff;--t1:#2f8fd8;--t2:#8a1f7a}
+html[data-ep="ep6"]{--ac:#ffdf5a;--t1:#d9a514;--t2:#3a3420}
+html[data-ep="ep8"]{--ac:#cf9bff;--t1:#8a3fd8;--t2:#1d5a2a}
+html[data-ep="ff41"]{--ac:#d08aff;--t1:#1a0a2a;--t2:#0a1016}
+html[data-ep="ff40"]{--ac:#ffe08a;--t1:#6a2a1a;--t2:#0a1412}
+html[data-ep="ff39"]{--ac:#ffb080;--t1:#6a1a12;--t2:#0a080a}
+html[data-ep="ff38"]{--ac:#d8b8ff;--t1:#3a2a6a;--t2:#0c0a14}
+html[data-ep="ff37"]{--ac:#fff0a0;--t1:#6a6a2a;--t2:#0c1414}
+html[data-ep="ff36"]{--ac:#ffe0a0;--t1:#7a5a2a;--t2:#1a0c0a}
+html[data-ep="ff35"]{--ac:#ffb0a0;--t1:#5a1a1a;--t2:#0c0c12}
+html[data-ep="ff34"]{--ac:#ffc8a0;--t1:#7a2a1a;--t2:#140c0a}
+html[data-ep="ff33"]{--ac:#d8c0ff;--t1:#4a3a7a;--t2:#120c1c}
+html[data-ep="ff32"]{--ac:#ffe0a8;--t1:#8a6a2a;--t2:#180c0c}
+html[data-ep="ff31"]{--ac:#ffd08a;--t1:#8a3a2a;--t2:#140a10}
+html[data-ep="ff30"]{--ac:#d8ecff;--t1:#3a5a8a;--t2:#08080f}
+html[data-ep="ff29"]{--ac:#c0e8ff;--t1:#2a5a7a;--t2:#0c1020}
+html[data-ep="ff28"]{--ac:#ffe0a0;--t1:#9a4a2a;--t2:#1a1410}
+html[data-ep="ff27"]{--ac:#ffd0a0;--t1:#a85a2a;--t2:#1c1210}
+html[data-ep="ff26"]{--ac:#ffe08a;--t1:#a8842a;--t2:#181020}
+html[data-ep="ff25"]{--ac:#ffe08a;--t1:#b8382a;--t2:#1c100a}
+html[data-ep="ff24"]{--ac:#d8f0f0;--t1:#3a8a92;--t2:#141a22}
+html[data-ep="ff23"]{--ac:#ffc890;--t1:#b8601a;--t2:#101410}
+html[data-ep="ff22"]{--ac:#b8dcf8;--t1:#3a6a9a;--t2:#101820}
+html[data-ep="ff21"]{--ac:#c8c8f0;--t1:#4a4a9a;--t2:#141220}
+html[data-ep="ff20"]{--ac:#ffe0a0;--t1:#a86a1a;--t2:#101a2a}
+html[data-ep="ff19"]{--ac:#9ae0e8;--t1:#1c6a78;--t2:#0a0c16}
+html[data-ep="ff18"]{--ac:#ffd89a;--t1:#a8541a;--t2:#0a1c1c}
+html[data-ep="ff17"]{--ac:#ffc48a;--t1:#c8541a;--t2:#1c0a18}
+html[data-ep="ff16"]{--ac:#a8f0d8;--t1:#2f8a72;--t2:#1c0e0a}
+html[data-ep="ff15"]{--ac:#ffb0a0;--t1:#b02018;--t2:#1a0606}
+html[data-ep="ff14"]{--ac:#c8a8ff;--t1:#5a3aa8;--t2:#140c18}
+html[data-ep="ff13"]{--ac:#ff9aa0;--t1:#9a2a38;--t2:#101410}
+html[data-ep="ff12"]{--ac:#ffc08a;--t1:#c05a1c;--t2:#1a0c18}
+html[data-ep="ff11"]{--ac:#ffb27a;--t1:#b4501c;--t2:#120a08}
+html[data-ep="ff10"]{--ac:#c8f09a;--t1:#4a9a34;--t2:#1a2010}
+html[data-ep="ff9"]{--ac:#a8c0ff;--t1:#2f49a8;--t2:#0a0c1c}
+html[data-ep="ff8"]{--ac:#7ff0d8;--t1:#1f9a84;--t2:#050608}
+html[data-ep="ff7"]{--ac:#ff9a86;--t1:#a02a1c;--t2:#0e1014}
+html[data-ep="ff6"]{--ac:#ffe08a;--t1:#b08a1a;--t2:#16140e}
+html[data-ep="ff5"]{--ac:#ffd76a;--t1:#a87414;--t2:#1c0c08}
+html[data-ep="ff4"]{--ac:#cf9bff;--t1:#6a2aa0;--t2:#100a18}
+html[data-ep="ff3"]{--ac:#a8ec5a;--t1:#4a8a1c;--t2:#0a120a}
+html[data-ep="ff2"]{--ac:#ff7a6a;--t1:#a81c22;--t2:#120a0c}
+html[data-ep="ff1"]{--ac:#ff9a5c;--t1:#c2481c;--t2:#1c0c06}
+html[data-ep="ep164"]{--ac:#ffb05a;--t1:#a83a08;--t2:#140404}
+html[data-ep="ep150"]{--ac:#ee9aff;--t1:#6a1a8a;--t2:#0e0414}
+html[data-ep="ep139"]{--ac:#ff9a9a;--t1:#9a1420;--t2:#140608}
+html[data-ep="ep136"]{--ac:#ffb884;--t1:#c8501a;--t2:#1a0c18}
+html[data-ep="ep134"]{--ac:#caa0ff;--t1:#5a2a9a;--t2:#120c18}
+html[data-ep="ep131"]{--ac:#ffb09a;--t1:#a8321c;--t2:#1a0a0a}
+html[data-ep="ep128"]{--ac:#9ac0ff;--t1:#24489a;--t2:#0a0c20}
+html[data-ep="ep121"]{--ac:#5af0e6;--t1:#0e6a70;--t2:#041018}
+html[data-ep="ep116"]{--ac:#b4f09a;--t1:#3a7a2e;--t2:#24180a}
+html[data-ep="ep114"]{--ac:#ffdf8a;--t1:#8a6a14;--t2:#141c30}
+html[data-ep="ep111"]{--ac:#c89aff;--t1:#5a28a0;--t2:#140a26}
+html[data-ep="ep108"]{--ac:#ffd884;--t1:#c07a14;--t2:#1a2414}
+html[data-ep="ep107"]{--ac:#ff9ab4;--t1:#a81c40;--t2:#1c0f22}
+html[data-ep="ep101"]{--ac:#c9a6ff;--t1:#5a2fa8;--t2:#10202c}
+html[data-ep="ep97"]{--ac:#ffc861;--t1:#24509c;--t2:#101626}
+html[data-ep="ep93"]{--ac:#9be4f6;--t1:#2a7f9c;--t2:#0e2029}
+html[data-ep="ep92"]{--ac:#ffa4ac;--t1:#c83e4e;--t2:#12222a}
+html[data-ep="ep90"]{--ac:#ffc08a;--t1:#f07a1c;--t2:#1c1a20}
+html[data-ep="ep85"]{--ac:#ffdf8a;--t1:#e8b02a;--t2:#241608}
+html[data-ep="ep81"]{--ac:#a8c8ff;--t1:#3c74e8;--t2:#0a1228}
+html[data-ep="ep79"]{--ac:#ff9ab0;--t1:#c82846;--t2:#1c0c22}
+html[data-ep="ep76"]{--ac:#9ff0c8;--t1:#3f9a78;--t2:#0c2224}
+html[data-ep="ep74"]{--ac:#d8b0ff;--t1:#8a3fd8;--t2:#2a1512}
+html[data-ep="ep71"]{--ac:#8fc8ff;--t1:#1f6fb8;--t2:#10202f}
+html[data-ep="ep70"]{--ac:#8fe8dc;--t1:#2e8f86;--t2:#14282a}
+html[data-ep="ep65"]{--ac:#ffb27a;--t1:#e85a24;--t2:#331c12}
+html[data-ep="ep60"]{--ac:#ffe28a;--t1:#e2b830;--t2:#2e2716}
+html[data-ep="ep58"]{--ac:#a6dcf6;--t1:#4c9ac8;--t2:#1c2a33}
+html[data-ep="ep54"]{--ac:#cdd6e6;--t1:#8c909c;--t2:#22252c}
+html[data-ep="ep53"]{--ac:#b6e07a;--t1:#6aa83a;--t2:#1f2b18}
+html[data-ep="ep49"]{--ac:#ffd76a;--t1:#d8b03c;--t2:#33231a}
+html[data-ep="ep47"]{--ac:#e6a4ff;--t1:#a03cc8;--t2:#2a2036}
+html[data-ep="ep43"]{--ac:#9cc4ff;--t1:#3c74e8;--t2:#3a1a22}
+html[data-ep="ep42"]{--ac:#7fe8a8;--t1:#1e9e55;--t2:#3a141a}
+html[data-ep="ep38"]{--ac:#b4e06a;--t1:#5a8a1c;--t2:#3a2c1a}
+html[data-ep="ep36"]{--ac:#8fb0ff;--t1:#2a4cd8;--t2:#1c2440}
+html[data-ep="ep33"]{--ac:#7fc8ff;--t1:#1c7ac4;--t2:#1a3448}
+html[data-ep="ep28"]{--ac:#ff9a8c;--t1:#c22a2a;--t2:#3a3632}
+html[data-ep="ep26"]{--ac:#ff8f9c;--t1:#7a1e2e;--t2:#23233a}
+html[data-ep="ep20"]{--ac:#7be6ee;--t1:#1e9ca8;--t2:#5a4410}
+html[data-ep="ep17"]{--ac:#6ff0cf;--t1:#1f8f74;--t2:#2c1650}
+html[data-ep="ep14"]{--ac:#c08cff;--t1:#6a1ec8;--t2:#164a34}
+html[data-ep="ep13"]{--ac:#ff8a94;--t1:#b02034;--t2:#4a3408}
+html[data-ep="ep10"]{--ac:#ff9a5c;--t1:#e0561a;--t2:#4a1a12}
+html[data-ep="ep23"]{--ac:#ffc25e;--t1:#d98a1c;--t2:#5a2c06}
+html[data-ep="ep30"]{--ac:#aef25c;--t1:#5fae24;--t2:#15405e}
+html[data-theme="light"]{--ink:#262626;--ink2:#4d4d4d;--pbg:#c6c6c6;--pbg2:#d6d6d6;--slot:#8b8b8b;--line:#8b8b8b;--good:#13681a;--bad:#a81c10;--gold:#7a5600;--ac:#5a22b8;--shadowc:rgba(0,0,0,.45)}
+html[data-theme="light"][data-ep="ff41"]{--ac:#4a2a6a}html[data-theme="light"][data-ep="ff40"]{--ac:#6a3a1a}html[data-theme="light"][data-ep="ff39"]{--ac:#6a1e10}html[data-theme="light"][data-ep="ff38"]{--ac:#4a2a6a}html[data-theme="light"][data-ep="ff37"]{--ac:#6a5a2a}html[data-theme="light"][data-ep="ff36"]{--ac:#7a4a2a}html[data-theme="light"][data-ep="ff35"]{--ac:#5a2020}html[data-theme="light"][data-ep="ff34"]{--ac:#6a2a1a}html[data-theme="light"][data-ep="ff33"]{--ac:#5a2a6a}html[data-theme="light"][data-ep="ff32"]{--ac:#6a3a1a}html[data-theme="light"][data-ep="ff31"]{--ac:#6a2a1a}html[data-theme="light"][data-ep="ff30"]{--ac:#1a2a4a}html[data-theme="light"][data-ep="ff29"]{--ac:#1a3a5a}html[data-theme="light"][data-ep="ff28"]{--ac:#6a4a1a}html[data-theme="light"][data-ep="ff27"]{--ac:#7a3a1a}html[data-theme="light"][data-ep="ff26"]{--ac:#6a5a2a}html[data-theme="light"][data-ep="ff25"]{--ac:#8a2a1a}html[data-theme="light"][data-ep="ff24"]{--ac:#2a6a72}html[data-theme="light"][data-ep="ff23"]{--ac:#8a4a12}html[data-theme="light"][data-ep="ff22"]{--ac:#2a5a80}html[data-theme="light"][data-ep="ff21"]{--ac:#3a3a80}html[data-theme="light"][data-ep="ff20"]{--ac:#8a6414}html[data-theme="light"][data-ep="ff19"]{--ac:#146070}html[data-theme="light"][data-ep="ff18"]{--ac:#8a5a14}html[data-theme="light"][data-ep="ff17"]{--ac:#a03c0c}html[data-theme="light"][data-ep="ff16"]{--ac:#1a6a56}html[data-theme="light"][data-ep="ff15"]{--ac:#8a1008}html[data-theme="light"][data-ep="ff14"]{--ac:#3a2090}html[data-theme="light"][data-ep="ff13"]{--ac:#7a1624}html[data-theme="light"][data-ep="ff12"]{--ac:#a04810}html[data-theme="light"][data-ep="ff11"]{--ac:#96400e}html[data-theme="light"][data-ep="ff10"]{--ac:#2c6a1c}html[data-theme="light"][data-ep="ff9"]{--ac:#1c3488}html[data-theme="light"][data-ep="ff8"]{--ac:#0c6a58}html[data-theme="light"][data-ep="ff7"]{--ac:#8a1e10}html[data-theme="light"][data-ep="ff6"]{--ac:#6a5000}html[data-theme="light"][data-ep="ff5"]{--ac:#7a5200}html[data-theme="light"][data-ep="ff4"]{--ac:#5a1a90}html[data-theme="light"][data-ep="ff3"]{--ac:#2f6a08}html[data-theme="light"][data-ep="ff2"]{--ac:#9a141c}html[data-theme="light"][data-ep="ff1"]{--ac:#9a3408}html[data-theme="light"][data-ep="ep3"]{--ac:#0b5a8a}html[data-theme="light"][data-ep="ep6"]{--ac:#7a5800}html[data-theme="light"][data-ep="ep8"]{--ac:#5a1fa0}html[data-theme="light"][data-ep="ep164"]{--ac:#9a4a00}html[data-theme="light"][data-ep="ep150"]{--ac:#7a1a9a}html[data-theme="light"][data-ep="ep139"]{--ac:#9a1420}html[data-theme="light"][data-ep="ep136"]{--ac:#a03c0c}html[data-theme="light"][data-ep="ep134"]{--ac:#5a2a9a}html[data-theme="light"][data-ep="ep131"]{--ac:#9a2a14}html[data-theme="light"][data-ep="ep128"]{--ac:#1c3f9a}html[data-theme="light"][data-ep="ep121"]{--ac:#005a5e}html[data-theme="light"][data-ep="ep116"]{--ac:#1f5a14}html[data-theme="light"][data-ep="ep114"]{--ac:#6e5200}html[data-theme="light"][data-ep="ep111"]{--ac:#5a1ea0}html[data-theme="light"][data-ep="ep108"]{--ac:#7c4a00}html[data-theme="light"][data-ep="ep107"]{--ac:#96133a}html[data-theme="light"][data-ep="ep101"]{--ac:#5a2a9c}html[data-theme="light"][data-ep="ep97"]{--ac:#7a4c00}html[data-theme="light"][data-ep="ep93"]{--ac:#0e5f7a}html[data-theme="light"][data-ep="ep92"]{--ac:#a01e30}html[data-theme="light"][data-ep="ep90"]{--ac:#a84a00}html[data-theme="light"][data-ep="ep85"]{--ac:#8a5a00}html[data-theme="light"][data-ep="ep81"]{--ac:#1e4fb8}html[data-theme="light"][data-ep="ep79"]{--ac:#a01c3a}html[data-theme="light"][data-ep="ep76"]{--ac:#1c6b4c}html[data-theme="light"][data-ep="ep74"]{--ac:#6a24b0}html[data-theme="light"][data-ep="ep71"]{--ac:#155489}html[data-theme="light"][data-ep="ep70"]{--ac:#0f6b62}html[data-theme="light"][data-ep="ep65"]{--ac:#a83a0c}html[data-theme="light"][data-ep="ep60"]{--ac:#7d5c00}html[data-theme="light"][data-ep="ep58"]{--ac:#1c5f86}html[data-theme="light"][data-ep="ep54"]{--ac:#47505f}html[data-theme="light"][data-ep="ep53"]{--ac:#3f6f16}html[data-theme="light"][data-ep="ep49"]{--ac:#8a5a00}html[data-theme="light"][data-ep="ep47"]{--ac:#7a1ea6}html[data-theme="light"][data-ep="ep43"]{--ac:#1c48a8}html[data-theme="light"][data-ep="ep42"]{--ac:#0d6a35}html[data-theme="light"][data-ep="ep38"]{--ac:#3a6210}html[data-theme="light"][data-ep="ep36"]{--ac:#1c3690}html[data-theme="light"][data-ep="ep33"]{--ac:#0f4f86}html[data-theme="light"][data-ep="ep28"]{--ac:#8a1a12}html[data-theme="light"][data-ep="ep26"]{--ac:#7a1428}html[data-theme="light"][data-ep="ep20"]{--ac:#0a5a64}html[data-theme="light"][data-ep="ep17"]{--ac:#0b5a46}html[data-theme="light"][data-ep="ep14"]{--ac:#4c1296}html[data-theme="light"][data-ep="ep13"]{--ac:#8a1024}html[data-theme="light"][data-ep="ep10"]{--ac:#8a2f00}html[data-theme="light"][data-ep="ep23"]{--ac:#8a4c00}html[data-theme="light"][data-ep="ep30"]{--ac:#2c6410}
+@media (min-width:1700px) and (min-height:940px){:root{--u:3px}}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:#000;color:var(--ink);overflow:hidden;font-family:var(--txt);font-size:16px;
+  -webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;overscroll-behavior:none}
+#game{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;image-rendering:pixelated;background:#000}
+button{font:inherit;color:inherit}
+h2,h3,.btn,.seg button,.stp output,kbd,.lvl,.nm{font-family:var(--pix);font-weight:400}
+/* loading */
+.lib-load{display:none}html.lib0 #boot{display:none!important}html.lib0,html.lib0 body{background:#1c120b}
+/*__LOADFONT__*/
+html.lib0 .lib-load{--p:0;position:fixed;inset:0;z-index:70;display:block;padding:0;overflow:hidden;background:#1c120b;color:#f8efdd;font-family:LoadText,Georgia,serif;text-shadow:none}
+html.lib0 .lib-load .pic{position:absolute;inset:-40px;background:#2a1c12 url(/*__LOADPIC__*/) center/cover no-repeat;filter:blur(calc((1 - var(--p))*15px)) brightness(calc(.48 + var(--p)*.52)) saturate(calc(.75 + var(--p)*.25));transition:filter 1.1s linear,inset 1.1s linear;will-change:filter}
+html.lib0 .lib-load.off .pic{inset:0;filter:none}
+html.lib0 .lib-load .veil{position:absolute;inset:0;background:linear-gradient(to top,rgba(20,11,5,.78),rgba(20,11,5,.28) 34%,rgba(20,11,5,0) 62%);transition:opacity .8s ease}
+html.lib0 .lib-load .words{position:absolute;left:max(6vw,24px,env(safe-area-inset-left));right:max(6vw,24px,env(safe-area-inset-right));bottom:calc(max(6.5vh,34px) + env(safe-area-inset-bottom));transition:opacity .7s ease}
+html.lib0 .lib-load.off .words,html.lib0 .lib-load.off .veil{opacity:0}
+html.lib0 .lib-load h1{margin:0;font:400 clamp(58px,10vw,136px)/1 LoadTitle,Georgia,serif;color:#fbf3e3;letter-spacing:-.01em}
+html.lib0 .lib-load p{margin:14px 0 0;font:400 clamp(17px,1.7vw,22px)/1.45 LoadText,Georgia,serif;color:#e9d8b9;max-width:none;min-height:1.45em;transition:opacity .35s ease}
+html.lib0 .lib-load .lib-line{position:relative;width:100%;height:2px;margin-top:clamp(20px,3.4vh,34px);background:rgba(248,239,221,.20)}html.lib0 .lib-load .lib-line>i{position:absolute;left:0;top:0;height:100%;width:calc(var(--p,0)*100%);background:#f3d9a4;box-shadow:0 0 12px rgba(255,205,130,.55);transition:width .8s ease}
+@media (prefers-reduced-motion:reduce){html.lib0 .lib-load .pic{transition:none}}
+#boot{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:22px;z-index:60;background:#0b0710;color:#f3eef8;padding:24px}
+#boot .word{font:calc(24*var(--u))/1 var(--pix);letter-spacing:calc(1*var(--u));text-shadow:calc(3*var(--u)) calc(3*var(--u)) 0 #4a2378}
+#boot .barwrap{width:min(546px,82vw);text-align:center}
+.xp{position:relative;height:calc(5*var(--u));background:var(--s-xp0) left/auto 100% no-repeat #000;background-size:100% 100%;image-rendering:pixelated}
+.xp>i{position:absolute;inset:0;width:0;overflow:hidden;background:var(--s-xp1) left/var(--w,100%) 100% no-repeat;image-rendering:pixelated}
+.barinfo{display:flex;justify-content:center;gap:12px;font:16px/1 var(--pix);margin-top:14px;color:#80ff20;text-shadow:2px 2px 0 #1f4008}
+.barinfo #bootStage{color:#b3a9c0;text-shadow:none}
+/* overlays and panels */
+.ov{position:fixed;inset:0;display:none;align-items:center;justify-content:center;z-index:20;
+  padding:max(16px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) max(16px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left))}
+.ov.show{display:flex}
+.ov.dim{background:rgba(7,3,10,.66)}
+.panel{position:relative;background:var(--pbg);color:var(--ink);border:var(--u) solid;border-image:linear-gradient(var(--t1),var(--t2)) 1;padding:20px 22px;width:100%;max-width:min(900px,96vw);max-height:calc(100vh - 36px);overflow:auto;
+  box-shadow:0 calc(-1*var(--u)) 0 0 var(--pbg),0 var(--u) 0 0 var(--pbg),var(--u) 0 0 0 var(--pbg),calc(-1*var(--u)) 0 0 0 var(--pbg),0 14px 50px 6px var(--shadowc)}
+html[data-theme="light"] .panel{border-image:none;border-color:#fff #555 #555 #fff}
+.panel::-webkit-scrollbar,.pick::-webkit-scrollbar{width:12px}.panel::-webkit-scrollbar-track{background:var(--slot)}.panel::-webkit-scrollbar-thumb{background:#8b8b8b;border:2px solid;border-color:#e0e0e0 #555 #555 #e0e0e0}
+.panel h2{margin:0 0 8px;font-size:24px;line-height:1.15;color:var(--ink)}
+.panel h3{margin:22px 0 9px;font-size:16px;line-height:1.2;color:var(--ac)}
+.sub{color:var(--ink2);margin:0 0 14px;font-size:14.5px;line-height:1.5;max-width:74ch}
+/* buttons */
+.btn{appearance:none;background:none;border:calc(3*var(--u)) solid transparent;border-image:var(--s-btn) 3 fill stretch;image-rendering:pixelated;color:var(--btnink);font-size:16px;line-height:1.15;text-shadow:2px 2px 0 var(--btnsh);
+  padding:0 calc(5*var(--u));min-height:44px;min-width:44px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px;text-align:center}
+.btn:hover:not([disabled]),.btn:focus-visible{border-image-source:var(--s-btnh);color:#ffffa0;outline:none}
+.btn:active:not([disabled]){filter:brightness(.86)}
+.btn.primary,.btn.on{border-image-source:var(--s-pri)}.btn.primary:hover:not([disabled]),.btn.primary:focus-visible,.btn.on:hover,.btn.on:focus-visible{border-image-source:var(--s-prih)}
+.btn.small{min-height:40px;padding:0 calc(3*var(--u))}
+.btn[disabled]{border-image-source:var(--s-btnd);color:#a0a0a0;text-shadow:none;cursor:not-allowed}
+.btn.danger{color:#ff9c8f}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}.row.end{justify-content:flex-end;margin-top:18px}
+.col{display:flex;flex-direction:column;gap:8px}
+/* title screen: the game world is the picture, the menu keeps to the left */
+#title{justify-content:flex-start;align-items:stretch;background:linear-gradient(90deg,rgba(9,4,13,.86) 0,rgba(9,4,13,.62) 34%,rgba(9,4,13,0) 68%),linear-gradient(0deg,rgba(9,4,13,.8) 0,rgba(9,4,13,0) 42%);padding-left:max(4.5vw,env(safe-area-inset-left),16px);padding-right:max(4.5vw,env(safe-area-inset-right),16px)}
+#title .tmain{display:flex;flex-direction:column;width:100%;min-height:0;gap:14px;padding:calc(2.4vh) 0;overflow:auto;scrollbar-width:none}
+#title .tmain::-webkit-scrollbar{display:none}
+#logo{image-rendering:pixelated;width:min(620px,100%);height:auto;display:block;flex:0 0 auto}
+#title .what{color:#f3eef8;margin:0;font-size:16.5px;line-height:1.45;max-width:46ch;text-shadow:0 2px 8px #000}
+#title .menu{display:grid;grid-template-columns:1.35fr 1fr 1fr .85fr;gap:8px;width:min(560px,100%)}
+#title .menu .primary{grid-column:1/-1;min-height:54px;font-size:16px}
+#title .menu [data-act="chapters"],#title .menu [data-act="duels"]{grid-column:span 2}
+#title .spring{flex:1 1 0;min-height:4px}
+.eps{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(250px,28.5%);gap:14px;flex:0 0 auto;overflow-x:auto;overflow-y:hidden;padding:5px 4px 12px;margin:-5px 0 -4px;scroll-snap-type:x proximity;scrollbar-width:thin;scrollbar-color:var(--t1) rgba(0,0,0,.4)}
+.eps .ep{scroll-snap-align:start;scroll-margin-left:4px}
+.epwrap{position:relative;flex:0 0 auto;min-width:0}.epgo{appearance:none;position:absolute;top:0;bottom:12px;width:40px;display:none;align-items:center;justify-content:center;border:0;cursor:pointer;color:#fff;font:700 26px/1 var(--px,inherit);text-shadow:2px 2px 0 #000;z-index:3}.epgo.l{left:0;background:linear-gradient(90deg,rgba(5,2,10,.92),rgba(5,2,10,0))}.epgo.r{right:0;background:linear-gradient(270deg,rgba(5,2,10,.92),rgba(5,2,10,0))}.epgo.on{display:flex}.epgo:hover{color:var(--ac)}.epgo:focus-visible{outline:2px solid var(--ac);outline-offset:-3px}
+.ep{appearance:none;position:relative;display:flex;flex-direction:column;justify-content:flex-end;gap:7px;min-height:clamp(112px,21vh,178px);padding:12px 14px;text-align:left;color:#fff;cursor:pointer;border:calc(2*var(--u)) solid #2a2030;
+  background:linear-gradient(0deg,rgba(8,3,12,.93) 6%,rgba(8,3,12,.55) 46%,rgba(8,3,12,.05) 78%),var(--pic) center/cover;image-rendering:pixelated;box-shadow:0 6px 22px rgba(0,0,0,.5)}
+.ep:hover,.ep:focus-visible{border-color:#8f8598;outline:none}
+.ep.on{border-color:#fff;box-shadow:0 0 0 var(--u) #000,0 0 0 calc(2*var(--u)) var(--ac),0 6px 22px rgba(0,0,0,.5)}
+.ep.lk{filter:grayscale(1) brightness(.68);cursor:not-allowed}.ep.lk .xp{visibility:hidden}.btn.lk{opacity:.45;cursor:not-allowed}
+.ep .nm{font-size:16px;line-height:1.2;text-shadow:2px 2px 0 #000}.ep .dt{font-size:13px;color:#cfc6d8}.ep .xp{height:10px}
+#title .foot{font-size:12.5px;color:#b9aec5;line-height:1.5;margin:0;text-shadow:0 1px 4px #000}
+@media (max-width:480px){#title .menu{grid-template-columns:repeat(4,1fr)}#title .menu [data-act]:not(.primary){grid-column:span 2}}
+@media (max-width:760px){.epwrap .epgo{display:none}.eps{grid-auto-flow:row;grid-auto-columns:auto;grid-template-columns:1fr;gap:9px;overflow:visible}.ep{min-height:78px;padding:9px 12px}#title{background:rgba(9,4,13,.72)}#title .spring{display:none}}
+@media (max-height:520px){#title .tmain{gap:8px;padding:0}#logo{width:min(330px,60vw)}#title .what,#title .foot{display:none}#title .menu{width:min(640px,100%);grid-template-columns:repeat(6,1fr);gap:6px}#title .menu .primary{grid-column:span 6;min-height:44px}#title .menu [data-act="chapters"],#title .menu [data-act="duels"]{grid-column:span 1}#title .menu .btn{padding:0 2px;font-size:16px}
+  .eps{grid-auto-flow:column;grid-template-columns:none;grid-auto-columns:minmax(190px,30%);gap:8px;overflow-x:auto;overflow-y:hidden}.ep{min-height:92px;padding:7px 9px;gap:4px}.ep .dt{display:none}.ep .nm{font-size:16px}}
+/* chapters: an advancement path and the page of the chosen chapter */
+#chapters .panel{max-width:min(1060px,96vw)}
+.epicks{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0 14px}
+.chwrap{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(270px,1fr);gap:20px;align-items:start}
+.path{position:relative;background:var(--s-dirt) 0 0/calc(16*var(--u)) repeat;image-rendering:pixelated;border:var(--u) solid;border-color:#000 #6a5a78 #6a5a78 #000;min-height:200px}
+.path::before{content:"";position:absolute;inset:0;background:rgba(10,5,14,.55)}
+.path .ln{position:absolute;background:#fff;box-shadow:0 0 0 var(--u) #000}.path .ln.no{background:#6b6374}
+.node{appearance:none;position:absolute;width:calc(26*var(--u));height:calc(26*var(--u));padding:0;border:0;background:none;cursor:pointer}
+.node canvas{width:100%;height:100%;image-rendering:pixelated;display:block}
+.node:focus-visible{outline:none}.node:focus-visible canvas,.node:hover canvas{filter:brightness(1.18)}
+.node .ring{position:absolute;inset:calc(-3*var(--u));border:var(--u) solid transparent}.node.on .ring{border-color:#fff}
+.node .num{position:absolute;z-index:1;right:calc(-1*var(--u));bottom:calc(-3*var(--u));font:16px/1 var(--pix);color:#fff;text-shadow:2px 2px 0 #000}
+.node.no canvas{filter:brightness(.5) saturate(.5)}
+.chinfo{min-height:200px;display:flex;flex-direction:column;gap:10px}
+.chinfo .k{font:16px/1 var(--pix);color:var(--ac);margin:0}.chinfo h3{margin:0;font-size:24px;line-height:1.15;color:var(--ink)}.chinfo p{margin:0;line-height:1.5;color:var(--ink)}.chinfo .st{color:var(--ink2);font-size:14px}.chinfo .st.done{color:var(--good)}
+.chinfo .parts{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.diff{display:flex;align-items:center;gap:8px 12px;flex-wrap:wrap;margin-top:16px}.diff .sub{margin:0}
+@media (max-width:820px){.chwrap{grid-template-columns:1fr}}
+/* choices */
+.set{display:grid;grid-template-columns:1fr auto;gap:12px 16px;align-items:center}
+.set>.seg,.set>input{justify-self:end}.set label{font-size:16px}.set .hint{font-size:13px;color:var(--ink2);display:block;line-height:1.4}
+@media (max-width:560px){.set{grid-template-columns:1fr}.set>.seg,.set>input{justify-self:start;margin-bottom:6px}}
+.seg{display:inline-flex;flex-wrap:wrap;background:var(--slot);border:var(--u) solid;border-color:#000 #6a5a78 #6a5a78 #000}
+html[data-theme="light"] .seg,html[data-theme="light"] .path{border-color:#373737 #fff #fff #373737}
+.seg button{appearance:none;border:0;background:none;color:#e9e2f0;font-size:16px;line-height:1.1;padding:0 11px;min-height:38px;cursor:pointer;text-shadow:2px 2px 0 rgba(0,0,0,.6)}
+.seg button:hover,.seg button:focus-visible{color:#ffffa0;outline:none;background:rgba(255,255,255,.08)}
+.seg button.on{background:none;border:calc(3*var(--u)) solid transparent;border-image:var(--s-pri) 3 fill stretch;image-rendering:pixelated;padding:0 5px;color:#fff}
+input[type=range]{appearance:none;-webkit-appearance:none;width:210px;height:40px;background:none;border:var(--u) solid transparent;border-image:var(--s-slider) 1 fill stretch;image-rendering:pixelated;cursor:pointer;margin:0}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:16px;height:40px;background:var(--s-handle) center/100% 100% no-repeat;image-rendering:pixelated;border:0}
+input[type=range]::-moz-range-thumb{width:16px;height:38px;background:var(--s-handle) center/100% 100% no-repeat;border:0;border-radius:0}
+input[type=range]:focus-visible{outline:var(--u) solid #fff}
+.kb{display:grid;grid-template-columns:1fr auto;gap:6px 14px;align-items:center}
+.kb .k{min-width:120px}.kb .k.wait{border-image-source:var(--s-prih);color:#ffffa0}
+.tabs{display:flex;gap:6px;margin-bottom:14px;flex-wrap:wrap}
+/* duel setup */
+#duels .panel{padding-bottom:0}
+.fighters{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,266px),1fr));gap:7px}
+.fighter{display:flex;align-items:center;gap:9px;padding:6px 8px;background:var(--pbg2);border:var(--u) solid;border-color:#4b3a58 #000 #000 #4b3a58;cursor:pointer;min-width:0}
+html[data-theme="light"] .fighter{border-color:#fff #555 #555 #fff}
+.fighter.on{border-color:var(--ac);background:color-mix(in srgb,var(--ac) 17%,var(--pbg2))}
+.fighter .fi{flex:1;min-width:0;line-height:1.3}.fighter b{display:block;font-weight:600;font-size:15px;line-height:1.2;overflow-wrap:anywhere}.fighter span{display:block;font-size:12px;color:var(--ink2)}.fighter .rec{color:var(--good)}
+.stp{display:inline-flex;align-items:center;gap:2px;flex:0 0 auto}
+.stp button{appearance:none;width:32px;height:36px;padding:0;background:none;border:calc(3*var(--u)) solid transparent;border-image:var(--s-btn) 3 fill stretch;image-rendering:pixelated;color:#fff;font:16px/1 var(--pix);text-shadow:2px 2px 0 #3f3f3f;cursor:pointer;touch-action:manipulation}
+.stp button:hover:not(:disabled),.stp button:focus-visible{border-image-source:var(--s-btnh);color:#ffffa0;outline:none}.stp button:disabled{border-image-source:var(--s-btnd);color:#8a8a8a;text-shadow:none;cursor:default}
+.stp output{min-width:32px;text-align:center;font-size:16px}
+.dcols{display:grid;grid-template-columns:1fr 1fr;gap:0 30px}
+@media (max-width:760px){.dcols{grid-template-columns:1fr}}
+.dset{display:flex;flex-direction:column;gap:9px;margin-top:12px}.dr{display:flex;align-items:center;justify-content:space-between;gap:6px 12px;flex-wrap:wrap}.dr .lb{flex:1 1 90px;font-size:15.5px;font-weight:500}.dset .hint{display:block;font-weight:400;font-size:13px;line-height:1.4;color:var(--ink2)}
+.dset .seg button{padding:0 9px}.dset .seg button.on{padding:0 3px}
+.dpre{gap:6px}
+.dfoot{position:sticky;bottom:0;margin:20px -22px 0;padding:12px 22px;background:var(--pbg2);border-top:var(--u) solid var(--line);display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.dfoot #dSum{flex:1 1 220px;font-weight:500;line-height:1.35;min-width:0}
+@media (pointer:coarse){.stp button{width:42px;height:42px}}
+@media (max-width:480px){.dfoot #dSum{flex-basis:100%}.dfoot .btn{flex:1}}
+@media (max-height:480px){.dfoot{padding:7px 22px}.dfoot .btn{min-height:40px}#duels .panel{padding-top:12px}#duels h2+.sub{display:none}#duels h3{margin-top:8px}}
+/* reading */
+.howto{line-height:1.55}.howto p{max-width:74ch;margin:0 0 12px}
+.howto table{border-collapse:collapse;width:100%;margin:6px 0 10px}.howto td{border-bottom:1px solid var(--line);padding:6px 6px}.howto td:last-child{text-align:right;white-space:nowrap}
+.howto td.g{font:16px/1.2 var(--pix);color:var(--ac);padding-top:14px}
+.kit{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,390px),1fr));gap:12px 22px;margin:0;padding:0;list-style:none}
+.kit li{display:grid;grid-template-columns:44px 1fr;gap:12px;font-size:15px}.kit canvas{width:44px;height:44px;background:var(--s-slot) center/100% 100%;image-rendering:pixelated}.kit b{font:16px/1.3 var(--pix);display:block}
+kbd{display:inline-block;padding:3px 7px 4px;font-size:16px;line-height:1;background:#6f6f6f;color:#fff;text-shadow:2px 2px 0 #3f3f3f;border:var(--u) solid;border-color:#aaa #2b2b2b #2b2b2b #aaa;margin:1px}
+/* pause, result, ending */
+#pause .panel{max-width:420px;text-align:center}#pause .btn{width:100%}#pause .sub{margin-left:auto;margin-right:auto}
+#result{background:linear-gradient(rgba(80,0,0,.45),rgba(128,30,30,.62))}#result.win{background:linear-gradient(rgba(10,50,10,.42),rgba(20,80,20,.5))}
+#result .rbox{text-align:center;max-width:560px;color:#fff}#result h2{color:#fff!important;font:calc(24*var(--u))/1.05 var(--pix);margin:0 0 14px;text-shadow:calc(2*var(--u)) calc(2*var(--u)) 0 rgba(0,0,0,.55)}#result .sub{color:#fff;font-size:17px;margin:0 auto 20px}
+#result .row{justify-content:center}
+#ending .panel{max-width:680px}#ending p{line-height:1.6;margin:0 0 12px}
+/* dialogue */
+#dlg{position:fixed;left:50%;transform:translateX(-50%);bottom:max(20px,env(safe-area-inset-bottom));width:min(880px,94vw);z-index:15;display:none;gap:16px;align-items:flex-start;cursor:pointer;padding:14px 18px 14px 14px;color:#f3eef8;
+  background:rgba(19,9,22,.95);border:var(--u) solid;border-image:linear-gradient(var(--t1),var(--t2)) 1;box-shadow:0 calc(-1*var(--u)) 0 0 rgba(19,9,22,.95),0 var(--u) 0 0 rgba(19,9,22,.95),var(--u) 0 0 0 rgba(19,9,22,.95),calc(-1*var(--u)) 0 0 0 rgba(19,9,22,.95),0 10px 34px rgba(0,0,0,.55)}
+#dlg.show{display:flex}
+#dlg canvas{flex:0 0 auto;width:80px;height:80px;image-rendering:pixelated;padding:4px;background:#0c0610;border:var(--u) solid;border-color:#000 #6a5a78 #6a5a78 #000}
+#dlg .who{font:16px/1 var(--pix);margin:3px 0 9px;text-shadow:2px 2px 0 rgba(0,0,0,.7)}
+#dlg .txt{font-size:clamp(16px,2.1vw,19px);line-height:1.45;min-height:54px;white-space:pre-wrap}
+#dlg .nx{position:absolute;right:14px;bottom:9px;font:16px/1 var(--pix);color:var(--ac)}
+#dlg.narr{border-image:linear-gradient(#8a8194,#38323f) 1}#dlg.narr .txt{min-height:44px;padding:2px 4px}#dlg.narr .nx{color:#b3a9c0}
+#skipBtn{position:fixed;right:max(12px,env(safe-area-inset-right));top:max(12px,env(safe-area-inset-top));z-index:16;display:none}
+#skipBtn.show{display:inline-flex}
+/* touch */
+#touch{position:fixed;inset:0;pointer-events:none;z-index:10;display:none}
+#touch.show{display:block}
+.tb{position:absolute;pointer-events:auto;width:64px;height:64px;border-radius:14px;background:rgba(20,14,30,.42);border:2px solid rgba(255,255,255,.35);
+  display:flex;align-items:center;justify-content:center;touch-action:none;flex-direction:column}
+.tb.on{background:rgba(166,74,224,.62)}
+.tb.big{border-radius:50%}
+.tb.sel{border-color:#fff;background:rgba(166,74,224,.45)}
+.tb.off{opacity:.3}
+.tb canvas{image-rendering:pixelated;pointer-events:none}
+.tb .tl{font:700 9px ui-monospace,monospace;color:#fff;margin-top:-2px;pointer-events:none;letter-spacing:.5px}
+#tPause{width:48px;height:48px}
+#joy{position:absolute;pointer-events:auto;touch-action:none;border-radius:50%;background:rgba(20,14,30,.38);border:2px solid rgba(255,255,255,.35)}
+#joy .knob{position:absolute;left:50%;top:50%;width:44%;height:44%;margin:-22% 0 0 -22%;border-radius:50%;background:rgba(217,166,255,.55);border:2px solid rgba(255,255,255,.75);box-shadow:0 2px 10px rgba(0,0,0,.4);pointer-events:none;transition:transform .08s}
+#joy.on .knob{transition:none;background:rgba(166,74,224,.8)}
+#toast{position:fixed;left:50%;top:max(19%,96px);transform:translateX(-50%);z-index:30;display:none;pointer-events:none;text-align:center;max-width:min(620px,90vw);padding:11px 18px;font-size:16px;line-height:1.4;font-weight:500;color:#fff;background:rgba(19,9,22,.93);border:var(--u) solid var(--t1);
+  box-shadow:0 calc(-1*var(--u)) 0 0 rgba(19,9,22,.93),0 var(--u) 0 0 rgba(19,9,22,.93),var(--u) 0 0 0 rgba(19,9,22,.93),calc(-1*var(--u)) 0 0 0 rgba(19,9,22,.93)}
+#fps{position:fixed;left:8px;bottom:8px;z-index:11;color:#fff;font:16px/1 var(--pix);text-shadow:2px 2px 0 #000;display:none;pointer-events:none}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="lib-load" id="lib-load"><div class="pic"></div><div class="veil"></div><div class="words"><h1>Unstable</h1><p id="ldTxt" role="status">Unlocking the door</p><div class="lib-line" role="progressbar" aria-label="Loading" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i></i></div></div></div>
+<script>/* the loading page: --p runs from 0 to 1 over download, game and room */
+window.__lp=function(p){var L=document.getElementById('lib-load');if(!L)return;p=Math.min(1,p);if(p<=(window.__lpv||0)&&p<1)return;window.__lpv=p;L.style.setProperty('--p',p.toFixed(3));var b=L.querySelector('.lib-line');b.setAttribute('aria-valuenow',Math.round(p*100));var W=['Unlocking the door','Switching on the lamps','Putting three thousand books in order','Opening the curtains','Come in, take your time'],k=p<.16?0:p<.40?1:p<.72?2:p<.94?3:4,t=document.getElementById('ldTxt');if(t&&t._k!==k){t._k=k;if(k){t.style.opacity=0;setTimeout(function(){t.textContent=W[k];t.style.opacity=1},330)}}};
+try{if(!/[?&]menu=old/.test(location.search)&&typeof DecompressionStream!=='undefined'&&document.createElement('canvas').getContext('webgl2'))document.documentElement.classList.add('lib0')}catch(e){}</script>
+<div id="boot">
+  <div class="word">UNSTABLE</div>
+  <div class="barwrap"><div class="xp"><i id="bootBar"></i></div>
+    <div class="barinfo"><span id="bootPct">0%</span><span id="bootStage">Loading</span></div></div>
+</div>
+<canvas id="game"></canvas>
+<div id="fps"></div>
+<div id="toast" role="status"></div>
+<button class="btn small" id="skipBtn">Skip scene</button>
+<div id="dlg"><canvas id="dlgFace" width="72" height="72"></canvas><div style="flex:1;min-width:0"><div class="who" id="dlgWho"></div><div class="txt" id="dlgTxt"></div></div><div class="nx" id="dlgNx"></div></div>
+
+<div class="ov" id="title"><div class="tmain">
+  <canvas id="logo" width="620" height="124" role="img" aria-label="Unstable"></canvas>
+  <p class="what" id="epWhat"></p>
+  <div class="menu">
+    <button class="btn primary" data-act="continue" id="btnContinue">Start the story</button>
+    <button class="btn" data-act="chapters">Chapters</button>
+    <button class="btn" data-act="duels">Duels</button>
+    <button class="btn" data-act="how">How to play</button>
+    <button class="btn" data-act="settings">Settings</button>
+    <button class="btn" data-act="keys">Keybinds</button>
+    <button class="btn" data-act="credits">About</button>
+  </div>
+  <div class="spring"></div>
+  <div class="epwrap"><button class="epgo l" id="epL" aria-label="Earlier episodes">&lt;</button><div class="eps" role="group" aria-label="Episode" id="epPick"></div><button class="epgo r" id="epR" aria-label="Later episodes">&gt;</button></div>
+  <p class="foot">A fan game about Wemmbu's Unstable SMP episodes. Not affiliated with the creators or Mojang.</p>
+</div></div>
+
+<div class="ov dim" id="chapters"><div class="panel">
+  <h2>Chapters</h2>
+  <div class="epicks" id="epTabs"></div>
+  <div class="chwrap">
+    <div class="path" id="chapList"></div>
+    <div class="chinfo" id="chapInfo" aria-live="polite"></div>
+  </div>
+  <div class="diff"><b class="nm" style="font-size:16px">Difficulty</b><div class="seg" id="diffSeg"></div><span class="sub" id="diffHint"></span></div>
+  <div class="row end"><button class="btn" data-act="back">Back</button></div>
+</div></div>
+
+<div class="ov dim" id="duels"><div class="panel">
+  <h2>Duels</h2><p class="sub">Pick who you fight and how many of them at once, what they carry and what you carry. Your setup is saved.</p>
+  <h3>Enemies <span id="dCount"></span></h3>
+  <div class="fighters" id="duelList"></div>
+  <p class="sub" id="duelLocked" style="margin:8px 0 0;font-size:13px"></p>
+  <div class="dcols">
+    <div><h3>Each enemy has</h3><div class="row dpre" id="dPreF" role="group" aria-label="Enemy gear presets"></div><div class="dset" id="dFoe"></div></div>
+    <div><h3>You have</h3><div class="row dpre" id="dPreM" role="group" aria-label="Your gear presets"></div><div class="dset" id="dMe"></div></div>
+  </div>
+  <h3>Rules</h3><div class="dset" id="dRules" style="margin-top:0"></div>
+  <p class="sub" style="margin:12px 0 0"><button class="btn small" id="dReset">Reset the setup</button> <span id="dGroupRec" style="margin-left:8px"></span></p>
+  <div class="dfoot"><div id="dSum" aria-live="polite"></div><button class="btn" data-act="back">Back</button><button class="btn primary" id="dFight">Fight</button></div>
+</div></div>
+
+<div class="ov dim" id="settings"><div class="panel" style="max-width:760px">
+  <h2>Settings</h2><p class="sub">Saved on this device.</p>
+  <div class="tabs" id="setTabs"></div><div id="setBody"></div>
+  <div class="row" style="margin-top:20px;justify-content:space-between"><div class="row" style="gap:8px"><button class="btn small" id="setReset">Reset all settings</button><button class="btn small danger" id="saveWipe">Delete save</button></div><button class="btn primary" data-act="back">Done</button></div>
+</div></div>
+
+<div class="ov dim" id="keys"><div class="panel" style="max-width:700px">
+  <h2>Keybinds</h2><p class="sub">Click a key, then press the new key. Esc cancels. The arrow keys also move, jump (up) and attack (down).</p>
+  <div class="kb" id="kbList"></div>
+  <div class="row" style="margin-top:20px;justify-content:space-between"><button class="btn small" id="kbReset">Restore defaults</button><button class="btn primary" data-act="back">Done</button></div>
+</div></div>
+
+<div class="ov dim" id="how"><div class="panel howto">
+  <h2>How to play</h2>
+  <p>You are <b>Wemmbu</b>. Each episode has its own chapters and progress. The server is hardcore: if you die, you are banned, and the part of the chapter starts again. A Totem of Undying saves you once.</p>
+  <h3>Your kit</h3>
+  <ul class="kit">
+    <li><canvas data-ico="i:mace"></canvas><div><b>Mace, slot 1</b>Hit while falling for a smash: 6 damage, +4 per block for the first 3 blocks, +2 up to 8, +1 after. A charged smash bounces you back up. A smash needs a fall of 1.5 blocks, more than a jump: go up with a wind charge first.</div></li>
+    <li><canvas data-ico="i:netherite_sword"></canvas><div><b>Netherite sword, slot 2</b>Minecraft 1.8 rules: no cooldown, so click fast. Hit while running for more knockback, then let go of the direction for a moment (W-tap) and do it again. Hits while falling are critical. Reach is 2.75 blocks.</div></li>
+    <li><canvas data-ico="i:netherite_spear"></canvas><div><b>Netherite spear</b>Only on the lunge key. The faster you and your target close in, the harder it hits.</div></li>
+    <li><canvas data-ico="i:elytra"></canvas><div><b>Elytra and fireworks</b>Press jump in mid-air to open the wings. On a computer you fly toward your mouse, on a touchscreen where you push the stick. Down is faster, up costs speed, a rocket pushes you along. Attack or jump folds the wings (on touch also a tap on the stick), so do it high above an enemy and dive with the mace.</div></li>
+    <li><canvas data-ico="i:wind_charge"></canvas><div><b>Wind charge</b>Launches you 6 to 8 blocks up. Throw a pearl straight up and tap again to catch it with one.</div></li>
+    <li><canvas data-ico="i:golden_apple"></canvas><div><b>Golden apple</b>Takes 0.9 seconds to eat. +2 hearts, Regeneration and Absorption.</div></li>
+    <li><canvas data-ico="i:cobweb"></canvas><div><b>Cobwebs</b><kbd class="kWeb">3</kbd> puts one where the nearest enemy is, or is about to be. It never changes your slot. Whoever is inside crawls. Cut it with two swings, or pearl out.</div></li>
+    <li><canvas data-ico="i:experience_bottle"></canvas><div><b>Bottles of enchanting</b>Only in Episode 12: every hit wears your armor down, and a broken piece is gone. <kbd class="kXp">V</kbd> throws XP bottles that mend the worst piece. A full set takes about 70.</div></li>
+    <li><canvas data-ico="i:netherite_axe"></canvas><div><b>Episode 1: before the mace</b>In May 2024 there is no mace, spear or wind charge. Slot 1 is an axe that disables shields, <kbd class="kWind">Space</kbd> towers up on obsidian, <kbd class="kLunge">C</kbd> blocks a passage off, and <kbd class="kOrb">T</kbd> uses the item of the scene: chorus fruit, milk, a TNT minecart, a fishing rod.</div></li>
+    <li><canvas data-ico="b:purple_shulker_box"></canvas><div><b>Episode 2: chunk bans</b>Pop all of a player's totems, or web them with <kbd class="kWeb">3</kbd>. Then throw the box at them with <kbd class="kOrb">T</kbd> and leave the red chunk before it opens.</div></li>
+    <li><canvas data-ico="x:pirate_shield"></canvas><div><b>Shields</b>Pirates hold them up and block your sword from the front. A mace smash stuns the shield for five seconds. You can also get behind them.</div></li>
+    <li><canvas data-ico="i:shulker_box"></canvas><div><b>Op loot boxes</b><kbd class="kOrb">T</kbd> or <kbd class="kBox">G</kbd>: stand still for a second to restock totems, apples, cobwebs and Speed II. It also repairs all your armor, broken pieces too. Any hit interrupts it. Gold trims do the same.</div></li>
+    <li><canvas data-ico="b:tnt_side"></canvas><div><b>Orbital strike</b><kbd class="kOrb">T</kbd>, while you own the cannons, or as many as you pick in a duel. TNT lands on the enemies ahead about a second later. Obsidian blocks it.</div></li>
+    <li><canvas data-ico="i:slow_arrow"></canvas><div><b>Slow Falling</b>From tipped arrows. You float, and you cannot smash until it wears off.</div></li>
+    <li><canvas data-ico="x:wither_skull_blue"></canvas><div><b>Wither skulls</b>A red marker shows where each one lands. Blue ones break even obsidian.</div></li>
+  </ul>
+  <h3>Controls</h3>
+  <table id="howKeys"></table>
+  <div class="row end"><button class="btn primary" data-act="back">Got it</button></div>
+</div></div>
+
+<div class="ov dim" id="credits"><div class="panel howto">
+  <h2>About</h2>
+  <p>The big builds in the distance (Capitol City, Highwater, the City of Gods and about forty more) are laid out block by block after pictures on the Unstable Universe wiki.</p>
+  <div class="tabs" id="epTabs2"></div>
+  <div data-ep="ep3">
+  <p>This part retells Wemmbu's first episode, <b>"Breaking Into Minecraft's Most Illegal Vault"</b> (4 May 2024, 52 minutes): SpokeIsHere, JamatoP, armor that should not exist, and a prison built to look like a vault.</p>
+  <p>The fourteen chapters follow the episode in order. Dialogue comes from its transcript, condensed. Who says what was checked against the wiki's plot summary, and against the summary of Spoke's own episode, which shows the same scenes from his side.</p>
+  <p><b>Gear:</b> this is Minecraft 1.20. There is no mace, no spear and no wind charge yet, so you fight with Nightrider (the sword) and an axe that disables shields, tower up on obsidian and block corridors off. Spoke's glitched set is Ctrl, Alt, Delete, and Escape, each with its own trim.</p>
+  <p><b>What the game adds:</b> the short lines at the Wonders' doors and most of the talk with ParrotX2 (the episode only narrates both), the patrols, the noise in the minecart room and the numbers in the fights. How the vault's floors connect was never shown whole.</p>
+  <p><b>Places:</b> Jamato's base, the End, the Gardens of Babylon, the netherrack room, the Pyramid of Anubis, the wormhole, the crying obsidian tunnels, the hall with the TNT, the minecarts, the lava defense and the exit follow screenshots of the episode and pictures of the Wonders. The flooded tunnel, the witches' pit and the lowest floor follow what is said about them.</p>
+  <p><b>Skins:</b> each character wears the skin that player had in early May 2024 (public skin history, matching the wiki's pictures).</p>
+  </div>
+  <div data-ep="ep6">
+  <p>This part retells Wemmbu's <b>"It's Impossible to Catch this Player"</b> (25 May 2024): Spoke got away, so Wemmbu teams up with PrinceZam and takes his henchmen off the server one by one.</p>
+  <p>The seventeen chapters follow the episode in order. Dialogue comes from its transcript, condensed. Who says what was checked against the wiki's plot summary and against ParrotX2's "I Uncovered Minecraft's Greatest Secret", which shows the lighthouse, the maze, the vault, the nether and the ending from the other side. The captions do not name speakers: among PrinceZam's three scouts, and among the henchmen in the big fights, some short lines may belong to somebody else.</p>
+  <p><b>Chunk bans:</b> a box so full of data that nobody who loads its chunk can stay on the server. Throw it with the item key and leave the chunk (F3 + G draws the borders). Whoever still has totems pearls away. Whoever does not, or is stuck in a cobweb, is gone.</p>
+  <p><b>What the game adds:</b> the phantoms on the flying machine, the three answers to PrinceZam, the way onto the plane, the trial spawner waves in this order, the checkpoints on the ice mountain, and the numbers in the fights.</p>
+  <p><b>Places:</b> ParrotX2's beach, the throne room before and after the first bomb, the Zam Empire, the lighthouse, the two towers with the gate and the ice mountain follow frames of the videos and the wiki's pictures. No pictures could be found of Squiddo's house and castle, the End base, Only_A_Squid's base, the underwater castle, the labyrinth's inside and the last rooms: they follow what is said about them.</p>
+  <p><b>Skins and gear:</b> the skins of late May 2024 (public skin history). PrinceZam's gold trims, Mapicc's redstone trims, Fantst's and Sharooh's diamond boots and ManePear's gold ones follow the wiki's gear lists.</p>
+  </div>
+  <div data-ep="ep8">
+  <p>This part retells Wemmbu's <b>"I Created Minecraft's Greatest Civilization"</b> (15 June 2024): a favor for PrinceZam, a shed on a hill, and everyone who would like to blow it up.</p>
+  <p>The thirteen chapters follow the episode in order. Dialogue comes from its transcript, condensed. Who says what was checked against the wiki's plot summary and the page of Wemmbu's Civilization. In the big fights the captions do not name speakers, so some short lines of the attackers may belong to somebody else.</p>
+  <p><b>What the game adds:</b> the creepers at the shed, the zombies around the villager's cart, the waves of the raid, the answers you can choose, the shopping lists, Egg's walks towards the chunk bans, and the numbers in the fights. In Chapter 3 you play eggchan, because he was the one who had to fight FlameFrags.</p>
+  <p><b>Places:</b> the shed with its sign and dandelions, the pen with orange and white powder, the Zam Empire and the finished civilization with its giant dark wall follow frames of the video and the wiki's pictures. No pictures could be found of Egg's house, ParrotX2's testing base, the room under the shed and the town hall up close: they follow what is said about them.</p>
+  <p><b>Skins:</b> PrinceZam's is the one in the video. For ClownPierce, Block_Facts, Spepticle, Twirps, youri_mc, pheeabee, Falconu, Expchan and C4CorvetteOwner there was no dated record at hand, so they wear their account's current skin (for the first four that is also the wiki's picture).</p>
+  </div>
+  <div data-ep="ep10">
+  <p>This part retells Wemmbu's <b>"Why I Destroyed the Unstable SMP"</b> (8 July 2024): two broke players open a business that blows up whatever you need.</p>
+  <p>The twelve chapters follow the episode in order. Dialogue comes from its transcript, condensed. Who says what was checked against the wiki's detailed plot summary, because the automatic captions spell many names wrong: "Fay" is FerreMC, "Boogie" is Woogiex, "Booster" is Boosfer.</p>
+  <p><b>What the game adds:</b> the guards' walks in Spoke's base, the noise meters at the sculk and in the hide and seek with FerreMC (his own TNT really was the cover), the river fight's length, the order of the valley's explosions, the answers you can choose, the water beside the statue, and the numbers in the fights.</p>
+  <p><b>Places:</b> the orbital cannon, PrinceZam's statue with the oak message board and the inside of Spoke's End base follow frames of the video. The Treasure Hunters' office and their meeting room follow the wiki's pictures. No pictures could be found of Woogiex's crater, FerreMC's tower, Rekrap2's tree and base, and the vault: they follow what is said about them.</p>
+  <p><b>Skins:</b> FerreMC's is on record for that week. Kierrrr, Its_Dev_, Woogiex and Roshambogames wear their account's current skin, which matches the wiki's pictures. Boosfer's plain green body follows the wiki's picture.</p>
+  </div>
+  <div data-ep="ep13">
+  <p>This part retells Wemmbu's <b>"Unstable SMP: The PrinceZam Empire War"</b> (29 July 2024): an army of five, an obsidian ceiling, two hostages, thirty-seven cakes and one shot from an orbital strike cannon.</p>
+  <p>The eleven chapters follow the episode in order. Dialogue comes from its transcript, condensed. Who says what was checked against the wiki's plot summary. In the biggest fights the captions do not name speakers, so some short lines of PrinceZam's guards may belong to another guard.</p>
+  <p><b>What the game adds:</b> your own rockets to distract the guards, the guards' walks, the tour through yungwillx's house in this order, the timing of the dispensers, the watchful eyes at the cake check, the answers you can choose, and the numbers in the fights. In Chapter 9 you play ManePear, because it was ManePear's duel with FlameFrags.</p>
+  <p><b>Places:</b> the orbital cannon and the deepslate cave follow frames of the video. The Zam Empire, and Roshambogames' camp with its market roof and the sand arena, follow the wiki's pictures. The crimson roofs, the taller wall, the dungeon and the watchtower are what Horace_Altman describes on his tour. No pictures could be found of yungwillx's house, the tunnels, the prison, the island and the harbor's roofs: they follow what is said about them.</p>
+  <p><b>Skins:</b> ManePear's and Pangi's are on record for that month, the other guards' from late May 2024. ItsLilKae, LuckyMixx, Dol9hin, WyLL, What_Max, Rasplin and YaBoiTae wear their account's current skin. The gold trims follow the video's thumbnail and the wiki's gear lists.</p>
+  </div>
+  <div data-ep="ff41">
+  <p>This part retells FlameFrags's video <b>"Protecting the Tomb of the Minecraft Mafia"</b> (7 December 2026), four hours long and his longest.</p>
+  <p>Dialogue comes from the transcript, condensed. The fort, the painted sky of the prison, Polaris with its throne room, and the Tomb follow pictures. The red castle, Swindler's Bridge, the sanctuaries, the ruins and the airship have none.</p>
+  <p>The names of the soldiers of NULL cannot be read; the commander's is ____W____. The hunters, the guards and the man with the space rocks have no known names or skins.</p>
+  <p><b>What the game adds:</b> the floating crossbow, what is heard at the doors, the lessons in flying machines, the messenger's name, the brother and the bakery.</p>
+  </div>
+  <div data-ep="ff40">
+  <p>This part retells FlameFrags's video <b>"10,000 VS 10,000 Player Minecraft War"</b> (31 October 2026), two and a half hours long.</p>
+  <p>Dialogue comes from the transcript, condensed. LAW City with its bridge, the canyon of the Warriors, Capitol City, the snow road, the Council and Terminus follow pictures. The outpost, the Great Cliffs, the rooms of Terminus and the tunnel have none.</p>
+  <p>The real name of Turf, and the names of guards, guide and recruits are not known. Surf149 has no skin on record.</p>
+  <p><b>What the game adds:</b> the three lessons, the launchers that change sides, the lamps of the cannons, the lines on the bridge, the mood of the guide, and what is said about Banner in the cellar.</p>
+  </div>
+  <div data-ep="ff39">
+  <p>This part retells FlameFrags's two-hour video <b>"Escaping Terminus: The Deadliest Minecraft Prison"</b> (6 October 2026).</p>
+  <p>Dialogue comes from the transcript, condensed. Terminus from outside, the obsidian box, the dark hall and Inferno follow pictures. Prison Town, the library, the glass room and Limbo have none.</p>
+  <p>Who of the two silent men of the Resistance dies first is not clear in the video. That ShoeBilly_ kills the horse with the mace, and its name, come from the wiki.</p>
+  <p><b>What the game adds:</b> the choice of the banner, the holes in the wall, the snowballs, the light on the outer wall, the bored walk, the wheat that is sown again, and what LettuceK says to the empty air.</p>
+  </div>
+  <div data-ep="ff38">
+  <p>This part retells FlameFrags's two-hour video <b>"Searching for a Vault that Doesn't Exist"</b> (11 September 2026).</p>
+  <p>Dialogue comes from the transcript, condensed. The place of the speech, the island of barrels, Windgrove, the obsidian hall and the cube follow pictures. The town, the tunnel, the base of the Resistance, the tavern, the outpost and the inside of the vault have none.</p>
+  <p>The names of the greedy player, the jolly guide, the Resistance and the guards are not known. What the cursed armor is made of is not said: here it is gold.</p>
+  <p><b>What the game adds:</b> the five odd things of the tour, the stones to Windgrove, the count to twenty-five, the horse foals, the riddle in the tavern, the web on the way to the book, and the wall the wither has to hit.</p>
+  </div>
+  <div data-ep="ff37">
+  <p>This part retells FlameFrags's <b>"I Exposed Minecraft's 'Strongest' Player"</b> (14 August 2026), the end of his story with antaggg.</p>
+  <p>Dialogue comes from the transcript, condensed. The city of Canary and the hasty base in the forest follow pictures; the town, the exchange place, the attic and the library have none.</p>
+  <p>The marching song is a new one, written for this game. The names of most warriors and citizens are not known.</p>
+  <p><b>What the game adds:</b> the order of the three books, the nods on the camel, the traps under the flowers, the cart placed by one and shot by the other, and the roof against the arrows.</p>
+  </div>
+  <div data-ep="ff36">
+  <p>This part retells FlameFrags's <b>"Minecraft's Best Players Simulate PVP Tournament"</b> (21 July 2026).</p>
+  <p>Dialogue comes from the transcript, condensed. The place with the fountain, the pit and the volcano follow pictures; the stage follows a picture of the throne hall. The docks, the stone arena, the dark arena and the redstone arena have none.</p>
+  <p>ItzSharpen has no skin on record and wears a default one.</p>
+  <p><b>What the game adds:</b> the guessing game in the stands, the logs over the pools, the warden that follows the noise, the hot floor, and the button to look closely.</p>
+  </div>
+  <div data-ep="ff35">
+  <p>This part retells FlameFrags's <b>"I Got Trained By a Minecraft Combat Master"</b> (3 July 2026).</p>
+  <p>Dialogue comes from the transcript, condensed; the fights and the revenge have almost no speech there. The home of the Warriors, the training place, the sandstone cave and the great arena follow pictures. The hall of antaggg follows a picture from the next video.</p>
+  <p>tridentastro, ivoryc63, fastp29 and CrowsofMars have no skin on record: theirs are drawn after the pictures.</p>
+  <p><b>What the game adds:</b> the row of five, the timing of the swap, the hunt for the hidden helpers, the shield that is laid down, and the eggs.</p>
+  </div>
+  <div data-ep="ff34">
+  <p>This part retells FlameFrags's <b>"I Got Hunted By the World's Deadliest Minecraft Player"</b> (19 June 2026).</p>
+  <p>Dialogue comes from the transcript, condensed; the last duel has almost no speech there. The Megabase and the headquarters of the LAW follow pictures. The cell of LettuceK, the old stash and the rooms of the rebuilt base have none.</p>
+  <p><b>What the game adds:</b> the timeout button, the office in pieces, the quiz on the road, the race with snowballs, the reading of the certificate word by word, and the exact order of the last duel.</p>
+  </div>
+  <div data-ep="ff33">
+  <p>This part retells FlameFrags's <b>"I Became the Strongest on the Unstable SMP"</b> (9 June 2026).</p>
+  <p>The kingdom of the caves, the old house, the forest upside down and Merchant City are the same as in Wemmbu's episodes. Dialogue comes from the transcript, condensed; the two long fights have little speech there, so most of the shouting in them is invented. The birch forest and the green mountain follow pictures; the inside of the upside-down house has none.</p>
+  <p><b>What the game adds:</b> the search in the ruins, the footsteps, the guards who run to look behind the tree, the way of bridging, the timing of the roof, and the hand on the lever.</p>
+  </div>
+  <div data-ep="ff32">
+  <p>This part retells FlameFrags's <b>"1000 VS 1000 Player Minecraft Civil War"</b> (1 June 2026), the end of his time with Cindercrest.</p>
+  <p>The caves, the exchange of prisoners and Capitol City are the same as in Wemmbu's <b>"I Went to WAR on a Hardcore Minecraft SMP"</b>, seen from the other side. Dialogue comes from the transcript, condensed. The bridge, the river, Highwater, Steampunk City and Capitol City follow pictures; the crater, the back of Highwater, the farm and the council room have none.</p>
+  <p><b>What the game adds:</b> the wall of shields, the search in the ruins, the counter of the men in front, the farm as Lomedy remembers it (the names of his friends are invented), the contest, the ten seconds in the council, the walk through the crowd, and the way up the tower.</p>
+  </div>
+  <div data-ep="ff31">
+  <p>This part retells FlameFrags's <b>"I Joined the World's Largest Minecraft Army"</b> (15 May 2026).</p>
+  <p>The capture of eggchan, the auction and the fight on the island are the same as in Wemmbu's <b>"Searching For My Friend Who Went Missing"</b>, seen from the other side. Dialogue comes from the transcript, condensed. Cindercrest, Fort Feather, the wheat figure, the blimps and Merchant City follow pictures; the inside of the blimp and the maze have none.</p>
+  <p><b>What the game adds:</b> the corner in the blimp, the rings, pushing the villagers aside, the bar of blame, balancing the boat, the bids, following the screams, marching in step, and the streams of arrows.</p>
+  </div>
+  <div data-ep="ff30">
+  <p>This part retells FlameFrags's <b>"I Took Over the Minecraft Mist"</b> (30 April 2026), the second half of episode 29. Its wiki title is "1000 Players Simulate MIST War in Minecraft".</p>
+  <p>The eleven chapters follow the video. Dialogue comes from its transcript, condensed; its captions are poor, so some short lines are rebuilt from the wiki. The village and the ice cave follow frames; the tunnel, the shaft and the tower have no pictures.</p>
+  <p><b>What the game adds:</b> the notes about Flowtives, walking like the army, the three lessons as exercises, the water against the fire, the needles in the shaft, the steps of the dance, the thoughts that go away, and the hunt for Lomedy at the end.</p>
+  </div>
+  <div data-ep="ff29">
+  <p>This part retells FlameFrags's <b>"I Explored the Minecraft Mist"</b> (8 April 2026). It ends in the middle; episode 30 goes on right there.</p>
+  <p>The nine chapters follow the video. Dialogue comes from its transcript, condensed. The skins of elemental_R3d, FluffalsSupreme_ and squashlap are drawn after frames and the wiki. The city, the wall, the arena and the ice follow pictures; the rooms, the way through the fog and Mistrul's house have none.</p>
+  <p><b>What the game adds:</b> the ice spikes on the flight, the bar of suspicion, the obsidian between two waves, the retrials, calling in the fog, the boat on the ice, the water bucket, and the second in which you stand between Mistrul and Lomedy.</p>
+  </div>
+  <div data-ep="ff28">
+  <p>This part retells FlameFrags's <b>"I Survived 100 Days on a Hardcore Minecraft Server"</b> (14 March 2026), called "I Joined the Minecraft LAW" in the wiki.</p>
+  <p>The thirteen chapters follow the video and its day counter. Dialogue comes from its transcript, condensed. The skins of JakeVC42_ and CircusMaximus_ are drawn after pictures of the wiki. The farmer and the scout are only known by ear. The meadow, the tiny island, the snowy forest and the caves have no pictures.</p>
+  <p><b>What the game adds:</b> the horn, the flight, the noise bar, the duel in five steps, the potion timer, the ideas for the landmine, the render distance, the waves, and the fishing on the wall.</p>
+  </div>
+  <div data-ep="ff27">
+  <p>This part retells FlameFrags's <b>"I Became a Minecraft Combat Master"</b> (27 February 2026).</p>
+  <p>The eleven chapters follow the video. Dialogue comes from its transcript, condensed. HernandoDomin3_ and PleasentRoses11_ have no account today, so they wear default skins under their armor. The Megabase follows a frame of the video, the wolf machine a picture of the wiki; the second crater has no picture.</p>
+  <p><b>What the game adds:</b> the combo counter, looking back at two bushes, the order of the trap, the dance on the beat, the patience bar on the boat, the lever, the wheat and the breeding.</p>
+  </div>
+  <div data-ep="ff26">
+  <p>This part retells FlameFrags's <b>"2500 Players VS Minecraft Combat Master"</b> (16 February 2026), the end of his training.</p>
+  <p>The same days are told from Wemmbu's side in <b>Unstable SMP: The LAW</b>; the places are the same. The twelve chapters follow the video. Dialogue comes from its transcript, condensed; some lines of the long battle are new, because there is little speech in it.</p>
+  <p><b>What the game adds:</b> the banners that come back, the names of the wolves, the traffic lights of the security gate, holding the hole, the voice changer game and the run from Lomedy. In the video he votes for LettuceK's death; the vote is a tie either way. Purpled as his attacker comes from the wiki.</p>
+  </div>
+  <div data-ep="ff25">
+  <p>This part retells FlameFrags's <b>"I Got Trained By a Minecraft TNT Master"</b> (2 February 2026), the last of his teachers.</p>
+  <p>The eleven chapters follow the video. Dialogue comes from its transcript, condensed. The two duels with the God of War have little speech in the video; their moves follow the wiki. The names of the traders, the recruiters and the lawmen on the road are not known, so they wear default skins.</p>
+  <p><b>What the game adds:</b> the three presses of the instant cart, the search for the right window, the bars of trust, the craters for your feet, the staring and the haggling, and the ledges. The highway, the city and the Black Market follow the video's and the wiki's pictures; Theo's forest, the desert and the cave have none.</p>
+  </div>
+  <div data-ep="ff24">
+  <p>This part retells FlameFrags's <b>"I Got Trained By the World's Best Minecraft Player"</b> (20 January 2026).</p>
+  <p>The nine chapters follow the video. Dialogue comes from its transcript, condensed. The mace is Lomedy's Incinerator; from the final test until the very end it is not in his hands. The elytra is ItzRealMe's, and only for the way up.</p>
+  <p><b>What the game adds:</b> the bar of trust, the breathing, the game with the three rings, the bar of silence, the rings in the air and the anger in the cave. The abandoned base and the lawn follow the wiki's and the video's pictures; the floating island and its cave have none.</p>
+  </div>
+  <div data-ep="ff23">
+  <p>This part retells FlameFrags's <b>"I Got Trained By a Minecraft Spear Master"</b> (8 January 2026), his longest video so far.</p>
+  <p>The eleven chapters follow the video. Dialogue comes from its transcript, condensed. He has the spear from the moment ManePear throws it to him, and no mace. The names of the villagers, the prisoner and the rich players are not known, so they wear default skins.</p>
+  <p><b>What the game adds:</b> the bar that shows if Mane is listening, the armor stands, the orange circle, the gaps in the cave, breathing in the cell and the listening in the base. The cave, the rich hall and the LAW's supply base follow the video's and the wiki's pictures; the town, the cells and the hill have none.</p>
+  </div>
+  <div data-ep="ff22">
+  <p>This part retells FlameFrags's <b>"I Secretly Teamed With My Minecraft Killer"</b> (26 December 2025). It starts where part 21 ends.</p>
+  <p>The nine chapters follow the video. Dialogue comes from its transcript, condensed. The names of the town's leader and of the bandits are not known, so they wear default skins; ShieldOfBanter12 is named by the wiki. FlameFrags still hides Lomedy's mace.</p>
+  <p><b>What the game adds:</b> the rings for swinging and shielding, the leggings on the ice, the armor stands in the dark, and the payment in the vault. The town and the frozen bay follow the video's frames; the village, the dome and the vault have no picture.</p>
+  </div>
+  <div data-ep="ff21">
+  <p>This part retells FlameFrags's <b>"I Secretly Got Trained By My Minecraft Killer"</b> (12 December 2025).</p>
+  <p>The nine chapters follow the video. Dialogue comes from its transcript, condensed; among the students a single line may belong to somebody else. FlameFrags still owns Lomedy's mace, but he hides it here. Frederick and Ultra Knight have no accounts with these names, so they wear default skins.</p>
+  <p><b>What the game adds:</b> the bar of suspicion, the voice practice, the archery, the bar over the bandits in the mission, and the moment you choose at the end. The dojo and the arena follow the video's frames; the rooms below and the two bases have no picture.</p>
+  </div>
+  <div data-ep="ff20">
+  <p>This part retells FlameFrags's <b>"I Became WANTED on the Unstable SMP"</b> (28 November 2025).</p>
+  <p>The eight chapters follow the video. Dialogue comes from its transcript, condensed; which farmer says a single line is not always certain. FlameFrags has no mace until Lomedy hands him the Incinerator during the raid. There are no pictures of the three farmers, so their skins are made up.</p>
+  <p><b>What the game adds:</b> the fences, the patience bar, the order in the brewer, the rings for the new move, and that Ace learns a move after a few hits. The wiki says the farmers died; the video does not show when, so the game doesn't either.</p>
+  </div>
+  <div data-ep="ff19">
+  <p>This part retells FlameFrags's <b>"I Got Exiled from the Unstable SMP"</b> (22 November 2025). LettuceK's speech is the same scene as in Wemmbu's episode 32, seen from the statue.</p>
+  <p>The nine chapters follow the video. Dialogue comes from its transcript, condensed. FlameFrags has no mace here; LettuceK now has the one that Wemmbu threw away. The names of the citizen and of the BAT member are not known.</p>
+  <p><b>What the game adds:</b> the barrels, the light on the statue, the rings in the tent, the noise that calls the wardens, and holding still in the hole. That the place below is an ancient city is our reading: the video only shows wardens and talks about noise.</p>
+  </div>
+  <div data-ep="ff18">
+  <p>This part retells FlameFrags's <b>"2 VS 1000 Player Minecraft War"</b> (8 November 2025). It is the ground view of Wemmbu's episode 31, on the same battlefield and with the same lines.</p>
+  <p>The eight chapters follow the video. Dialogue comes from its transcript, condensed; in the battle a short line may belong to the other one of the two. The mace and the elytra are in his hands only from the talk on the statue until the army is gone. Then he burns them, as the wiki tells it.</p>
+  <p><b>What the game adds:</b> the two rails, the three boxes on the ledges, the inside of the maze, the webs on the ground, the trail to Wemmbu and Ace's walk through the empty city. One name in the crowd is one player, but the counter also moves for the cannons.</p>
+  </div>
+  <div data-ep="ff17">
+  <p>This part retells FlameFrags's <b>"Hunting a Minecraft Player Who Faked His Death"</b> (26 October 2025). It is the other side of the end of Wemmbu's episode 30 and the start of his episode 31, in the same places and with the same lines.</p>
+  <p>The eight chapters follow the video. Dialogue comes from its transcript, condensed; in the big fights a line may belong to somebody else. FlameFrags has no mace, no wings and no rockets. He pulls one of his three wolf machines.</p>
+  <p><b>What the game adds:</b> creeping up on the knight, the lamps under the dome, the lawmen's helmets, guarding your chests from Wemmbu, and rowing in turns. The water under the dome and the open sea have no picture, so their look is ours.</p>
+  </div>
+  <div data-ep="ff16">
+  <p>This part retells FlameFrags's <b>"Minecraft Combat Master VS 100 Hunters"</b> (18 October 2025; the video's title changed several times). It also explains why nobody came to the courtroom in Wemmbu's episode 29.</p>
+  <p>The nine chapters follow the video. Dialogue comes from its transcript, condensed. LettuceK speaks of a hundred lawmen, FlameFrags counts forty to fifty, the game uses forty-four. The video does not show whether the wolves fought, so they stay at home.</p>
+  <p><b>What the game adds:</b> the salutes, the tower to the ghast, the three memories, the lamps and what you pack. LAW City is built after the video's frames and the wiki's pictures; the cellar is ours. CaptainRad_'s skin is drawn after a frame.</p>
+  </div>
+  <div data-ep="ff15">
+  <p>This part retells FlameFrags's <b>"SOLO Player VS Minecraft's Deadliest Faction"</b> (6 October 2025; the wiki files it under "I Infiltrated Minecraft's Deadliest Faction").</p>
+  <p>The twelve chapters follow the video. Dialogue comes from its transcript, condensed; in the chase and the hostage scene a line of Parrot may belong to Theo. The long last fight has no speech in the video, so its waves and remarks are ours. The festival and the castle are built after the wiki's pictures.</p>
+  <p><b>What the game adds:</b> the guards' light, the marked floors, the four exits, the count of three and the dot on the map. The skins of Clown's named guards are their accounts' skins of today.</p>
+  </div>
+  <div data-ep="ff14">
+  <p>This part retells FlameFrags's <b>"Hunting a Minecraft Player Who Disappeared"</b> (22 September 2025). It is the same story as Wemmbu's episode 27, in the same places and with the same lines, seen from the other side. Play that one to learn who the knight is.</p>
+  <p>The ten chapters follow the video. Dialogue comes from its transcript, condensed. FlameFrags has no mace, no wings and no wolves in this one.</p>
+  <p><b>What the game adds:</b> the brewing bar, the stubborn banners, the fishing rod you jump over, and the covers Boosfer calls in the pit.</p>
+  </div>
+  <div data-ep="ff13">
+  <p>This part retells FlameFrags's <b>"Hunting a Minecraft Player Who Went Missing"</b> (9 September 2025). What really happened to Wemmbu is told in his own episode 25.</p>
+  <p>The eleven chapters follow the video. Dialogue comes from its transcript, condensed; when FlameFrags and The_CodMaster14 argue, a line may belong to the other one. FlameFrags has no mace and says no to the elytra he is offered.</p>
+  <p><b>What the game adds:</b> the logs on the track, the noise in the prison, the picked bushes and Luke's wrong turns. The railway wall, the bandit camp and the trial chamber have no picture, so their look is ours.</p>
+  </div>
+  <div data-ep="ff12">
+  <p>This part retells FlameFrags's <b>"I Became POWERFUL on a Hardcore Minecraft SMP"</b> (30 August 2025).</p>
+  <p>The nine chapters follow the video, and so does his armor: nothing, iron, diamond, netherite. The Mafia chestplate with the eye is gone for good. Dialogue comes from its transcript, condensed; the bandits share their lines, because the video does not show who says which. The iron thief is named by the wiki.</p>
+  <p><b>What the game adds:</b> the falling cobwebs, the pillar in the hall, feeding the wolves and the puzzle of the machine. The rooms of the mesa base have no picture, so their look is ours. CraftedJoker's skin is drawn after one frame of the video.</p>
+  </div>
+  <div data-ep="ff11">
+  <p>This part retells FlameFrags's <b>"SOLO Player VS Hardcore Minecraft SMP"</b> (20 August 2025; the wiki files it under "Minecraft Pro VS Orbital Strike Cannon"). The last fight is the one from Wemmbu's episode 24, seen from the other side, with the same lines.</p>
+  <p>The ten chapters follow the video. Dialogue comes from its transcript, condensed. The names of the hider and of the scavengers are uncertain, and nobody knows who the invisible helper is. You cannot win against Wemmbu here, because FlameFrags did not.</p>
+  <p><b>What the game adds:</b> the ghasts in the Nether, the footprints, the wall against the railgun and the rings of the cannon. The sign, the wither rose and the burning of his things come from the wiki.</p>
+  </div>
+  <div data-ep="ff10">
+  <p>This part retells FlameFrags's <b>"Unstable SMP: The Great Farm War"</b> (12 August 2025).</p>
+  <p>The eleven chapters follow the video. Walks are shortened. Dialogue comes from its transcript, condensed; when Spongs and Willsion shout at once, a line may belong to the other one. You have no weapon because he has none: the farmer's code. The hoe is his only tool in the one real fight.</p>
+  <p><b>What the game adds:</b> jumping over your own traps, the light of the guards, the camel on a rope, the dance and the planting order. The traders' town, the jungle village and the maze have no picture, so their look is ours.</p>
+  </div>
+  <div data-ep="ff9">
+  <p>This part retells FlameFrags's <b>"I Got BETRAYED on a Hardcore Minecraft SMP"</b> (31 July 2025; the wiki files it under "Minecraft Combat Master VS Mace Pro").</p>
+  <p>The eight chapters follow the video. Fights and walks are shortened. Dialogue comes from its transcript, condensed. The mace belongs to Jaden the whole time: FlameFrags turns one down, so you never hold it.</p>
+  <p><b>What the game adds:</b> the ring under a diving Jaden, the recipes at the brewing stands, the flight on the ghast and the suspicion bar at the farm. The pirate castle has no picture, so its look is ours. Spongs and Willsion at the end come from the wiki.</p>
+  </div>
+  <div data-ep="ff8">
+  <p>This part retells FlameFrags's <b>"I Almost DIED on a Hardcore Minecraft SMP"</b> (23 July 2025).</p>
+  <p>The nine chapters follow the video. Fights and walks are shortened. Dialogue comes from its transcript, condensed; the video does not show which lawman says which joke, so those lines are shared between LettuceK, Falconu and Kieng. Nobody has a mace or wings in this video, so nobody has them here.</p>
+  <p><b>What the game adds:</b> climbing out of the hole in green and red, the whispers of the townspeople, the purple ring of the wither, and the three clues at the fire. The town and the inside of the trap have no picture, so their look is ours.</p>
+  </div>
+  <div data-ep="ff7">
+  <p>This part retells FlameFrags's <b>"I Got REVENGE on a Hardcore Minecraft SMP"</b> (16 July 2025). It is the same hunt as in Wemmbu's episode 21, seen from the other side.</p>
+  <p>The ten chapters follow the video. Fights and walks are shortened. Dialogue comes from its transcript, condensed; many people talk at once in the big fights, so some lines may belong to somebody else. The mace is only in your hands while he carries it in the video.</p>
+  <p><b>What the game adds:</b> the rings when you listen to the rock, the rhythm of the fake glitch, the team that cannot sit still, and Egg's parcels.</p>
+  </div>
+  <div data-ep="ff6">
+  <p>This part retells FlameFrags's <b>"SOLO Player VS Minecraft Bounty Hunters"</b> (4 July 2025).</p>
+  <p>The nine chapters follow the video. Fights and walks are shortened. Dialogue comes from its transcript, condensed; who says what was worked out with the wiki's plot summary. The fortress, the auction, Leo's base and the cave are built after pictures; the cannon and the islands are ours.</p>
+  <p><b>What the game adds:</b> the noise under the meeting room, the climbers on the scaffolding, the flight through the pearls, and what you say to LettuceK.</p>
+  </div>
+  <div data-ep="ff5">
+  <p>This part retells FlameFrags's <b>"Dominating Minecraft's Deadliest PVP Tournament"</b> (28 June 2025). It is the same tournament as Wemmbu's episode 19, seen by the player who won it.</p>
+  <p>The eight chapters follow the video. Fights and walks are shortened. Dialogue comes from its transcript, condensed; who says what was worked out with the wiki's plot summary.</p>
+  <p><b>What the game adds:</b> the questions in the stands, the chase through the festival, the haggling, and the choice in the trade with Wemmbu.</p>
+  </div>
+  <div data-ep="ff4">
+  <p>This part retells FlameFrags's <b>"SOLO Player VS Toxic Minecraft Civilization"</b> (12 June 2025).</p>
+  <p>The twelve chapters follow the video. Fights and walks are shortened. Dialogue comes from its transcript, condensed; who says what was worked out with the wiki's plot summary. The mace is only in your hands while he has one in the video. The farm, the beach, the fortress and the capital are built after pictures; the vault is ours.</p>
+  <p><b>What the game adds:</b> the lesson from Lomedy's side, the burning fields, the map tables, and the harvest.</p>
+  </div>
+  <div data-ep="ff3">
+  <p>This part retells FlameFrags's <b>"SOLO Player VS Toxic Minecraft Clan"</b> (1 June 2025).</p>
+  <p>The ten chapters follow the video. Fights and walks are shortened. Dialogue comes from its transcript, condensed; who says what was worked out with the wiki's plot summary, and for the six masters it is partly a guess. T0X1N's skin is redrawn after the wiki's picture; most of his people wear Minecraft's default skins.</p>
+  <p><b>What the game adds:</b> the torches in the dark base, the bubble columns under water, the moment you hide the wind charge, and the look of the bases that no picture shows.</p>
+  </div>
+  <div data-ep="ff2">
+  <p>This part retells FlameFrags's <b>"SOLO Player VS Toxic Minecraft Team"</b> (17 May 2025).</p>
+  <p>The ten chapters follow the video. Fights and walks are shortened. Dialogue comes from its transcript, condensed; the captions do not name speakers, so who says what was worked out with the wiki's plot summary. No picture of Razor2gud exists, so he wears one of Minecraft's default skins.</p>
+  <p><b>What the game adds:</b> the minute as Ashen, the players behind the houses, the hole for the dog, and the dam, the powder store and the tower: the video only shows quickly that he blew up all their bases.</p>
+  </div>
+  <div data-ep="ff1">
+  <p>This part retells FlameFrags's <b>"I Became Immortal on a Hardcore Minecraft SMP"</b> (3 May 2025).</p>
+  <p>The ten chapters follow the video. Fights and walks are shortened. Dialogue comes from its transcript, condensed. The captions do not name speakers: who says what was worked out with the wiki's plot summary. His armor changes piece by piece, as in the video. The house and Merchant City are built after the wiki's pictures.</p>
+  <p><b>What the game adds:</b> the mules that stop to eat, the race for the spare set, the order in which you build your base, and the look of the pit, the goons' base and Spoke's trap rooms, which no picture shows.</p>
+  </div>
+  <div data-ep="ep164">
+  <p>This part retells Wemmbu's <b>"I Explored Beyond the Minecraft Nether"</b> (5 December 2026).</p>
+  <p>The six chapters follow the video, which is three hours long. Fights and walks are shortened. Dialogue comes from its transcript, condensed. The captions do not name speakers: who says what was worked out with the wiki's plot summary.</p>
+  <p><b>What the game adds:</b> the grey and cream particles, the spouts of lava, the compass that makes steps appear, the swing below the bedrock, the doors with the notes, the song with the bard, and the gaps in the wormhole. All of them are built on things that happen in the video.</p>
+  <p><b>The chess game</b> follows the moves that are said. The position in between is filled in.</p>
+  <p><b>Places:</b> The skulls, the village and the statue hall follow frames of the video. The Citadel, the forest, the hands, the fortress and the door follow pictures from the wiki. Other rooms are built from what is said.</p>
+  <p><b>Skins:</b> From the profiles of the players. The face of fewfewfewd is drawn after a picture of the video. The guards in the village have made-up helpers.</p>
+  </div>
+  <div data-ep="ep150">
+  <p>This part retells Wemmbu's <b>"How I Destroyed an Entire Minecraft Civilization"</b> (26 August 2026).</p>
+  <p>The five chapters follow the video, with its longest fights shortened. Dialogue comes from its transcript, condensed. The captions do not name speakers: who says what was worked out with the wiki's plot summary.</p>
+  <p><b>What the game adds:</b> the stairs behind the Wraith, the moving mark on the bedrock breaker, the milk bar, the distance to the Bandit King, the lag graph, and the levers with names. All of them are built on things that happen in the video.</p>
+  <p><b>The last duel</b> cannot be won. In the video, Wemmbu keeps a second chestplate in the inventory and gives up.</p>
+  <p><b>Places:</b> The caves, the castle and Codmaster's house return from the episodes before. The facility, the forest and the machine are built from what is said.</p>
+  </div>
+  <div data-ep="ep139">
+  <p>This part retells Wemmbu's <b>"1000 Players Simulate THE PURGE in Minecraft"</b> (6 June 2026).</p>
+  <p>The four chapters follow the video, with its longest fights shortened and joined. Dialogue comes from its transcript, condensed. The captions do not name speakers: who says what was worked out with the wiki's plot summary.</p>
+  <p><b>What the game adds:</b> the red light under trapped chests, the air of two people in one hole, the durability puzzle with the golden pickaxe, the voice that leads Egg, and the leash for the Bandit King. All of them are built on things that happen in the video.</p>
+  <p><b>Places:</b> The arena follows two frames of the video, and the lake follows part of the second one. The castles, the caves and the pits are built from what is said.</p>
+  <p><b>Skins:</b> InfamousJJ wears the skin of the profile with that name. Other players in the arena wear skins of guests, with made-up names.</p>
+  </div>
+  <div data-ep="ep136">
+  <p>This part retells Wemmbu's <b>"I Went to WAR on a Hardcore Minecraft SMP"</b> (30 May 2026).</p>
+  <p>The four chapters follow the video in order. Dialogue comes from its transcript, condensed. The captions do not name speakers: who says what was worked out with the wiki's plot summary.</p>
+  <p><b>What the game adds:</b> the search for the warrior, the pipe whose roof is blown away piece by piece, the web where ShoeBilly_ lands, the clock over Codmaster's house, the marks for the TNT, and your place in the line. In the video, the battle for Capital City has no counter.</p>
+  <p><b>Places:</b> Steampunk City, Capital City and the Northern Council follow pictures on the wiki. The mountain follows a frame of the video. The inside of Codmaster's house and the meeting place are built from what is said.</p>
+  <p><b>Skins:</b> ShoeBilly_, Fymada and ReinaDrop wear the skins of their profiles, which match the wiki's renders. LettuceK wears his prison skin. Cindercrest's shield was drawn after a frame.</p>
+  </div>
+  <div data-ep="ep134">
+  <p>This part retells Wemmbu's <b>"1000 Players Simulate UNDERGROUND Civilization in Minecraft"</b> (21 May 2026).</p>
+  <p>The five chapters follow the video in order. Dialogue comes from its transcript, condensed. The captions do not name speakers: who says what was worked out with the wiki's plot summary.</p>
+  <p><b>What the game adds:</b> the bar that shows how real the duel looks, the noise of your steps between the shriekers, Jaden's questions that buy time at the spawner, the walk with confidence, and the dive onto the convoy. In the video, Wemmbu lets Parrot go. Here you have to turn around yourself.</p>
+  <p><b>Places:</b> The Kingdom of the Caves and its arena follow seven pictures on the wiki. Merchant City follows its picture, too. The mines and the prison follow two frames of the video. The tavern, the Bandit King's room, Dione's base and the inside of the castle are built from what is said.</p>
+  <p><b>Skins:</b> The_BanditKing, ParamountX and Andaboar wear the skins of their profiles. Trixxio's bear was drawn after the wiki's render. The soldiers and their shields follow the video's thumbnail.</p>
+  </div>
+  <div data-ep="ep131">
+  <p>This part retells Wemmbu's <b>"Searching For My Friend Who Went Missing"</b> (9 May 2026).</p>
+  <p>The four chapters follow the video in order. Dialogue comes from its transcript, condensed. The captions do not name speakers: who says what was worked out with the wiki's plot summary.</p>
+  <p><b>What the game adds:</b> copying a local to look normal, the bobber that catches a conversation, the search of the house, the race for the rockets, the boat that must stay level, and the rule that an invisible player only shows while walking. Two of the four signs in the Wheat Kingdom are from the video. The other two are new.</p>
+  <p><b>Places:</b> The ruined Wheat Kingdom and Flame's base follow two frames of the video. The market at the pond follows a picture of Highwater City on the wiki. Egg's fishing spot, the island base, its cave and its maze are built from what is said.</p>
+  <p><b>Skins:</b> arachn1d_, yungyx, Flame and Jaden wear the skins of their profiles. The seller and the farmers wear skins of other guests.</p>
+  </div>
+  <div data-ep="ep128">
+  <p>This part retells Wemmbu's <b>"I Got Hunted by the World's Deadliest Assassin"</b> (2 May 2026).</p>
+  <p>The four chapters follow the video in order. Dialogue comes from its transcript, condensed. The captions do not name speakers: who says what was worked out with the wiki's plot summary.</p>
+  <p><b>What the game adds:</b> the list of what you know about the assassin, the blood flow to Egg's brain, rowing while Egg swims, the forty-two slots, the items that come out of the floor, and the row of twelve hits that can break. In the video, Wemmbu lands twelve hits in a row.</p>
+  <p><b>Places:</b> The house and dizzyu's palace follow two frames of the video. Highwater City and Parrot's castle at spawn follow pictures on the wiki. The throne room, the machine and the caves are built from what is said. The old battlefield and the village return from earlier episodes.</p>
+  <p><b>Skins:</b> dizzyu wears the red shirt from the wiki's picture of March 2026, made from the skin of his profile. The assassin was drawn after the wiki's render.</p>
+  </div>
+  <div data-ep="ep121">
+  <p>This part retells Wemmbu's <b>"Minecraft Pro VS 1000 Player Civilization"</b> (15 March 2026).</p>
+  <p>The four chapters follow the video in order. Dialogue comes from its transcript, condensed. The captions do not name speakers: who says what was worked out with the wiki's plot summary.</p>
+  <p><b>What the game adds:</b> the distance bar behind the army, the rocks in the desert, greeting the knights, the tug of war over the journal, the song in the wall, your armor's bar, and that you play the last scene yourself, from the other side.</p>
+  <p><b>Places:</b> The entrance, the city with its castle and the room of the cage follow the wiki's pictures and the thumbnail. The snow follows a frame of the video. The desert and the walls are built from what is said.</p>
+  <p><b>Skins:</b> arachn1d_ and yungyx wear their real skins. BaneC0untry and marine2021 were drawn after a picture on the wiki. Of driftop99 there is no picture without armor, so the skin is made up.</p>
+  </div>
+  <div data-ep="ep116">
+  <p>This part retells Wemmbu's <b>"I Joined a 100,000 Player Minecraft Server"</b> (21 February 2026).</p>
+  <p>The five chapters follow the video in order. Dialogue comes from its transcript, condensed. The captions do not name speakers: who says what was worked out with the wiki's plot summary.</p>
+  <p><b>What the game adds:</b> placing the froglights, dodging the bread, the people you ask at the festival, the forest seen through the spyglass, the pages of the old PvPer's book (Egg sums it up in the video, the wording here is new), the right flower among several, and the horse race.</p>
+  <p><b>Places:</b> The festival and the colosseum follow three frames of the video. The wheat village uses the materials of a screenshot on the wiki. The house, the forest and the tomb are built from what is said.</p>
+  <p><b>Skins:</b> yungyx and LordSirWessley wear the skins of their Minecraft profiles. FieldsOfElysium, DaFraDo and the invisible fighter were drawn after pictures, because no skin file of that time could be found.</p>
+  </div>
+  <div data-ep="ep114">
+  <p>This part retells Wemmbu's <b>"Unstable SMP: The LAW"</b> (14 February 2026), the end of the story of the LAW from Wemmbu's side.</p>
+  <p>The six chapters follow the video in order. Dialogue comes from its transcript, condensed. With up to twelve people talking at once, the captions often leave open who speaks. The wiki's plot summary decides the important lines; some short remarks in the crowd scenes are given to whoever fits best.</p>
+  <p><b>What the game adds:</b> the search for the cave, the pages of LettuceK's old book (the video shows it, the wiki sums it up, the wording here is new), Egg's tripwires, the race for kills with FlameFrags, the peace between Flame and Jaden, the roof of Egg's fortress, and what Parrot and Lettuce say before the code words.</p>
+  <p><b>Places:</b> The court of the Northern Council follows the thumbnail and one frame of the video. The prison, District 13 and Flame's bases return from earlier episodes. Spoke's castle, the island and Egg's hidden base are built from what is said.</p>
+  <p><b>Skins:</b> Everybody wears the skin that was on record in the middle of February 2026.</p>
+  </div>
+  <div data-ep="ep111">
+  <p>This part retells Wemmbu's <b>"Minecraft Pro VS 1000 Players"</b> (7 February 2026).</p>
+  <p>The five chapters follow the video in order. Dialogue comes from its transcript, condensed. The captions do not name speakers: who says what was worked out with the wiki's plot summary. TheG0DofWar says almost nothing in the video; his line about the shackles is real, the other short lines are made up.</p>
+  <p><b>What the game adds:</b> the army that climbs the staircase behind you, the pages of Egg's notes, the number of branches on the other chorus plants, the second hidden stash if you are too slow, the way Egg mixes up left and right, and the players you help at spawn.</p>
+  <p><b>Places:</b> Minute's house and the End islands follow two frames of the video. The base of the LAW is built from what is said: ancient debris, sandstone, elder guardians in the walls, towers and the bat. Spawn and the highway are built from the dialogue, the Northern Council comes from the earlier episode.</p>
+  <p><b>Skins:</b> Everybody wears the skin that was on record in early February 2026. The LAWmen use skins of players from earlier episodes.</p>
+  </div>
+  <div data-ep="ep108">
+  <p>This part retells Wemmbu's <b>"I Explored the Minecraft Farlands"</b> (31 January 2026).</p>
+  <p>The four chapters follow the video in order. Dialogue comes from its transcript, condensed. The captions do not name speakers: who says what was worked out with the wiki's plot summary. On the last platform, Serpentbound333 speaks through Firestar2008's account.</p>
+  <p><b>What the game adds:</b> the moss that hears you beside the path, the soulkeepers who look back, the bridges you build yourself, the order of the stasis chamber, the three stab shots to try out, and the number of silverfish.</p>
+  <p><b>Places:</b> the wall of the Farlands follows the video's thumbnail, its flat top with the trenches and the forest of the relic follow two frames of the video. The glass cell, the decayed Farlands, the temple and the platform are built from what is said.</p>
+  <p><b>Skins:</b> JamatoP, Nitenly, Firestar2008 and the soulkeeper wear what they wore in the earlier Farlands episodes.</p>
+  </div>
+  <div data-ep="ep107">
+  <p>This part retells Wemmbu's <b>"I Became a Minecraft Killer"</b> (25 January 2026).</p>
+  <p>The five chapters follow the video in order. Dialogue comes from its transcript, condensed. The captions do not name speakers: who says what was worked out with the wiki's plot summary.</p>
+  <p><b>What the game adds:</b> the runners you hide from, the three jumps over the fence, the look through the spyglass, the gates in King's River, the race up the towers, the red patches of the minecarts, and the green parts of the crowd. The numbers 32.5 and -47.5 are Parrot's own.</p>
+  <p><b>Your old shield:</b> you traded it with Egg in Chapter 2. That is how you know him in Chapter 4, in the video as well.</p>
+  <p><b>Places:</b> the top of Pirate City with its palms and the wall behind it follow a frame of the video and the wiki's picture. The Northern Council follows the frames of the episodes before. The island, the cherry grove, the nautilus shop, the river, the jungle and the mountain are built from what is said.</p>
+  <p><b>Skins:</b> ParrotX2, CoinMonke and LettuceK wear what was on record in January 2026.</p>
+  </div>
+  <div data-ep="ep101">
+  <p>This part retells Wemmbu's <b>"Unstable SMP: The Battle for The Great Sea"</b> (28 December 2025).</p>
+  <p>The five chapters follow the video in order. Dialogue comes from its transcript, condensed. The captions do not name speakers: who says what was worked out with the wiki's plot summary.</p>
+  <p><b>What the game adds:</b> the line Egg must not cross, the small orbital strikes, the pages of the book and the hollow pillar, the needle on the way to Linn, the trims you choose, Egg's three attempts at a speech, and the numbers in the fights.</p>
+  <p><b>Places:</b> the cannon, the cliff on its island and Linn's tower follow three frames of the video. The watchtower, the sunken city, the armory and the compound are built from what is said.</p>
+  <p><b>Skins:</b> SargeLAW and TheG0DofWar wear their accounts' skins, which match the wiki. Linnwyrm's account shows a default skin today, so his was drawn after the wiki's picture. The two builders wear other players' skins.</p>
+  <p><b>The spear:</b> from the middle of Chapter 5 on, the lunge key works. In the episodes before, it does something else, because nobody had one.</p>
+  </div>
+  <div data-ep="ep97">
+  <p>This part retells Wemmbu's <b>"I Joined a PIRATE CIVILIZATION in Minecraft"</b> (15 December 2025).</p>
+  <p>The five chapters follow the video in order. Dialogue comes from its transcript, condensed. The captions do not name speakers: who says what was worked out with the wiki's plot summary. The collector never speaks: he writes signs, and the captions do not show them. The signs in the game are made up to fit Wemmbu's answers.</p>
+  <p><b>What the game adds:</b> the order of the ship's parts, the hunt for Sir Ribbitus III, the red line before a volley, the bar over the pit, the needle and the stars, the pillars against the railguns, and the circle under a diving Lettuce.</p>
+  <p><b>Places:</b> Pirate City follows the video's thumbnail and the wiki's picture: the hill of dark roofs, the waterfall, the market, the ring of palms, the tower with the dragon and the wall around it. The frogs' island, the floating market, the tavern and the collector's base are built from what is said.</p>
+  <p><b>Skins:</b> Ouroboroid, The_Oroboros and DaFroDo wear their accounts' skins, the first two match the wiki. LettuceK's was on record in December 2025 and matches the thumbnail of the episode before. Merchants, pirates and frog people wear other players' skins.</p>
+  </div>
+  <div data-ep="ep93">
+  <p>This part retells Wemmbu's <b>"I Got Hunted By the Minecraft LAW"</b> (6 December 2025).</p>
+  <p>The five chapters follow the video in order. Dialogue comes from its transcript, condensed. The captions do not name speakers: who says what was worked out with the wiki's plot summary.</p>
+  <p><b>What the game adds:</b> the steps above your tunnel, the chase through the village, the recipe for invisibility, the needles you climb, the cookie that brings Egg back, and the gates in the dolphin tunnel.</p>
+  <p><b>Places:</b> Redstone Town follows the wiki's picture from above, the ruined battlefield follows a frame of the video. The village, the obsidian box, the train station and the dolphin tunnel are built from what is said.</p>
+  <p><b>Skins:</b> Leow0ok's is the account's current one. Mapicc's and Jaden_MAN's were on record in December 2025. The two people of the village wear other players' skins, because the video does not show who they are.</p>
+  </div>
+  <div data-ep="ep92">
+  <p>This part retells Wemmbu's <b>"Escaping Prison on the Unstable SMP"</b> (29 November 2025).</p>
+  <p>The five chapters follow the video in order. Dialogue comes from its transcript, condensed. What was only written on signs in the video is told after the wiki's plot summary.</p>
+  <p><b>What the game adds:</b> the recipes by night, the targets, the water under the lamps, the walls that hear fast steps and the explosions behind the tunnel.</p>
+  <p><b>Places:</b> the rec room with its painted sky and the ground in front of the prison follow two frames of the video. The tree hall, the wheat farm and the guards' floors are built from what is said.</p>
+  <p><b>Skins:</b> the red leather armor is the one from the frames. SargeRaxby: from Mojang. Lomedy: drawn after the wiki's picture of him as a prisoner.</p>
+  </div>
+  <div data-ep="ep90">
+  <p>This part retells Wemmbu's <b>"I Became a Prisoner on the Unstable SMP"</b> (22 November 2025).</p>
+  <p>The five chapters follow the video in order. Dialogue comes from its transcript, condensed. Who says what was checked against the wiki's plot summary.</p>
+  <p><b>What the game adds:</b> the swoops at the start, things to dodge at the parade and at the speech, the race for the bread, the slots of the cake machine, the search in the grass and the seven days in solitary.</p>
+  <p><b>Places:</b> the prison's hall follows a frame of the video, its outside and the Northern Council pictures on the wiki, the ride a frame with mangroves. The ravine, the stranger's house, the office and the cell are built from what is said.</p>
+  <p><b>Skins:</b> the orange suit is the one Fantst really wore in November 2025, copied onto the others. Deputy_Ace, loppezz, PrinceZam, Baablu and Th3Blurpinstein: from Mojang and skin records of that time. The guards have no names and wear default skins.</p>
+  </div>
+  <div data-ep="ep85">
+  <p>This part retells Wemmbu's <b>"2 Minecraft Pros VS 1000 Players"</b> (1 November 2025).</p>
+  <p>The five chapters follow the video in order. Dialogue comes from its transcript, condensed. Who says what was checked against the wiki's plot summary and its page about the LAW.</p>
+  <p><b>What the game adds:</b> the lights on the wall, the timers on the loot, the bottles behind the traders' backs, the things on the rails and the number at the top. A thousand is counted, about forty stand around you at once.</p>
+  <p><b>Places:</b> the battlefield with its giant knight, the LAW's banners and gray halls follow pictures on the wiki, the birch forest a frame of the video. Flame's base, the office, the black market and the mansion are built from what is said.</p>
+  <p><b>Skins:</b> LettuceK wears netherite with gold trims, like on the wiki. The LAWmen have no names in the video: they wear other players' and Minecraft's default skins.</p>
+  </div>
+  <div data-ep="ep81">
+  <p>This part retells Wemmbu's <b>"I Got Hunted by Minecraft's Smartest Player"</b> (22 October 2025).</p>
+  <p>The five chapters follow the video in order. Dialogue comes from its transcript, condensed. Who says what was checked against the wiki's plot summary, and against the summary of FlameFrags's video about the same evening.</p>
+  <p><b>What the game adds:</b> the trees to hide behind on the mountain, the obstacles in the tunnel, the pillars to blow up, the vulture dives, the lava rain and a first part of the rematch.</p>
+  <p><b>Places:</b> the meeting room follows two frames of the video, the Infinity Base its picture on the wiki. The dome of powder snow, lava and TNT is built from the wiki's description and the thumbnail's white platform.</p>
+  <p><b>Skins:</b> ParrotX2 and TheobaldTheBird still wear the Invisible Knight's armor. FlameFrags wears netherite with red trims.</p>
+  </div>
+  <div data-ep="ep79">
+  <p>This part retells Wemmbu's <b>"I Got Impersonated on a Hardcore Minecraft SMP"</b> (14 October 2025), later renamed "This Player Stole My Identity".</p>
+  <p>The five chapters follow the video in order. Dialogue comes from its transcript, condensed. Who says what was checked against the wiki's plot summary.</p>
+  <p><b>What the game adds:</b> the officers' chase, the row of people over the hatch, the note you have to hit, the walk among the knights and the time you need at the ender chest.</p>
+  <p><b>Places:</b> the mushroom island with its black factory and the hedges and lamps of Capitol City follow frames of the video. The Hot Hog, the room under the gate and the courtroom are built from what is said.</p>
+  <p><b>Skins:</b> everybody in the Invisible Knight's armor is really empty armor. ParrotX2 and TheobaldTheBird wear their own skins once they are found out.</p>
+  </div>
+  <div data-ep="ep76">
+  <p>This part retells Wemmbu's <b>"I Escaped Minecraft's Forgotten Dimension"</b> (7 October 2025).</p>
+  <p>The five chapters follow the video in order. Dialogue comes from its transcript, condensed. Who says what was checked against the wiki's plot summary and its page about the Soul Keepers.</p>
+  <p><b>What the game adds:</b> the steps out of the chasm, the traps of harming in the tower, the boxes the Soul Keepers build around you, the arrows on the flight and the counted wind charges.</p>
+  <p><b>Places:</b> the fields, the ruins, the castle, its cages and the gold block follow the wiki's pictures, the inside of the castle the video's frame. The tower and the base under the bedrock are built from what is said.</p>
+  <p><b>Skins:</b> the Soul Keepers wear the black robe that several of their accounts still wear today. HelplessJohn3 has no skin on record and wears one of Minecraft's default skins.</p>
+  </div>
+  <div data-ep="ep74">
+  <p>This part retells Wemmbu's <b>"How I 'DIED' on a Hardcore Minecraft SMP"</b> (27 September 2025).</p>
+  <p>The five chapters follow the video in order. Dialogue comes from its transcript, condensed. Who says what was checked against the wiki's plot summaries of this episode and of "Hunting a Player Who Faked His Death", which tells the same days from FlameFrags's side.</p>
+  <p><b>What the game adds:</b> the seconds left on the last potion, the card game with its two lanes, the moment in which Boosfer looks down, the answers that convince FlameFrags and the number of walls in the tunnel.</p>
+  <p><b>Places:</b> Merchant City follows the wiki's two pictures and its description, the desert the video's frame. FlameFrags's base, the pit and the tunnel are built from what is said.</p>
+  <p><b>Skins:</b> Luteium5786 and Gh0ulS1r9807 are named in the video's frame, but no skin of theirs is on record. They wear Minecraft's default skins.</p>
+  </div>
+  <div data-ep="ep71">
+  <p>This part retells Wemmbu's <b>"I Secretly Joined My Enemy's Minecraft Team"</b> (20 September 2025).</p>
+  <p>The five chapters follow the video in order. Dialogue comes from its transcript, condensed. Who says what was checked against the wiki's plot summaries of this episode and of "The Search for Minecraft's Sunken Empire", which tells the same days from ParrotX2's side.</p>
+  <p><b>What the game adds:</b> the flight between clouds and waterspouts, the lens on the map, the seven seconds in which Jaden_MAN has to finish a ranger, the distance bar behind the boat and the two armor bars in the duel.</p>
+  <p><b>Places:</b> Ranger Point follows the wiki's picture and the video's frame of its halls, the green island the video's frame. The frog island, the ice islands and the islet are built from what is said.</p>
+  <p><b>Skins:</b> TheLobsterMan, Dione4K and Jaden_MAN wear their real skins. The rangers and Chopp_er1 wear Minecraft's default skins.</p>
+  </div>
+  <div data-ep="ep70">
+  <p>This part retells Wemmbu's <b>"I Faked my Death on a Hardcore Minecraft SMP"</b> (13 September 2025).</p>
+  <p>The five chapters follow the video in order. Dialogue comes from its transcript, condensed. Who says what was checked against the wiki's plot summary.</p>
+  <p><b>What the game adds:</b> the timer on the potion, the needle of the voice changer, the brewing order, the traps, and the marks over the bandits' heads: a totem means the mace is allowed, a red arrow means only with weakness.</p>
+  <p><b>Places:</b> Capitol City's wall, halls and tower follow the video's frame and the wiki's pictures, the woods the frame of the fight. The End, spawn, Market Street, the potion shop and the castle with the cranes are built from what is said.</p>
+  <p><b>Skins:</b> Salvationism is drawn after the wiki's picture, and so are boomie_'s clothes. Guards and new players without a known skin wear Minecraft's default skins.</p>
+  </div>
+  <div data-ep="ep65">
+  <p>This part retells Wemmbu's <b>"Orbital Strike Cannon vs Unstable SMP"</b> (21 August 2025).</p>
+  <p>The five chapters follow the video in order. Dialogue comes from its transcript, condensed. Who says what was checked against the wiki's plot summary.</p>
+  <p><b>What the game adds:</b> the button for the cannon with its two kinds of strike, the count of charged cannons, the ladder on the pillar and the hole that drops you into the ancient city.</p>
+  <p><b>Places:</b> Capitol City and the LAW's fortress follow the wiki's pictures, Jaden_MAN's coast the video's frame. FlameFrags's base and the old stash are built from what is said, with the blocks of our earlier episodes.</p>
+  <p><b>Skins:</b> TREELEAF2021 is drawn after the wiki's picture. The players in the city only write signs in the video. Which of them is which is our choice.</p>
+  </div>
+  <div data-ep="ep60">
+  <p>This part retells Wemmbu's <b>"I Explored Beyond the Minecraft Void"</b> (7 August 2025), the last episode of the Farlands Arc.</p>
+  <p>The five chapters follow the video in order. Dialogue comes from its transcript, condensed. Who says what was checked against the wiki's plot summary.</p>
+  <p><b>What the game adds:</b> the shower of TNT on the bridge, swapping gold for wool, Eggchan hiding maces, the puzzle under the rug and charging the cannon without seeing anything.</p>
+  <p><b>Places:</b> the city follows the video's frames and the wiki's pictures: quartz, calcite, birch edges and golden domes. The rooms inside use the same stone.</p>
+  <p><b>GeeGeeGamer's room:</b> the video shows Minecraft's old textures there. Those are not in our texture pack, so the game makes its own from today's: fewer colors, brighter, harder contrast.</p>
+  </div>
+  <div data-ep="ep58">
+  <p>This part retells Wemmbu's <b>"I Explored to the END of the Minecraft Farlands"</b> (26 July 2025), the third episode of the Farlands Arc.</p>
+  <p>The five chapters follow the video in order. Dialogue comes from its transcript, condensed. Who says what was checked against the wiki's plot summary.</p>
+  <p><b>What the game adds:</b> lining up the compass, the odd tree out, the hop over blocks in the boat and Eggchan's fishing rod, which pulls you out of every fall.</p>
+  <p><b>Places:</b> the fractal, the trial chamber and the patchwork of biomes follow the video's preview frames. The repeating dungeon, the monument behind glass, the stronghold and the lone tree are built from what is said in the video.</p>
+  <p><b>Gear:</b> Nitenly and Firestar2008 wear the armor trims the wiki lists for them.</p>
+  </div>
+  <div data-ep="ep54">
+  <p>This part retells Wemmbu's <b>"I Explored Beyond the Minecraft Fartherlands"</b> (15 July 2025), the second episode of the Farlands Arc.</p>
+  <p>The five chapters follow the video in order. Dialogue comes from its transcript, condensed. In the big fights everybody talks at once there, so who shouts which short line is sometimes our guess.</p>
+  <p><b>What the game adds:</b> the dark gaps to hide in, the run over falling gravel, the red lights of the orbital strikes and the bow turret.</p>
+  <p><b>Places:</b> the forest with its white flowers, the Spikelands and Lakerek's temple follow the video's frames and the wiki's pictures. The statues are the skins of the First Generation Players, drawn as giants.</p>
+  <p><b>Skins:</b> Lakerek is drawn after the wiki, which names his skin of that time. Burgle5 wears one of Minecraft's default skins.</p>
+  </div>
+  <div data-ep="ep53">
+  <p>This part retells Wemmbu's <b>"I Explored Beyond the Minecraft Farlands"</b> (8 July 2025), the first episode of the Farlands Arc.</p>
+  <p>The five chapters follow the video in order. Dialogue comes from its transcript, condensed. Who says what was checked against the wiki's plot summary.</p>
+  <p><b>What the game adds:</b> aiming the pearl cannon, taking the roof off by hand, the touch test with the echoes, the noise bar in the ancient city and the fishing rod in the void.</p>
+  <p><b>Places:</b> the terraces, 4CVIT's house and the white house follow the video's preview frames. The Zam Empire is the one of Episode 2 of this game, put back together. The first house, the tunnel and the islands are not in the frames, so they are our own.</p>
+  <p><b>Players:</b> the player with the signs is only called "Baguette Battler 8" in the video and wears one of Minecraft's default skins. The words on the signs are reconstructed from what Wemmbu reads out.</p>
+  </div>
+  <div data-ep="ep49">
+  <p>This part retells Wemmbu's <b>"How I SURVIVED a Hardcore Minecraft Tournament"</b> (25 June 2025), the last episode of the Power Arc.</p>
+  <p>The five chapters follow the video in order. Dialogue comes from its transcript, condensed. Who says what was checked against the wiki's plot summary, and FlameFrags wins here too.</p>
+  <p><b>What the game adds:</b> the bets, the parkour race, the shield lesson, the stone cubes as a race and the sign that shows when FlameFrags is watching. Losing a round means playing it again.</p>
+  <p><b>Places:</b> the colosseum, the grass arena and the festival follow the video's preview frames. The rooms under the stands are not in them, so they use the colosseum's blocks.</p>
+  <p><b>Skins:</b> conexion's current skin wears a Christmas outfit, so it was taken off after the wiki's picture. AJTHEBOLD is drawn after the wiki's picture.</p>
+  </div>
+  <div data-ep="ep47">
+  <p>This part retells Wemmbu's <b>"How I SAVED the Unstable SMP"</b> (6 June 2025), the fourth episode of the Power Arc.</p>
+  <p>The five chapters follow the video in order. Dialogue comes from its transcript, condensed. Who says what was checked against the wiki's plot summary.</p>
+  <p><b>What the game adds:</b> aiming the pearls, placing the crystals under fire, the bridge over the void, the shulker bullets and the life bars of the dragons are small games of ours.</p>
+  <p><b>Places:</b> the main island of the End is the one of the Vault episode, and the vault keeps that episode's colors. The stronghold, the outer islands and the end cities follow Minecraft's own.</p>
+  <p><b>Players:</b> FlippinDippinX and Gamer21 are only heard in the video, so they wear Minecraft's default skins. Baablu's outfit follows the wiki's picture.</p>
+  </div>
+  <div data-ep="ep43">
+  <p>This part retells Wemmbu's <b>"How I DESTROYED the Unstable SMP"</b> (28 May 2025), the third episode of the Power Arc.</p>
+  <p>The six chapters follow the video in order. Dialogue comes from its transcript, condensed. Who says what was checked against the wiki's plot summary.</p>
+  <p><b>What the game adds:</b> the camel's leaps, the footstep bar, annoying the guard with a recorder, and flooding the TNT between patrols are small games of ours. In the video the camel ride takes six hours.</p>
+  <p><b>Places:</b> the ice mountain is the one from Episode 9, after the wiki's picture and the video's thumbnail. The copper trial chamber and the wall of TNT behind the ice follow frames of the video. The caves are only described.</p>
+  <p><b>Players:</b> Fantst and loppezz wear their own skins. homunculus1031 and the soldiers wear Minecraft's default skins, because their own could not be found.</p>
+  </div>
+  <div data-ep="ep42">
+  <p>This part retells Wemmbu's <b>"How I HUNTED the Unstable SMP"</b> (20 May 2025), the second episode of the Power Arc.</p>
+  <p>The seven chapters follow the video in order. Dialogue comes from its transcript, condensed. Who says what was checked against the wiki's plot summary.</p>
+  <p><b>What the game adds:</b> swapping to the totem in time, following CalebM22 home, the flight below the bedrock, the line for the milk, and aiming your own rail gun are small games of ours.</p>
+  <p><b>Places:</b> Mafia City follows the wiki's pictures and a frame of the video: gray walls, pointed red roofs, a round window, dark discs on pillars, brown roofs below, rain. The Infinity Base is only known from above, so its halls are ours.</p>
+  <p><b>Players:</b> WyLL's skin was drawn after the wiki's picture, CalebM22's after a frame of the video. The invisible players are invisible.</p>
+  </div>
+  <div data-ep="ep38">
+  <p>This part retells Wemmbu's <b>"How I SURVIVED the Unstable SMP"</b> (3 May 2025), the first episode of the Power Arc and the shortest Unstable video.</p>
+  <p>The six chapters follow the video in order. Dialogue comes from its transcript, condensed. Who says what was checked against the wiki's plot summary.</p>
+  <p><b>What the game adds:</b> the tracks in the grass, the shots at the boat, keeping five players busy while the cows walk away, digging down while they argue, and the holes in Flame's roof are small games of ours.</p>
+  <p><b>Places:</b> the cow pen, the sea and FlameFrags's walls of stone bricks around an oak house follow frames of the video. The village and the base with the lava moat are only described.</p>
+  <p><b>Players:</b> ILovePancakes, GigaSigma37, DarkXWolf17 and FlameFragsFan12 are named in the video's captions only, so their spelling is a guess. They wear Minecraft's default skins, or skins drawn after a frame of the video. They are not meant to show any real account.</p>
+  </div>
+  <div data-ep="ep36">
+  <p>This part retells Wemmbu's <b>"I Explored an Abandoned Minecraft Civilization"</b> (21 April 2025). It starts where Episode 13 ends: at the bottom of Jaden's hole.</p>
+  <p>The nine chapters follow the video in order. Dialogue comes from its transcript, condensed. Who says what was checked against the wiki's plot summary.</p>
+  <p><b>What the game adds:</b> the climb next to the pillar, the noise bar in the spire, the openings you seal in the back rooms, the convoy of wardens, the empty minecarts, the gold blocks you have to catch, and Egg's song are small games of ours. In the video the carting alone took hours.</p>
+  <p><b>Places:</b> the palace follows the video's thumbnail: light walls, blue roofs, the wide staircase with sea-green lamps, giant blue mushrooms on the walls of the cavern. The ice road follows a frame of the video: deepslate bricks and soul lanterns. The other places are only described in the video and are ours.</p>
+  <p><b>Mining fatigue</b> is why nobody here can break blocks. Water washes chorus plants away all the same.</p>
+  </div>
+  <div data-ep="ep33">
+  <p>This part retells Wemmbu's <b>"I Explored a Deserted Minecraft Civilization"</b> (14 March 2025), first published as "How I Survived the Pirate Islands". It follows directly on Episode 12: Jaden_MAN has sent Wemmbu and eggchan millions of blocks out with a pearl cannon.</p>
+  <p>The eight chapters follow the video in order. Dialogue comes from its transcript, condensed. Who says what was checked against the wiki's plot summary.</p>
+  <p><b>What the game adds:</b> rowing by turns, the corners and the blocks of the ice track, the mugging as a game of looking the right way, the count of hits against Arcn, and walking behind the pirates into the castle. In the video Wemmbu simply knew when to let go of W. Sometimes.</p>
+  <p><b>Places:</b> the island follows the video's thumbnail: grass and dirt inside a ring of sand, a crooked jungle tree, sugar cane, open sea. The other places are only described in the video and are ours. Yes, Jaden's castle is a bunch of dirt in a circle.</p>
+  <p><b>BigStompa77</b>'s skin was drawn after a frame of the video, because the name no longer exists. The fisher and the islanders wear Minecraft's default skins, because their names are not shown.</p>
+  </div>
+  <div data-ep="ep28">
+  <p>This part retells Wemmbu's <b>"Unstable SMP: After The Mafia"</b> (2 February 2025), the first episode of Season 2: Wemmbu and eggchan want a house. TheobaldTheBird wants a duel.</p>
+  <p>The eight chapters follow the episode in order. Dialogue comes from its transcript, condensed. Who says what was checked against the wiki's plot summary.</p>
+  <p><b>What the game adds:</b> the count of creakings before sunrise, the hiding places, the week of building as seven riddles, the sabotage in the tunnel, the shouting match with a bar, and the way out through your own defenses are small games of ours. In the video Kenadian builds most of the base, and nobody has to be polite to a warden.</p>
+  <p><b>Places:</b> the house follows the video's frames: pale oak walls, a roof of red mushroom blocks, the red path, and the same house in pieces. The striped walls follow the video's first thumbnail. The monument, Kenadian's hiding place and the layers of the base are only described in the video.</p>
+  <p><b>Creakings</b> really do stand still while somebody looks at them. In Minecraft they only do it for players. Here they also do not like Theo.</p>
+  </div>
+  <div data-ep="ep26">
+  <p>This part retells Wemmbu's <b>"Unstable SMP: The Mafia"</b> (21 January 2025): ClownPierce and FerreMC burn the tree, ParrotX2 asks for help, and Spoke has a plan.</p>
+  <p>The eleven chapters follow the episode in order. Dialogue comes from its transcript, condensed. Who says what was checked against the wiki's plot summary.</p>
+  <p><b>What the game adds:</b> the box in the nether, the colors of the beacon, the loose sand in the castle, building the house, the umbrella and the tall grass, the swim after the pearl and the names in the halls are small games of ours. The arrows of Slow Falling, the milk, the broken ender chests, "order 36" and the thirty minutes are from the video. So is the fact that you do not beat ClownPierce.</p>
+  <p><b>Places:</b> ManePear's tree follows the video's frames. District 13 follows the wiki's picture: rings of sandstone and light gray, copper, deepslate, lanterns. ClownPierce's castle uses the blocks of Mafia City. The sand trap, the temple, the spawn prison and the stasis halls are only described in the video.</p>
+  <p><b>Gear:</b> in the mafia, the trim on the chestplate shows the rank. "A netherite trim, and a redstone trim": that is ClownPierce and FerreMC.</p>
+  </div>
+  <div data-ep="ep20">
+  <p>This part retells Wemmbu's <b>"I Discovered a Minecraft Sky Civilization"</b> (30 October 2024): a civilization at height limit, its king Yeah_Jaron, and Straight, who is always watching.</p>
+  <p>The eleven chapters follow the episode in order. Dialogue comes from its transcript, condensed. Who says what was checked against the wiki's plot summary: the automatic captions call Straight "my men" and "mind manner", because his other name is Minemanner.</p>
+  <p><b>What the game adds:</b> the flight through the storm, the three points in the sumo match (in the video it is one round), the villager and the bell, the marking of contraband, the screenshots, crouching back at the mafia, the evidence in the meeting and the fall at the end are small games of ours. So are the numbers in the fights.</p>
+  <p><b>Places:</b> the castle follows the thumbnail: quartz, yellow bands, teal spires. The walkways, the bamboo, the berries, the greenhouse and the giant cactus follow the video's preview frames. The End Civilization with red roofs and Capital City at night follow the wiki's pictures. The coliseum, the basement and the rooms in the castle are only described in the video.</p>
+  <p><b>Skins:</b> Straight, Yeah_Jaron, Naparizel and loppezz match the wiki's pictures from autumn 2024 to January 2025.</p>
+  </div>
+  <div data-ep="ep17">
+  <p>This part retells Wemmbu's <b>"How I Solved Minecraft's Largest Escape Room"</b> (27 September 2024): Wemmbu and PrinceZam locked into rooms built by Wato1876, on ClownPierce's order.</p>
+  <p>The order of the rooms, the items and the solutions follow the episode's transcript and the Unstable Universe wiki. The obsidian portal room, the copper steps, the house of ancient debris and the chains follow the video's public preview frames. No other pictures of the rooms were found, so how they are connected is our own.</p>
+  <p>Changed to make it playable: powder snow carries you for less than half a second (with boots, the video climbs forever), the green ring shows when a mace hit will throw you up, and the armor stand works from a lower fall than in Minecraft.</p>
+  </div>
+  <div data-ep="ep14">
+  <p>This part retells Wemmbu's <b>"How I Escaped Minecraft's Largest Prison"</b> (31 August 2024): a whole world inside walls of crying obsidian, and ClownPierce watching from outside.</p>
+  <p>The eleven chapters follow the episode in order. Dialogue comes from its transcript, condensed. Who says what was checked against the wiki's plot summary. You start without armor, pearls and golden apples, like everybody in there, and get stone, iron and diamond when the story does.</p>
+  <p><b>What the game adds:</b> the fishing, the snowball practice, the charged shots at the minecarts and the steering of the ender pearl are small games of ours. So are the time limits, the answers you can choose, the order of the caves, and the numbers in the fights. In the video the pearl flies while the screen is black.</p>
+  <p><b>Places:</b> the cherry hills above the river and the ice mountain right at the dark wall follow frames of the video. The walls with their spikes and colored rings follow the wiki's aerial picture of the prison, which is called Proton. No pictures could be found of PrinceZam's second empire, the sky base, the creeper farm and the caves: they follow what is said about them.</p>
+  <p><b>Skins:</b> PrinceZam's green outfit is on record from 24 July 2024 on, and SykerMC's is on record for that exact week. _Kenadian_ is redrawn from the wiki's picture of September 2024, because the account wears something else today. Tai's identity as the third guard is from the wiki's list of characters.</p>
+  </div>
+  <div data-ep="ep23">
+  <p>This part retells Wemmbu's <b>"I Mastered Minecraft Combat"</b> (4 December 2024, about four hours long): training under ManePear, the Invisible Mafia, and what happened to Gambit.</p>
+  <p>The twelve chapters follow the episode in order. ManePear is only there in the scenes he is in: the shulker farm, the ice mountain, spawn, the Zam Empire and the last fight happen without him.</p>
+  <p>Dialogue comes from the episode's transcript, condensed so a four-hour video fits in a game. Narration links the scenes. The cobweb practice in Chapter 1, some extra enemies, and the box you restock from are the game's.</p>
+  <p><b>Places:</b> the treehouse, the ice mountain, spawn's obsidian cage and the Zam ruins use block palettes matched to the wiki's screenshots. No screenshots could be found of the mafia outpost, the mesa storehouse, the shulker farm or the field, so those are built from their biome's blocks and the mafia's own palette.</p>
+  <p><b>Sources:</b> the episode and its transcript; the Unstable Universe fan wiki (episode, ManePear, FlameFrags, Invisible Mafia, Mafia City, Zam Empire, Ice Mountain).</p>
+  </div>
+  <div data-ep="ep30">
+  <p>This part retells Wemmbu's <b>"Unstable SMP: The Eggchan Empire"</b> (27 February 2025, 67 minutes, first published as "I Created Minecraft's Greatest Empire"): bottles of enchanting as a currency, the pirates, and Egg's tower.</p>
+  <p>The fourteen chapters follow the episode in order. Dialogue comes from its transcript, condensed, and checked against the wiki's plot summary where the automatic captions are wrong or leave out what you see on screen.</p>
+  <p><b>What the game adds:</b> the hands-on jobs (planting, building, digging, breaking out of the cage), the Withers' patrols, the timer on Spongs's hunger, and the numbers in the fights. The players who fought for the pirates used voice changers in the video, so which pirate says which line is a guess.</p>
+  <p><b>Places:</b> the burned treehouse, the first houses, the finished civilization with its tower, Spongs's base, the pirates' hall and the hostage platform are built from frames of the video and the wiki's pictures. No pictures could be found of Wato's base, the Wither base, PrinceZam's house, the inside of the tower, the spawner or the skull base: they follow what is said about them.</p>
+  <p><b>Sources:</b> the episode, its transcript, description and public preview frames; the Unstable Universe fan wiki (episode, Eggchan's Civilization, Pirates, Pirate Arc, every character's page).</p>
+  </div>
+  <div data-ep="ep154">
+  <p>This part retells Wemmbu's <b>"How I Saved the World's Largest Minecraft Server"</b> (19 September 2026, about four hours long). SpokeIsHere's "I Created Minecraft's Greatest Empire" runs alongside it.</p>
+  <p>The ten chapters follow the episode in order: the famine, the bandits and Flowtives; Spoke's End civilization and his offer; Cinderrest's spawn trap and the favour; the ultimatum and the escape from the End; TheCodMaster14's house, Saparata's deal and the battle at the entrance of the Far Lands; the fall of the orbital cannons; the City of Gods and Serpentbound333's compass; the Wavylands and the dark biome; Theondale and the death of Jaden_MAN; and the maze and the portal to the Underworld.</p>
+  <p>Most dialogue is taken from the episode itself, condensed so a four-hour video fits in a game. Fights, waves and walks stand in for longer stretches of the video. Some scenes (the beanstalks, the creature, the long journeys) are only narrated.</p>
+  <p><b>Sources:</b> the episode; the Unstable Universe fan wiki (episode, Theondale, Purgatory, NULL, Wraiths, character pages); The Unstable Chronicle; IMDb.</p>
+  </div>
+  <p><b>Skins:</b> each character wears the skin that player had at the time of the episode (checked against public skin history and the wiki's images).</p>
+  <p><b>Engine:</b> PvP Land's Mace PvP (physics, mace, spear, wind charges, pearls, bots), with Minecraft 1.8 sword combat (2.75 reach, reduced damage). <b>Textures, sounds and the pixel font:</b> Minecraft 26.3 assets &copy; Mojang Studios, used for a fan project. Rubik is used under the Open Font License. Not affiliated with Wemmbu, the Unstable SMP or Mojang.</p>
+  <div class="row end"><button class="btn primary" data-act="back">Close</button></div>
+</div></div>
+
+<div class="ov dim" id="pause"><div class="panel">
+  <h2>Game paused</h2><p class="sub" id="pauseSub"></p>
+  <div class="col" style="margin-top:14px">
+    <button class="btn primary" data-act="resume">Resume</button>
+    <button class="btn" data-act="restart">Restart this part</button>
+    <button class="btn" data-act="duels" id="pauseSetup">Change the setup</button>
+    <button class="btn" data-act="how">How to play</button>
+    <button class="btn" data-act="settings">Settings</button>
+    <button class="btn" data-act="keys">Keybinds</button>
+    <button class="btn" data-act="menu">Main menu</button>
+  </div></div></div>
+
+<div class="ov" id="result"><div class="rbox">
+  <h2 id="resTitle">Banned</h2><p class="sub" id="resSub"></p>
+  <div class="row">
+    <button class="btn primary" data-act="retry" id="resRetry">Try again</button>
+    <button class="btn" data-act="duels" id="resSetup">Change the setup</button>
+    <button class="btn" data-act="menu">Main menu</button></div>
+</div></div>
+
+<div class="ov dim" id="ending"><div class="panel">
+  <h2>To be continued</h2>
+  <div data-ep="ep3">
+  <p>Wemmbu is the first player to break into Spoke's vault, and the first to break out of his prison. Tyrad is the first player to die on the server.</p>
+  <p>Spoke got away through an ender pearl stasis chamber. He is wearing what is left of the glitched armor: <b>Alt</b> and <b>Delete</b>.</p>
+  <p>The story continues in <b>"It's Impossible to Catch this Player"</b> (25 May 2024).</p>
+  </div>
+  <div data-ep="ep6">
+  <p>Spoke is off the server, by his own choice: behind a red line, in a chunk ban he built himself. So are Squiddo, RealReeon, Derapchu, JumperWho, Arcn, Only_A_Squid, Sharooh, Sharkilz_, Fantst and Wifies.</p>
+  <p>ParrotX2 found out that there never was a secret. He is not done with any of them.</p>
+  <p>The story continues in <b>"I Created Minecraft's Greatest Civilization"</b> (15 June 2024).</p>
+  </div>
+  <div data-ep="ep8">
+  <p>The town hall, the village, the shed: gone. PrinceZam says Wemmbu is too weak to be worth a chunk ban.</p>
+  <p>Wemmbu still has a wall of obsidian, a friend with one eye, a retirement home full of taxpayers, and somewhere on this server, an orbital strike cannon.</p>
+  <p>The story continues in <b>"Why I Destroyed the Unstable SMP"</b> (8 July 2024).</p>
+  </div>
+  <div data-ep="ep10">
+  <p>PrinceZam's statue is a pair of boots and some wool. At its foot stands a sign: <b>"- wemmbu"</b>.</p>
+  <p>Wemmbu has more netherite than he can carry, one shot left in an orbital strike cannon, a friend who calls himself a mole, and a promise from ParrotX2 to help when the war comes.</p>
+  <p>The story continues in <b>"Unstable SMP: The PrinceZam Empire War"</b> (29 July 2024).</p>
+  </div>
+  <div data-ep="ep13">
+  <p>The Zam Empire is gone, and so is Wemmbu's civilization. Two players stood on the last roof, and one of them said sorry.</p>
+  <p>Then ClownPierce landed. Nobody knows where the guards went, or what ClownPierce wants with the <b>both</b> of them.</p>
+  <p>The story continues in <b>"How I Escaped Minecraft's Largest Prison"</b> (31 August 2024).</p>
+  </div>
+  <div data-ep="ff41">
+  <p>Everybody knows where I live.</p>
+  <p>The next FlameFrags episodes are being written.</p>
+  </div>
+  <div data-ep="ff40">
+  <p>It's getting kind of crowded.</p>
+  </div>
+  <div data-ep="ff39">
+  <p>I'm going back.</p>
+  </div>
+  <div data-ep="ff38">
+  <p>So. What do we do now?</p>
+  </div>
+  <div data-ep="ff37">
+  <p>Something like that.</p>
+  </div>
+  <div data-ep="ff36">
+  <p>Get in the boat, Flame.</p>
+  </div>
+  <div data-ep="ff35">
+  <p>Stay grounded.</p>
+  </div>
+  <div data-ep="ff34">
+  <p>Pack warm clothes.</p>
+  </div>
+  <div data-ep="ff33">
+  <p>Yeah. Okay.</p>
+  </div>
+  <div data-ep="ff32">
+  <p>See you, bro.</p>
+  </div>
+  <div data-ep="ff31">
+  <p>He did not look up.</p>
+  </div>
+  <div data-ep="ff30">
+  <p>Same time tomorrow.</p>
+  </div>
+  <div data-ep="ff29">
+  <p>To be continued. In the snow.</p>
+  </div>
+  <div data-ep="ff28">
+  <p>Two names, on the last page.</p>
+  </div>
+  <div data-ep="ff27">
+  <p>Even if it takes forever.</p>
+  </div>
+  <div data-ep="ff26">
+  <p>The first day that he did not win anything.</p>
+  </div>
+  <div data-ep="ff25">
+  <p>Every skill of a combat master. In theory.</p>
+  </div>
+  <div data-ep="ff24">
+  <p>He still says his cart is bad.</p>
+  </div>
+  <div data-ep="ff23">
+  <p>Never say you have no friends again.</p>
+  </div>
+  <div data-ep="ff22">
+  <p>One master down. He even said thank you.</p>
+  </div>
+  <div data-ep="ff21">
+  <p>He is now the sidekick of the man who hunts him.</p>
+  </div>
+  <div data-ep="ff20">
+  <p>One friend in prison. One mace he never wanted. And a list of teachers.</p>
+  </div>
+  <div data-ep="ff19">
+  <p>Fifty thousand blocks. He will be back. Better.</p>
+  </div>
+  <div data-ep="ff18">
+  <p>Skill beats power. And somewhere, a sheriff wants a crown.</p>
+  </div>
+  <div data-ep="ff17">
+  <p>Every member of the LAW. Two players. Win, bro.</p>
+  </div>
+  <div data-ep="ff16">
+  <p>He won. And while he was winning, they lost Wemmbu.</p>
+  </div>
+  <div data-ep="ff15">
+  <p>Nobody knows what happened. So he hires the one man who can find out.</p>
+  </div>
+  <div data-ep="ff14">
+  <p>ClownPierce, says the liar. And the knight says nothing.</p>
+  </div>
+  <div data-ep="ff13">
+  <p>Nobody saw it happen. And somebody likes your armor.</p>
+  </div>
+  <div data-ep="ff12">
+  <p>Wemmbu is dead. Or so they say.</p>
+  </div>
+  <div data-ep="ff11">
+  <p>The chestplate is gone. Two names are on the list.</p>
+  </div>
+  <div data-ep="ff10">
+  <p>The horse is yours. The farm is quiet. For now.</p>
+  </div>
+  <div data-ep="ff9">
+  <p>There is peace at the base. Somebody is standing outside.</p>
+  </div>
+  <div data-ep="ff8">
+  <p>He is still standing. And he is alone.</p>
+  </div>
+  <div data-ep="ff7">
+  <p>You are lost in the Farlands, and only Jaden can pull you out.</p>
+  </div>
+  <div data-ep="ff6">
+  <p>Jaden is alive. And he has a name for you.</p>
+  </div>
+  <div data-ep="ff5">
+  <p>First place. Or second, if you ask AJTHEBOLD.</p>
+  </div>
+  <div data-ep="ff4">
+  <p>The mace is back with the farmer, and so are you, somehow.</p>
+  </div>
+  <div data-ep="ff3">
+  <p>Seven bases are gone, and Ashen is home.</p>
+  </div>
+  <div data-ep="ff2">
+  <p>No bases left on the map, and one very good dog.</p>
+  </div>
+  <div data-ep="ff1">
+  <p>Full netherite. And everybody still wants you dead.</p>
+  </div>
+  <div data-ep="ep164">
+  <p>Ten questions, and one of them is still open.</p>
+  <p>That was the last episode so far. <b>Thank you for playing</b> all of them.</p>
+  </div>
+  <div data-ep="ep150">
+  <p>The caves have a new king. It is not you, and that is fine.</p>
+  <p>Egg is free. The story goes on with the next episode.</p>
+  </div>
+  <div data-ep="ep139">
+  <p>You are out. Egg is not.</p>
+  <p>The story goes on with <b>"How I Destroyed an Entire Minecraft Civilization"</b>.</p>
+  </div>
+  <div data-ep="ep136">
+  <p>He said: good luck. And there is no floor.</p>
+  <p>The story goes on with <b>"1000 Players Simulate THE PURGE"</b>.</p>
+  </div>
+  <div data-ep="ep134">
+  <p>Highwater has fallen. The king got away, because you turned around.</p>
+  <p>The story goes on with <b>"I Went to WAR on a Hardcore Minecraft SMP"</b>.</p>
+  </div>
+  <div data-ep="ep131">
+  <p>Join them in the caves. Or Egg is gone for good.</p>
+  <p>The story goes on with <b>"1000 Players Simulate UNDERGROUND Civilization"</b>.</p>
+  </div>
+  <div data-ep="ep128">
+  <p>He is dead. And he stands behind you, in the same armor.</p>
+  <p>The story goes on with <b>"Searching For My Friend Who Went Missing"</b>.</p>
+  </div>
+  <div data-ep="ep121">
+  <p>Egg is free. His journal is not. Somebody nobody can see is reading it.</p>
+  <p>The story goes on with <b>"I Got Hunted by the World's Deadliest Assassin"</b>.</p>
+  </div>
+  <div data-ep="ep116">
+  <p>A village has its mace back. Somewhere, an invisible fighter looks for another one.</p>
+  <p>The story goes on with <b>"Minecraft Pro VS 1000 Player Civilization"</b>.</p>
+  </div>
+  <div data-ep="ep114">
+  <p>The LAW has fallen. LettuceK sits behind obsidian, with a book he wrote a long time ago.</p>
+  <p>The story goes on with <b>"I Joined a 100,000 Player Minecraft Server"</b>.</p>
+  </div>
+  <div data-ep="ep111">
+  <p>The army is gone. And LettuceK holds a fishing rod with Jaden's life on it.</p>
+  <p>The story goes on with <b>"Unstable SMP: The LAW"</b>.</p>
+  </div>
+  <div data-ep="ep108">
+  <p>You have your orbitals back. And a rod that brings you home, whenever you run out.</p>
+  <p>The story goes on with <b>"Minecraft Pro VS 1000 Players"</b>.</p>
+  </div>
+  <div data-ep="ep107">
+  <p>You did not ban him. And everybody has seen you, on the biggest stage of the server.</p>
+  <p>The story goes on with <b>"I Explored the Minecraft Farlands"</b>.</p>
+  </div>
+  <div data-ep="ep101">
+  <p>The cannon is gone. So are the pirates. You leave the city empty, so that it can stay.</p>
+  <p>The story goes on with <b>"I Became a Minecraft Killer"</b>.</p>
+  </div>
+  <div data-ep="ep97">
+  <p>You found the collector. So did Lettuce. The discs are gone, and somewhere in the Great Sea a machine is charging.</p>
+  <p>The story goes on with <b>"The Battle for The Great Sea"</b>.</p>
+  </div>
+  <div data-ep="ep93">
+  <p>Stealth did not work, running did not work, and giving up did not work. A pirate did.</p>
+  <p>The story goes on with <b>"I Joined a PIRATE CIVILIZATION in Minecraft"</b>.</p>
+  </div>
+  <div data-ep="ep92">
+  <p>You are out. You owe Spoke your loyalty, and the LAW wants you more than ever.</p>
+  <p>The story goes on with <b>"I Got Hunted By the Minecraft LAW"</b>.</p>
+  </div>
+  <div data-ep="ep90">
+  <p>Red armor you cannot take off, four walls, and nobody coming to help. You wanted to do it on your own.</p>
+  <p>The story goes on with <b>"Escaping Prison on the Unstable SMP"</b>.</p>
+  </div>
+  <div data-ep="ep85">
+  <p>A thousand LAWmen are gone, and Flame is the strongest again. And somebody has your third mace.</p>
+  <p>The story goes on with <b>"I Became a Prisoner on the Unstable SMP"</b>.</p>
+  </div>
+  <div data-ep="ep81">
+  <p>So the Invisible Knight is Wemmbu. Two people know it now, and one of them is swinging a sword at him.</p>
+  <p>The story goes on with <b>"2 Minecraft Pros VS 1000 Players"</b>.</p>
+  </div>
+  <div data-ep="ep79">
+  <p>Now you know who he is. He still does not know who you are. But he is very, very smart.</p>
+  <p>The story goes on with <b>"I Got Hunted by Minecraft's Smartest Player"</b>.</p>
+  </div>
+  <div data-ep="ep76">
+  <p>A truce, sealed with a button. And under the castle, the gold block is still waiting.</p>
+  <p>The story goes on with <b>"I Got Impersonated on a Hardcore Minecraft SMP"</b>.</p>
+  </div>
+  <div data-ep="ep74">
+  <p>There was no Nether behind that portal. Only a very long way down.</p>
+  <p>The story goes on with <b>"I Escaped Minecraft's Forgotten Dimension"</b>.</p>
+  </div>
+  <div data-ep="ep71">
+  <p>One loose end is gone. Boosfer is still out there, and Jaden_MAN knows a name.</p>
+  <p>The story goes on with <b>"How I 'DIED' on a Hardcore Minecraft SMP"</b>.</p>
+  </div>
+  <div data-ep="ep70">
+  <p>Everybody thinks that Wemmbu is dead. Two players know better.</p>
+  <p>The story goes on with <b>"I Secretly Joined My Enemy's Minecraft Team"</b>.</p>
+  </div>
+  <div data-ep="ep65">
+  <p>Wemmbu is the strongest player on the server. And has nothing left to do.</p>
+  <p>The story goes on with <b>"I Faked my Death on a Hardcore Minecraft SMP"</b> (13 September 2025).</p>
+  </div>
+  <div data-ep="ep60">
+  <p>Wemmbu is on the way to spawn with charged orbital strikes. Where Eggchan is, nobody knows.</p>
+  <p>Wemmbu's story goes on with <b>"Orbital Strike Cannon vs Unstable SMP"</b> (21 August 2025).</p>
+  </div>
+  <div data-ep="ep58">
+  <p>There is a city in the void. Nobody was supposed to see it.</p>
+  <p>Wemmbu's story goes on with <b>"I Explored Beyond the Minecraft Void"</b> (7 August 2025).</p>
+  </div>
+  <div data-ep="ep54">
+  <p>The mace is back. The Avengers are not coming back.</p>
+  <p>Wemmbu's story goes on with <b>"I Explored to the END of the Minecraft Farlands"</b> (26 July 2025).</p>
+  </div>
+  <div data-ep="ep53">
+  <p>conexion flies off with the mace still in his ender chest.</p>
+  <p>Wemmbu's story goes on with <b>"I Explored Beyond the Minecraft Fartherlands"</b> (15 July 2025).</p>
+  </div>
+  <div data-ep="ep49">
+  <p>FlameFrags wins the tournament at half a heart. In second place, says AJTHEBOLD.</p>
+  <p>Wemmbu's story goes on with <b>"I Explored Beyond the Minecraft Farlands"</b>.</p>
+  </div>
+  <div data-ep="ep47">
+  <p>No dragon reached spawn. MinuteTech goes back to his portal.</p>
+  <p>Wemmbu's story goes on with <b>"How I SURVIVED a Hardcore Minecraft Tournament"</b> (25 June 2025).</p>
+  </div>
+  <div data-ep="ep43">
+  <p>The mountain is gone. loppezz has a new set of netherite, and nothing to defend.</p>
+  <p>Wemmbu's story goes on with <b>"How I SAVED the Unstable SMP"</b> (6 June 2025).</p>
+  </div>
+  <div data-ep="ep42">
+  <p>WyLL is gone, and so is his team. He will be back, with better manners.</p>
+  <p>Wemmbu's story goes on with <b>"How I DESTROYED the Unstable SMP"</b> (28 May 2025).</p>
+  </div>
+  <div data-ep="ep38">
+  <p>Nobody won. Both of them did. Ask either.</p>
+  <p>Wemmbu's story goes on with <b>"How I HUNTED the Unstable SMP"</b> (20 May 2025).</p>
+  </div>
+  <div data-ep="ep36">
+  <p>Jaden stays down there, with some raw cod. Rejoicin did not want anyone to die.</p>
+  <p>Wemmbu's story goes on with <b>"How I SURVIVED the Unstable SMP"</b> (3 May 2025).</p>
+  </div>
+  <div data-ep="ep33">
+  <p>The Pirates are gone. Jaden jumped, and Wemmbu jumped after him.</p>
+  <p>What is at the bottom, and what became of loppezz, is the next story: <b>"I Explored an Abandoned Minecraft Civilization"</b> (21 April 2025).</p>
+  </div>
+  <div data-ep="ep28">
+  <p>Theo lost, and says it was worth it. The house is gone again.</p>
+  <p>"The only thing that actually works on this server is intimidation." What Wemmbu makes of that is the next story.</p>
+  <p>It continues in <b>"Unstable SMP: The Eggchan Empire"</b> (27 February 2025), which is Episode 12 on the shelf.</p>
+  </div>
+  <div data-ep="ep26">
+  <p>The pearls are gone, and with them the mafia. ClownPierce is still the better player. But it was a fair fight, and it was fun.</p>
+  <p>Wemmbu and eggchan walk home to a burned tree, and talk about District Seven.</p>
+  <p>The story continues in <b>"Unstable SMP: The Eggchan Empire"</b> (27 February 2025), which is Episode 12 on the shelf.</p>
+  </div>
+  <div data-ep="ep20">
+  <p>Straight lit the portal, and the invisible players took everything. The strongest, he said, are the ones who come out on top.</p>
+  <p>Pangi left a day early. Wemmbu left with one of the last maces on the server, and still without eggchan.</p>
+  <p>The story continues in <b>"I Mastered Minecraft Combat"</b> (4 December 2024), which is Episode 9 on the shelf.</p>
+  </div>
+  <div data-ep="ep17">
+  <p>ClownPierce flew off with one of the last maces on the server. Wemmbu left through the portal without an answer: nobody would say where Egg is.</p>
+  <p>The story continues in <b>"I Discovered a Minecraft Sky Civilization"</b> (October 2024).</p>
+  </div>
+  <div data-ep="ep14">
+  <p>One ender pearl made it: over the wall, through the spikes, past the chunk bans. It was Wemmbu's.</p>
+  <p>eggchan is still in there, and so is PrinceZam. eggchan gave away the punch bow, the last totem and the only way out, and says it is about the <i>feeling</i> of being free.</p>
+  <p>The story continues in <b>"How I Solved Minecraft's Largest Escape Room"</b> (27 September 2024).</p>
+  </div>
+  <div data-ep="ep23">
+  <p>ManePear was gone. All he left at the treehouse was a sign: <b>"lost cause"</b>. Gambit is on its way to ClownPierce, FlameFrags got what he came for, and the invisible mafia still has a diamond trim out there with a mace.</p>
+  <p>But eggchan is alive. And Wemmbu learned the thing ManePear kept telling him: <i>"It's okay to lose physically. It's never okay to lose mentally."</i></p>
+  <p>The story continues in <b>"Unstable SMP: The Mafia"</b>.</p>
+  </div>
+  <div data-ep="ep30">
+  <p>The empire lasted a few weeks. Arcn sold it, Spongs was the bait, and Jaden_MAN walked away with everything Wemmbu carried, including Crucible, his other mace.</p>
+  <p>Everything except <b>Gambit</b>. It is still in an ender chest, and Jaden does not know there were two.</p>
+  <p>He does not like to kill his enemies. So he made Wemmbu and eggchan throw a pearl into his pearl cannon, and it took them to the Pirate Islands. The story continues in <b>"I Explored a Deserted Minecraft Civilization"</b> (Episode 13).</p>
+  </div>
+  <div data-ep="ep154">
+  <p>Wemmbu and eggchan went through the portal in the tree, into the <b>Underworld</b>, still following Serpentbound333's compass toward <b>the Forge</b>.</p>
+  <p>Behind them: the Orbital Strike Cannons were destroyed. MinuteTech stayed behind at the entrance of the Far Lands, and Spoke says he is dead. Serpentbound333 logged off rather than be captured. Theondale was razed and Emma presumably captured. Firestar2008 held off NULL at the maze. And <b>Jaden_MAN</b> was smashed by Nitenly. His last words were <i>"Yo, they're here, run. Wemmbu, fly away, I'll catch up."</i></p>
+  <p>The story continues in Wemmbu's <b>"I Explored Beyond the Minecraft Nether"</b> (Episode 50).</p>
+  </div>
+  <div class="row end"><button class="btn" data-act="credits">About</button><button class="btn" data-act="menu">Main menu</button><button class="btn primary" id="endNext" data-act="nextep">Next episode</button></div>
+</div></div>
+
+<div id="touch">
+  <div class="tb" id="tPause" style="top:max(10px,env(safe-area-inset-top));left:50%;transform:translateX(-50%)"><svg width="20" height="20" viewBox="0 0 20 20"><rect x="4" y="3" width="4" height="14" fill="#fff"/><rect x="12" y="3" width="4" height="14" fill="#fff"/></svg></div>
+</div>
+<script>__lp(.03)</script>
+<script>/*__ASSETS__*/</script>
+<script>__lp(.30)</script>
+/*__LIBASSETS__*/
+<script>/*__LIBRARY__*/</script>
+<script>
+/*__GAME__*/
+</script>
+</body>
+</html>
