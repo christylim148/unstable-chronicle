@@ -125,7 +125,7 @@ function drawBurn(p, x, y) {
 // ---------- chests, barrels and everything else you can walk up to and use ----------
 // {c, tex, w, h, on(q), open, label}: a marker shows while closed; press Attack next to it
 function addLoot(c, tex, o) { const q = Object.assign({ c, x: XC(c), y: groundTop(c), tex, w: 1, h: 1, open: false, label: '' }, o || {}); if (o && o.r != null) q.y = rowY(o.r) - T32 / 2; G.loot.push(q); return q; }
-const lootNear = h => { let b = null, bd = 1e9; for (const q of G.loot) { if (q.open || q.off) continue; const d = Math.abs(q.x - h.x); if (d < bd && d < (q.rad || 1.7) * T32 && Math.abs(q.y + 24 - h.y) < (q.ry || 2.6) * T32) { bd = d; b = q; } } return b; };
+const lootNear = h => { let b = null, bd = 1e9; for (const q of G.loot) { if (q.open || q.off) continue; const d = Math.abs(q.x - h.x); if (d < bd && d < useReach(q, h) * T32 && Math.abs(q.y + 24 - h.y) < (q.ry || 2.6) * T32) { bd = d; b = q; } } return b; };
 function lootTick() {
   const h = G.hero; if (!G.loot.length || !h || !h.alive) return;
   for (const q of G.loot) q.t = (q.t || 0) + 1;
@@ -151,11 +151,13 @@ function drawLootMarks() {
     g.save(); g.translate(x, y); g.rotate(a); g.fillStyle = '#ffe27a'; g.strokeStyle = 'rgba(14,9,22,.85)'; g.lineWidth = 2 * s; g.beginPath(); g.moveTo(13 * s, 0); g.lineTo(-3 * s, -8 * s); g.lineTo(-3 * s, 8 * s); g.closePath(); g.stroke(); g.fill(); g.restore();
     g.font = hudFont(10 * s); g.textAlign = 'center'; hudText(Math.round(Math.hypot(q.x - H.x, q.y - H.y) / T32) + ' blocks', x - Math.cos(a) * 26 * s, y - Math.sin(a) * 18 * s + 4 * s, '#ffe27a');
   }
+  // the nearest thing shows its prompt some way ahead, a little paler, before you can use it
+  let soon = null; if (!G.lootNear && G.hero) { let bd = 7 * T32; for (const q of G.loot) { if (q.gone || q.open || q.off) continue; const d = Math.hypot(q.x - G.hero.x, q.y + 24 - G.hero.y); if (d < bd) { bd = d; soon = q; } } }
   for (const q of G.loot) {
     if (q.gone || q.open || q.off) continue; const h = q.h * T32 * s, y = SY(q.y) - h; if (Math.abs(SX(q.x) - R.W / 2) > R.W * 0.6) continue;
     const near = G.lootNear === q, by = y - (near ? 44 : 8) * s - 2 * s * Math.sin(G.tick / 14 + q.c);
     if (!near) { g.fillStyle = '#ffe27a'; g.beginPath(); g.moveTo(SX(q.x) - 5 * s, by - 6 * s); g.lineTo(SX(q.x) + 5 * s, by - 6 * s); g.lineTo(SX(q.x), by); g.fill(); }
-    else { const t = (G.touch ? 'attack' : keyName(G.keys.use)) + (q.label ? '  ' + q.label : ''); g.font = hudFont(10 * s); g.textAlign = 'center'; const tw = g.measureText(t).width + 12 * s; g.fillStyle = 'rgba(14,9,22,.9)'; g.fillRect(SX(q.x) - tw / 2, by - 14 * s, tw, 15 * s); g.strokeStyle = '#d9a6ff'; g.lineWidth = Math.max(1, s); g.strokeRect(SX(q.x) - tw / 2, by - 14 * s, tw, 15 * s); g.fillStyle = '#fff'; g.fillText(t, SX(q.x), by - 3 * s); }
+    if (near || q === soon) { const t = useMark() + (q.label ? ' ' + q.label : ''); g.font = hudFont(10 * s); const tw = richWidth(t) + 14 * s, yb = near ? by : by - 14 * s; g.globalAlpha = near ? 1 : 0.62; g.fillStyle = 'rgba(14,9,22,.9)'; g.fillRect(SX(q.x) - tw / 2, yb - 16 * s, tw, 19 * s); g.strokeStyle = near ? '#ffe27a' : '#d9a6ff'; g.lineWidth = Math.max(1, near ? 1.6 * s : s); g.strokeRect(SX(q.x) - tw / 2, yb - 16 * s, tw, 19 * s); richText(t, SX(q.x), yb - 3 * s, '#fff'); g.globalAlpha = 1; }
   }
 }
 

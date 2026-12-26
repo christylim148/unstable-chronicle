@@ -43,7 +43,7 @@ const SLOT_TEX = { mace: 'i:mace', sword: 'i:netherite_sword', spear: 'i:netheri
 const KEYS_DEFAULT = { left: 'KeyA', right: 'KeyD', jump: 'KeyW', use: 'KeyS', wind: 'Space', lunge: 'KeyC', vpearl: 'KeyX', apearl: 'KeyQ', fpearl: 'KeyF', eat: 'KeyE',
   s1: 'Digit1', s2: 'Digit2', web: 'Digit3', rocket: 'KeyR', orbital: 'KeyT', box: 'KeyG', xp: 'KeyV' };
 const KEYS_ALT = { left: 'ArrowLeft', right: 'ArrowRight', jump: 'ArrowUp', use: 'ArrowDown' };
-const SET_DEFAULT = { theme: 'dark', volume: 0.8, music: 0.5, shake: 'on', fps: false, pTotem: 'full', pHit: 'full', pWind: 'full', pBreak: 'full', pRain: 'full',
+const SET_DEFAULT = { theme: 'dark', mute: false, volume: 0.8, music: 0.5, shake: 'on', fps: false, pTotem: 'full', pHit: 'full', pWind: 'full', pBreak: 'full', pRain: 'full',
   dmgNumbers: true, smashPreview: true, aimPath: true, diff: 'normal', textSpeed: 'normal' };
 const DIFF = {
   easy: { name: 'Easy', taken: 0.6, tierShift: -2, apples: 3, hint: 'Enemies hit softer and play like lower tiers. More golden apples.' },
@@ -227,7 +227,7 @@ function physics(p) {
     else { move = Math.sign(d); p.dir = move > 0 ? 90 : -90; }
     if (p.grounded && move) { const fr = footRow(p), nc = cellC(p.x + move * 18); if (solidAt(nc, fr) && !solidAt(nc, fr + 1) && !solidAt(nc, fr + 2)) { p.vy = CFG.jumpVel; p.grounded = false; } }
   }
-  const sp = (p.walkTo != null && p.walkFast ? CFG.moveSpeed * 1.25 : CFG.moveSpeed) * (p.spdMul || 1) * (p.spdZ || 1) * (p.spd > 1 && p.speedT > 0 ? p.spd : 1) * (p.webT > 0 ? WEB.slow : 1) * (p.swAir > 0 ? 0.35 : 1) * (p.human && !p.isBot ? funSprint(p, move) : 1);   // swAir: flying from a sword hit, little air control as in 1.8 (this is what makes combos)
+  const sp = (p.walkTo != null && p.walkFast ? CFG.moveSpeed * 1.25 : CFG.moveSpeed) * (p.spdMul || 1) * (p.spdZ || 1) * (p.spd > 1 && p.speedT > 0 ? p.spd : 1) * (p.webT > 0 ? WEB.slow : 1) * (p.swAir > 0 ? 0.35 : 1) * (p.human && !p.isBot ? funSprint(p, move) * nearUse(p, move) : 1);   // swAir: flying from a sword hit, little air control as in 1.8 (this is what makes combos)
   const fa = p.glide && p.human ? flyAim(p) : null; if (!p.glide) p.mfly = null; p.aimV = fa;
   if (p.glide && p.human && !G.cine) { const v = Math.hypot(p.vx, p.vy); SFX.hold('fly', 'elytra', 0.06 + 0.34 * clamp((v - 3) / 11, 0, 1), 0.85 + v * 0.02); }
   if (fa) { aimFly(p, fa); p.fallH = p.y; }

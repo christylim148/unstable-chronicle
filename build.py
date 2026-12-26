@@ -1037,11 +1037,26 @@ ACC = {'ff41': (0xD0, 0x8A, 0xFF), 'ff40': (0xF0, 0xC0, 0x60), 'ff39': (0xF0, 0x
 rules = [':root{' + ''.join('--s-%s:url(%s);' % kv for kv in css.items()) + '}']
 for ep, c in ACC.items(): rules.append('html[data-ep="%s"]{--s-pri:url(%s);--s-prih:url(%s)}.ep[data-ep="%s"]{--pic:url(%s)}' % (ep, uri(tinted(btn, c)), uri(tinted(btnh, c, 1.12)), ep, bin_uri(ep + '.jpg', 'image/jpeg')))
 rules.append('@font-face{font-family:UPix;src:url(%s) format("woff2");font-weight:100 900}@font-face{font-family:Rubik;src:url(%s) format("woff2");font-weight:300 900}' % (bin_uri('pixel.woff2', 'font/woff2'), bin_uri('rubik.woff2', 'font/woff2')))
-tpl = open(os.path.join(ROOT, 'src', 'template.html'), encoding='utf-8').read().replace('/*__UICSS__*/', '\n'.join(rules))
+tpl = open(os.path.join(ROOT, 'src', 'template.html'), encoding='utf-8').read()
 parts = sorted(f for f in os.listdir(os.path.join(ROOT, 'src')) if f.startswith('g') and f.endswith('.js'))
 game = "(function(){\n'use strict';\n" + '\n'.join(open(os.path.join(ROOT, 'src', f), encoding='utf-8').read() for f in parts) + "\n})();"
 story = ''
 assets_js = 'window.__A=' + json.dumps(A, separators=(',', ':')) + ';'
+# what the page downloads comes in pieces of about 700 KB, each followed by a step of the loading bar. Weights: size after compression, as it travels
+import zlib
+PIECE = 700000; wire = lambda t: len(zlib.compress(t.encode('utf-8'), 1))
+def steps(part, L, f0=0.0, f1=1.0):
+    w = [wire(t) for t in L]; tot = sum(w) or 1; acc = 0; o = []
+    for t, x in zip(L, w): acc += x; o.append(t + '<script>__lp(%d,%.3f)</script>' % (part, f0 + (f1 - f0) * acc / tot))
+    return '\n'.join(o)
+def css_pieces():
+    o = []; cur = []
+    for q in rules:
+        cur.append(q)
+        if sum(map(len, cur)) > PIECE: o.append(cur); cur = []
+    return ['<style>' + '\n'.join(c) + '</style>' for c in o + ([cur] if cur else [])]
+def json_pieces(name, v):
+    t = json.dumps(v, separators=(',', ':')); L = ['<script>(window.__J=window.__J||[]).push(%s)</script>' % json.dumps(t[i:i + PIECE]).replace('</', '<\\/') for i in range(0, len(t), PIECE)]; L[-1] += '<script>window.%s=JSON.parse(__J.join(""));__J=[]</script>' % name; return L
 LD = '/tmp/lib/dev/a/'; LA = LJ = ''
 if os.path.exists(os.path.join(ROOT, 'library', 'dist', 'library.js')) and not os.environ.get('NOLIB'):
     import gzip
@@ -1050,24 +1065,31 @@ if os.path.exists(os.path.join(ROOT, 'library', 'dist', 'library.js')) and not o
         b = open(LD + f, 'rb').read(); m = 'image/webp' if f.endswith('.webp') else 'application/json' if f.endswith('.json') else 'application/octet-stream'
         if f.endswith('.bin'): b = gzip.compress(b, 9, mtime=0)
         L[f] = 'data:' + m + ';base64,' + base64.b64encode(b).decode()
-    LA = '<script>window.__L={}</script>\n'; tot = sum(map(len, L.values())); acc = 0
-    for f, u in sorted(L.items(), key=lambda x: len(x[1])): acc += len(u); LA += '<script>__L[%s]="%s";__lp(%.3f)</script>\n' % (json.dumps(f), u, .30 + .30 * acc / tot)
+    LA = '<script>window.__L={}</script>\n'; LP2 = []
+    for f, u in sorted(L.items(), key=lambda x: len(x[1])): LP2.append('<script>__L[%s]="%s"</script>' % (json.dumps(f), u))
     LJ = open(os.path.join(ROOT, 'library', 'dist', 'library.js'), encoding='utf-8').read().replace('</script', '<\\/script')
 WD = os.path.join(ROOT, 'library', 'dist', 'w')
 if LA and os.path.isdir(WD):
     WW = {}
     for f in sorted(os.listdir(WD)): WW.setdefault(f.rsplit('_', 1)[0].replace('__', ':', 1), []).append('data:image/webp;base64,' + base64.b64encode(open(os.path.join(WD, f), 'rb').read()).decode())
-    LA += '<script>window.__W=' + json.dumps(WW, separators=(',', ':')) + '</script>\n'
+    LP2 += json_pieces('__W', WW)
 LP = os.path.join(ROOT, 'library', 'dist', 'start.webp')
+def load_soft(p):   # the same picture, soft and 96 pixels wide
+    import io
+    from PIL import Image, ImageFilter
+    b = io.BytesIO(); Image.open(p).convert('RGB').resize((192, 108), Image.LANCZOS).filter(ImageFilter.GaussianBlur(3)).resize((96, 54), Image.LANCZOS).save(b, 'WEBP', quality=70); return 'data:image/webp;base64,' + base64.b64encode(b.getvalue()).decode()
 if os.path.exists(LP):
     import re as _re, io as _io
     from fontTools import subset
     from fontTools.ttLib import TTFont
     fj = open(os.path.join(ROOT, 'library', 'web', 'fonts.js'), encoding='utf-8').read(); FD = _re.findall(r"family: '([^']+)', weight: '400', style: 'normal', data: '([^']+)'", fj); fc = ''
     for fam, d in FD:
-        ft = TTFont(_io.BytesIO(base64.b64decode(d))); o = subset.Options(); o.flavor = 'woff2'; o.layout_features = ['*']; sb = subset.Subsetter(o); sb.populate(text='Unstable' if 'Display' in fam else 'Unlocking the door Switching on the lamps Putting three thousand books in order Opening the curtains Come in, take your time'); sb.subset(ft); ft.flavor = 'woff2'; bo = _io.BytesIO(); ft.save(bo); fc += '@font-face{font-family:%s;src:url(data:font/woff2;base64,%s) format("woff2")}' % ('LoadTitle' if 'Display' in fam else 'LoadText', base64.b64encode(bo.getvalue()).decode())
-    tpl = tpl.replace('/*__LOADFONT__*/', fc).replace('/*__LOADPIC__*/', 'data:image/webp;base64,' + base64.b64encode(open(LP, 'rb').read()).decode())
-html = tpl.replace('/*__ASSETS__*/', assets_js).replace('/*__GAME__*/', game).replace('/*__LIBASSETS__*/', LA).replace('/*__LIBRARY__*/', LJ).replace('/*__STORY__*/', story)
+        ft = TTFont(_io.BytesIO(base64.b64decode(d))); o = subset.Options(); o.flavor = 'woff2'; o.layout_features = ['*']; sb = subset.Subsetter(o); sb.populate(text='Unstable' if 'Display' in fam else 'Unlocking the door Switching on the lamps Putting three thousand books in order Opening the curtains Come in, take your time Part 1 2 3 4 of'); sb.subset(ft); ft.flavor = 'woff2'; bo = _io.BytesIO(); ft.save(bo); fc += '@font-face{font-family:%s;src:url(data:font/woff2;base64,%s) format("woff2")}' % ('LoadTitle' if 'Display' in fam else 'LoadText', base64.b64encode(bo.getvalue()).decode())
+    tpl = tpl.replace('/*__LOADFONT__*/', fc).replace('/*__LOADPIC__*/', 'data:image/webp;base64,' + base64.b64encode(open(LP, 'rb').read()).decode()).replace('/*__LOADSOFT__*/', load_soft(LP))
+if LA: head = steps(1, css_pieces() + json_pieces('__A', A), .02); LA += steps(2, LP2, 0, .82); tick = '<script>__lp(2,.90)</script>'
+else: head = '<style>' + '\n'.join(rules) + '</style>\n<script>' + assets_js + '</script>'; tick = ''
+tpl = tpl.replace('/*__TICK__*/', tick)
+html = tpl.replace('/*__ASSETS__*/', head).replace('/*__GAME__*/', game).replace('/*__LIBASSETS__*/', LA).replace('/*__LIBRARY__*/', LJ).replace('/*__STORY__*/', story)
 os.makedirs(os.path.dirname(OUT), exist_ok=True)
 open(OUT, 'w', encoding='utf-8').write(html)
 print('atlas', W, 'x', H, 'sprites', len(placed), 'sounds', len(snd), 'html bytes', len(html))

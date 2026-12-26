@@ -74,7 +74,7 @@ function wallTick() {
   const h = G.hero, pr = h && h.key.use && !h.prev.use && !G.cine;
   for (const w of G.walls) {
     if (w.shake > 0) w.shake--; if (w.gone || w.off || !pr) continue; const dx = w.x - h.x;
-    if (Math.abs(dx) > (1.4 + w.w / 2) * T32 || h.y < w.y - T32 || h.y > w.y + (w.r1 - w.r0 + 2) * T32) continue;
+    if (Math.abs(dx) > (2 + w.w / 2) * T32 || h.y < w.y - T32 || h.y > w.y + (w.r1 - w.r0 + 2) * T32) continue;
     h.dir = dx > 0 ? 90 : -90; const fat = h.fatT > 0; w.hp -= (fat ? 5 : 25) * (w.soft || 1); w.shake = 7; SFX.play('dig', { x: w.x, vol: fat ? 0.4 : 0.8, rate: fat ? 0.7 : 1 });
     for (let i = 0; i < 4; i++) addPart({ x: w.x - Math.sign(dx) * 16, y: w.y + rnd() * (w.r1 - w.r0 + 1) * T32, vx: -Math.sign(dx) * rnd() * 3, vy: 1 + rnd() * 2, tex: 'b:' + w.tex, sub: true, size: 4, life: 22, g: 0.25 });
     if (fat && !G.flags.fatSaid) { G.flags.fatSaid = 1; toast(G.special && /milk/.test(G.special.tex) ? 'Mining fatigue! Drink the milk: ' + KS() : 'Mining fatigue: digging takes five times as long', 4200); }
@@ -82,7 +82,7 @@ function wallTick() {
   }
 }
 // ---------- the item of the scene ----------
-const KS = () => G.touch ? (G.special ? G.special.lab : 'TNT') : keyName(G.keys.orbital);
+const KS = () => G.touch ? (G.special ? G.special.lab : 'TNT') : keyMark(keyName(G.keys.orbital));
 function special(tex, lab, n, cd, use) { G.special = { tex, lab, n, cd, t: 0, use }; paintTouchIcons(); return G.special; }
 function useSpecial(p) { const q = G.special; if (q.t > 0 || G.cine) return; if (q.n === 0) { if (G.tick - (q.at || 0) > 240) toast('Nothing left', 900); return; } if (q.use(p, q) === false) return; q.at = G.tick; q.t = q.cd; if (q.n > 0 && q.n < INF) q.n--; }
 // a chorus fruit: somewhere to stand within eight blocks. allow(c, r): where the scene lets it go
@@ -191,14 +191,14 @@ function patrol(p, a, b, o) { p.npc = true; p.team = 2; p.lookAt = null; p.pt = 
 function patrolOff(p) { p.pt = null; p.walkTo = null; p.spdZ = 1; }
 // one tick for all of them; returns whoever has just made you out
 function stealthTick() {
-  const h = G.hero; let hit = null;
+  const h = G.hero; let hit = null, top = 0, any = false;
   for (const p of G.players) {
     const q = p.pt; if (!q || !p.alive || p.gone) continue;
     if (!q.still) { if (p.walkTo == null) { if (--q.wait <= 0) { q.s ^= 1; p.walkTo = XC(q.s ? q.b : q.a); p.walkFast = false; p.spdZ = q.slow || 0.42; q.wait = 70 + randInt(0, 80); } } } else if (--q.wait <= 0) { q.wait = 90 + randInt(0, 90); p.dir = -p.dir; }
     const dx = h.x - p.x, d = Math.hypot(dx, h.y - p.y) / T32, see = q.see * (h.invis ? 0.42 : 1), ok = h.alive && !G.cine && d < see && (dx * facingS(p) > 0 || d < (h.invis ? 0.5 : 1.6)) && Math.abs(h.y - p.y) < 3 * T32 && !shielded(p.x, p.y + 16, h.x, h.y);
-    q.see1 = see; q.al = clamp(q.al + (ok ? (0.012 + 0.05 * (1 - d / see)) * (h.invis ? 0.55 : 1) : -0.012), 0, 1); if (q.al >= 1) hit = p;
+    q.see1 = see; q.al = clamp(q.al + (ok ? (0.012 + 0.05 * (1 - d / see)) * (h.invis ? 0.55 : 1) : -0.012), 0, 1); if (q.al >= 1) hit = p; top = Math.max(top, q.al); if (d < 24) any = true;
   }
-  return hit;
+  if (any) watching(top); return hit;
 }
 function drawPatrols() {
   const g = R.g, s = R.s; if (G.cine) return;
@@ -280,8 +280,8 @@ function draw3Front() {
   for (const b of G.placed) if (!b.gone && b.hp < 100) { const rc = cellRect(b.c, b.r); g.fillStyle = `rgba(0,0,0,${0.1 + 0.4 * (1 - b.hp / 100)})`; g.fillRect(rc[0], rc[1], rc[2], rc[3]); cracks(rc, 1 - b.hp / 100, b.c * 7 + b.r); }
   if (!G.cine) for (const w of G.walls) {
     if (w.gone || w.off) continue; if (w.hp < w.max) for (let r = w.r0; r <= w.r1; r++) for (let k = 0; k < w.w; k++) cracks(cellRect(w.c + k, r), 1 - w.hp / w.max, w.c * 5 + r);
-    const h = G.hero, near = h && Math.abs(w.x - h.x) < (1.4 + w.w / 2) * T32 && Math.abs(h.y - w.y - T32) < 3 * T32, x = SX(w.x), y = SY(rowY(w.r1) + 26) - 3 * s * Math.sin(G.tick / 14);
-    if (near) { const t = (G.touch ? 'attack' : keyName(G.keys.use)) + '  dig'; g.font = hudFont(10 * s); g.textAlign = 'center'; const tw = g.measureText(t).width + 12 * s; g.fillStyle = 'rgba(14,9,22,.9)'; g.fillRect(x - tw / 2, y - 14 * s, tw, 15 * s); hudText(t, x, y - 3 * s, '#fff'); }
+    const h = G.hero, near = h && Math.abs(w.x - h.x) < (2 + w.w / 2) * T32 && Math.abs(h.y - w.y - T32) < 3 * T32, x = SX(w.x), y = SY(rowY(w.r1) + 26) - 3 * s * Math.sin(G.tick / 14);
+    if (near) { const t = useMark() + ' dig'; g.font = hudFont(10 * s); g.textAlign = 'center'; const tw = richWidth(t) + 14 * s; g.fillStyle = 'rgba(14,9,22,.9)'; g.fillRect(x - tw / 2, y - 14 * s, tw, 15 * s); hudText(t, x, y - 3 * s, '#fff'); }
     else if (Math.abs(x - R.W / 2) < R.W * 0.55) { g.fillStyle = '#ffe27a'; g.beginPath(); g.moveTo(x - 5 * s, y - 6 * s); g.lineTo(x + 5 * s, y - 6 * s); g.lineTo(x, y); g.fill(); }
   }
 }

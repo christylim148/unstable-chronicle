@@ -86,7 +86,7 @@ function buildTouch() {
       const c = document.createElement('canvas'); c.width = 32; c.height = 32; b.appendChild(c); b._cv = c;
       if (TOUCH_LABEL[a]) { const l = document.createElement('span'); l.className = 'tl'; l.textContent = TOUCH_LABEL[a]; b.appendChild(l); }
     }
-    const on = ev => { ev.preventDefault(); if (G.cine && dlgOpen()) { dlgAdvance(); return; } touchKeys[a] = true; b.classList.add('on'); try { b.setPointerCapture(ev.pointerId); } catch (x) { /* */ } SFX.unlock(); };
+    const on = ev => { ev.preventDefault(); if (G.cine && dlgOpen()) { dlgAdvance(); return; } touchKeys[a] = true; tapped.add(G.keys[a]); b.classList.add('on'); try { b.setPointerCapture(ev.pointerId); } catch (x) { /* */ } SFX.unlock(); };
     const off = ev => { ev.preventDefault(); touchKeys[a] = false; b.classList.remove('on'); };
     b.addEventListener('pointerdown', on); b.addEventListener('pointerup', off); b.addEventListener('pointercancel', off); b.addEventListener('lostpointercapture', off);
     host.appendChild(b);
@@ -264,7 +264,7 @@ function tick() {
   for (const sh of G.ships || []) { if (sh.follow && G.hero) sh.tx = G.hero.x + sh.off; if (sh.tx != null) sh.x += clamp(sh.tx - sh.x, -sh.sp, sh.sp); if (sh.glow > 0) sh.glow--; }
   for (const p of G.players) { if (!p.gone) { voidCheck(p); timers(p); } p.prev = p.key; if (p.hitFlash > 0) p.hitFlash--; }
   G.players = G.players.filter(p => p.alive || p.human || p.deadT < 90 || (G.boss && G.boss.p === p));
-  funTick(); funTalk();
+  funTick(); funTalk(); feelTick();
   if (G.tick % 2 === 0) updateParts();
 }
 let last = 0, acc = 0, fpsT = 0, fpsN = 0;
@@ -301,7 +301,7 @@ function openOverlay(id, replace) {
   if (id === 'duels') buildDuels();
   if (id === 'settings') buildSettings();
   if (id === 'keys') buildKeys();
-  if (id === 'how') buildHow(); if (id === 'style') buildStyle();
+  if (id === 'pause') paintSound(); if (id === 'how') buildHow(); if (id === 'style') buildStyle();
   if (id === 'result') el.classList.toggle('win', G.mode === 'result' && !!(G.match && G.match.score[0] > G.match.score[1]));
   if (id === 'result') document.getElementById('resSetup').style.display = G.lastKind === 'duel' ? '' : 'none';
   const f = el.querySelector('.btn.primary'); if (f && !G.touch) setTimeout(() => f.focus({ preventScroll: true }), 30);
@@ -326,6 +326,7 @@ document.addEventListener('click', e => {
   else if (a === 'nextep') { const e = epAfter(EP()); if (e && epOpen(e)) { selectEpisode(e.id); closeAllOverlays(); startStory(); } }
   else if (['chapters', 'duels', 'how', 'settings', 'keys', 'credits', 'style'].includes(a)) openOverlay(a);
   else if (a === 'back') backOverlay();
+  else if (a === 'mute') soundOn(!!G.settings.mute);
   else if (a === 'resume') resumeGame();
   else if (a === 'restart' || a === 'retry') retry();
   else if (a === 'menu') toMenu();
@@ -351,6 +352,7 @@ const SETTINGS_UI = [
     ['dmgNumbers', 'Damage numbers', '', [[true, 'On'], [false, 'Off']]],
   ]],
   ['Sound & Display', [
+    ['mute', 'Sound', 'The M key does the same, anywhere.', [[false, 'On'], [true, 'Off']]],
     ['volume', 'Volume', '', 'range'],
     ['music', 'Music', '', 'range'],
     ['shake', 'Screen shake', '', [['off', 'Off'], ['low', 'Low'], ['on', 'On']]],
@@ -380,7 +382,7 @@ function buildSettings() {
     const seg = document.createElement('div'); seg.className = 'seg';
     for (const [v, t] of list) {
       const b = document.createElement('button'); b.textContent = t; if (G.settings[key] === v) b.className = 'on';
-      b.onclick = () => { G.settings[key] = v; persist(); applyTheme(); SFX.play('click', { vol: 0.5 }); buildSettings(); };
+      b.onclick = () => { G.settings[key] = v; persist(); if (key === 'mute') soundOn(!v); applyTheme(); SFX.play('click', { vol: 0.5 }); buildSettings(); };
       seg.appendChild(b);
     }
     grid.appendChild(seg);
@@ -451,7 +453,7 @@ async function boot() {
   for (const k in A.snd) jobs.push(['Sounds', () => SFX.decode(k, A.snd[k])]);
   const bar = document.getElementById('bootBar'), pct = document.getElementById('bootPct'), st = document.getElementById('bootStage');
   let done = 0;
-  const upd = label => { const f = done / jobs.length; if (window.__lp) window.__lp(.62 + f * .14); bar.style.width = (f * 100).toFixed(1) + '%'; bar.style.setProperty('--w', f > 0 ? (100 / f).toFixed(1) + '%' : '100%'); pct.textContent = Math.round(f * 100) + '%'; st.textContent = label; };
+  const upd = label => { const f = done / jobs.length; if (window.__lp) window.__lp(3, f * .5); bar.style.width = (f * 100).toFixed(1) + '%'; bar.style.setProperty('--w', f > 0 ? (100 / f).toFixed(1) + '%' : '100%'); pct.textContent = Math.round(f * 100) + '%'; st.textContent = label; };
   upd('Loading');
   for (let i = 0; i < jobs.length; i += 6) await Promise.all(jobs.slice(i, i + 6).map(j => Promise.resolve().then(j[1]).catch(() => {}).then(() => { done++; upd(j[0]); })));
   // player sprites from the real skins, plus armoured variants for NULL and the bandits

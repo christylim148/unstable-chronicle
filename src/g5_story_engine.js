@@ -65,7 +65,7 @@ function drawArmorBar(p, x, y, sz) {
   const pts = Math.round(armorPoints(p));
   for (let i = 0; i < 10; i++) { const xx = x + i * sz * 0.9, v = pts - i * 2; spr(v >= 2 ? 'g:armor_full' : v === 1 ? 'g:armor_half' : 'g:armor_empty', xx, y, sz, sz); }
 }
-function hudText(t, x, y, col) { const g = R.g, d = R.fpx || 1; x = Math.round(x); y = Math.round(y); g.fillStyle = 'rgba(8,4,10,.72)'; g.fillText(t, x + d, y + d); g.fillStyle = col; g.fillText(t, x, y); }
+function hudText(t, x, y, col) { if (t.includes && t.includes(KEYM)) return richText(t, x, y, col); const g = R.g, d = R.fpx || 1; x = Math.round(x); y = Math.round(y); g.fillStyle = 'rgba(8,4,10,.72)'; g.fillText(t, x + d, y + d); g.fillStyle = col; g.fillText(t, x, y); }
 function drawHUD() {
   const g = R.g, h = R.hs, p = G.hero;
   if (!p || G.mode === 'menu' || G.mode === 'boot') return;
@@ -103,16 +103,17 @@ function drawHUD() {
   // objective and boss bar (top centre)
   const cxm = R.W / 2; let ty = pad + 6 * h + (G.touch ? 50 * R.dpr : 0);
   if (G.boss && G.boss.p && G.boss.p.alive && !G.boss.p.gone) {
-    const b = G.boss.p; ty += bossBar((G.boss.name || b.name) + (b.totems > 0 && b.popFirst ? '  ×' + b.totems : ''), b.health / b.maxH, cxm, ty, h, 'purple') + 7 * h;
+    const b = G.boss.p; ty += bossBar((G.boss.name || b.name) + '', b.health / b.maxH, cxm, ty, h, 'purple') + 7 * h; ty += bossTotems(b, cxm, ty, h);
   }
   if (G.objective && !G.cine) {
     g.font = hudFont(8 * h); g.textAlign = 'center';
     let t = G.objective;
     if (G.objTimer != null) { const sec = Math.max(0, Math.ceil(G.objTimer / 60)); t += '  ' + Math.floor(sec / 60) + ':' + String(sec % 60).padStart(2, '0'); }
-    let w = g.measureText(t).width + 16 * h; const L = [t]; if (w > R.W * 0.62) { const ws = t.split(' '); let k = 0, a = ''; while (k < ws.length && g.measureText(a + ws[k]).width < g.measureText(t).width / 2) a += ws[k++] + ' '; L[0] = a.trim(); L[1] = ws.slice(k).join(' '); w = Math.max(...L.map(q => g.measureText(q).width)) + 16 * h; }
-    const lh = R.fpx * 11, bh = L.length * lh + 7 * h; hudBox(cxm - w / 2, ty, w, bh); L.forEach((q, i) => hudText(q, cxm, ty + 3.5 * h + lh * (i + 1) - R.fpx * 3, '#ffe27a'));
+    let w = richWidth(t) + 16 * h; const L = [t]; if (w > R.W * 0.62) { const ws = t.split(' '); let k = 0, a = ''; while (k < ws.length && richWidth(a + ws[k]) < richWidth(t) / 2) a += ws[k++] + ' '; L[0] = a.trim(); L[1] = ws.slice(k).join(' '); w = Math.max(...L.map(q => richWidth(q))) + 16 * h; }
+    const lh = R.fpx * 11, bh = L.length * lh + 7 * h; hudBox(cxm - w / 2, ty, w, bh); const bc = G.objBand && BAND[G.objBand]; if (bc) { g.fillStyle = bc; g.fillRect(cxm - w / 2, ty + bh - 2.4 * h, w, 2.4 * h); } L.forEach((q, i) => richText(q, cxm, ty + 3.5 * h + lh * (i + 1) - R.fpx * 3, bc || '#ffe27a'));
     ty += bh + 5 * h;
   }
+  ty += drawWatch(cxm, ty, h); toastBelow(ty / R.dpr);
   if (G.compass && !G.cine) {
     // Serpentbound333's compass: the needle points at the Forge
     const d = G.compass.x - p.x, f = d > 0 ? 1 : -1, w = 22 * h;
@@ -236,7 +237,7 @@ function drawCard() {
   g.globalAlpha = 1;
 }
 let toastT = 0;
-function toast(t, ms) { const el = document.getElementById('toast'); el.textContent = t.charAt(0).toUpperCase() + t.slice(1); el.style.top = G.touch && window.innerHeight < 560 ? (G.boss ? '39%' : '30%') : ''; el.style.display = 'block'; clearTimeout(toastT); toastT = setTimeout(() => { el.style.display = 'none'; }, ms || 2200); }
+function toast(t, ms) { const el = document.getElementById('toast'); el.textContent = ''; { const T = t.split(KEYM); T.forEach((q, i) => { if (!q) return; if (i % 2) { const k = document.createElement('kbd'); k.textContent = q; el.append(k); } else el.append(i || !q ? q : q.charAt(0).toUpperCase() + q.slice(1)); }); } el.style.top = G.touch && window.innerHeight < 560 ? (G.boss ? '39%' : '30%') : ''; el.style.display = 'block'; toastBelow(G.hudY || 0, true); clearTimeout(toastT); toastT = setTimeout(() => { el.style.display = 'none'; }, ms || 2200); }
 
 // ===== DIALOGUE =====
 const DLG = { lines: null, i: 0, shown: 0, done: true, el: null };

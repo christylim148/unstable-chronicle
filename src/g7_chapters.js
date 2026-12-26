@@ -92,7 +92,7 @@ function wave(n, side, o) {
 }
 function vanish(p, fx) { if (!p || p.gone) return; if (fx !== false) { fxPearl(p.x, p.y); SFX.play('pearlland', { x: p.x, vol: 0.6 }); } p.gone = true; p.walkTo = null; }
 function popIn(p, c) { placeFighter(p, XC(c), groundTop(c)); fxPearl(p.x, p.y); SFX.play('pearlland', { x: p.x, vol: 0.6 }); }
-function K(a) { return G.touch ? ({ jump: 'up on the joystick', left: 'the joystick', right: 'the joystick', use: 'the big button', orbital: 'TNT', rocket: 'the rocket', wind: G.old && !G.wind6 ? 'TOWER' : 'WIND', box: 'BOX', xp: 'MEND', web: 'WEB', lunge: G.old ? 'BLOCK' : 'LUNGE', eat: 'EAT', vpearl: 'UP x2', s1: G.old && !G.wind6 ? 'the axe' : 'the mace', s2: 'the sword' }[a] || a) : keyName(G.keys[a]); }
+function K(a) { return G.touch ? ({ jump: 'up on the joystick', left: 'the joystick', right: 'the joystick', use: 'the big button', orbital: 'TNT', rocket: 'the rocket', wind: G.old && !G.wind6 ? 'TOWER' : 'WIND', box: 'BOX', xp: 'MEND', web: 'WEB', lunge: G.old ? 'BLOCK' : 'LUNGE', eat: 'EAT', vpearl: 'UP x2', s1: G.old && !G.wind6 ? 'the axe' : 'the mace', s2: 'the sword' }[a] || a) : keyMark(keyName(G.keys[a])); }
 function endAll() { for (const p of foes()) vanish(p, false); G.proj = G.proj.filter(q => q.k !== 'skull'); G.strikes = []; G.boss = null; }
 
 const STORY = {
@@ -105,7 +105,7 @@ const STORY = {
   fade: (to, sp) => OPS.fade(to, sp),
   hold(on) { if (on) dropPearls(); if (G.script) G.script.cineHold = !!on; G.cine = !!on; },
   focus(t, z) { G.cam.focus = t || null; G.cam.zoom = z || 1; },
-  objective(t, sec) { G.objective = t || ''; G.objTimer = sec != null ? sec * 60 : null; },
+  objective(t, sec, band) { G.objective = t || ''; G.objBand = band || null; G.objTimer = sec != null ? sec * 60 : null; },
   walk(p, c, fast) { return STORY.walkAll([[p, c]], fast); },
   // several walkers at once; resolves when all have arrived
   walkAll(list, fast) {

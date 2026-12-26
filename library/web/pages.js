@@ -481,7 +481,7 @@ export function createLibraryContent(api) {
       const x = sh.x0, nc = 200, m = x + nc, mw = sh.w - nc; sh.text('At a glance', x, 206, D(76), V.ink); sh.rule(x, 246, sh.w, 2); let y = 322; const row = (k, f) => { sh.text(k, x, y, Ti(35), SOFT); y = f() + 80; }, small = (t, y0) => sh.para(t, m, y0, mw, Ti(32), 44, SOFT);
       const S = p.status; if (S && S.text) row('Status', () => { const q = sh.para(typo(S.text), m, y, mw, T(37), 52, BLACK); return S.asOf ? small('as of ' + date(S.asOf), q + 48) : q; });
       const seen = (o, k) => o && o.date && row(k, () => { sh.text(date(o.date), m, y, T(37), BLACK); epLink(sh, sh.x1, y, o.episodes, 'r'); return y; }); seen(p.firstSeen, 'First seen'); seen(p.lastSeen, 'Last seen');
-      if ((p.episodes || []).length) row('Seen in', () => { sh.text(`${p.episodes.length} of ${VIDEOS.wemmbu.length} episodes with Wemmbu`, m, y, T(37), BLACK); return y; });
+      if ((p.episodes || []).length) row('Seen in', () => { sh.text(`${p.episodes.length} of the ${VIDEOS.wemmbu.length + VIDEOS.flamefrags.length} episodes`, m, y, T(37), BLACK); return y; });
       const G = p.wealth; if (G && (G.word || G.text)) row('Wealth', () => { if (G.level != null) { scale(sh, m + 6, y - 11, mw - 20, G.level); y += 58; } if (G.word) { sh.text(typo(G.word).replace(/^./, c => c.toUpperCase()), m, y, D(46), V.ink); y += 56; } return G.text ? sh.para(typo(G.text), m, y, mw, T(37), 52, BLACK) : y - 56; });
       const C = (p.gear || [])[(p.gear || []).length - 1]; if (C) row('Carries', () => { const q = sh.para(typo(C.what), m, y, mw, T(37), 52, BLACK); return C.date ? small('last seen with it on ' + date(C.date), q + 48) : q; }); sources(sh, p.sources, y - 80); sh.foot(folio(sh.i));
     });

@@ -25,7 +25,7 @@ function hurt(v, hearts, attacker, o) {
   if (attacker) { attacker.stats.dealt += hearts; v.lastHitBy = attacker; } funHurt(v, attacker, hearts, o);
   if (v.invis) v.revealT = 30;
   if (o.dir) {
-    v.kvx = o.dir * CFG.kb.x * (o.burst ? CFG.kb.burstX : 1) * (o.kb || 1) * (v.kbMul || 1);
+    v.kvx = o.dir * CFG.kb.x * (o.burst ? CFG.kb.burstX : 1) * (o.kb || 1) * (v.kbMul || 1) * edgeKb(v, o.dir);
     v.vy = CFG.kb.y * (o.burst ? CFG.kb.burstY : 1) * (o.kb || 1); v.grounded = false;
     if (v.glide) stopGlide(v);
     if (v.human) v.hitFlash = 12;
@@ -67,6 +67,7 @@ function popTotem(p) {
   if (p.invis) { p.invis = false; }   // a popped totem breaks invisibility
   SFX.play('totem', { x: p.x, vol: 1 }); fxTotem(p);
   if (p.human && G.dir) { G.dir.I += 8; G.dir.calm = 300; }
+  if (!p.human && G.settings.dmgNumbers) G.floats.push({ x: p.x, y: p.y + 66, v: 0, label: p.totems > 0 ? 'Totem popped!  ' + p.totems + ' left' : 'Last totem popped!', t: -40, col: '#ffe27a', icon: 'i:totem_of_undying', big: 1 });
   if (p.onPop) p.onPop(p);
 }
 let lastWitherSnd = 0;
@@ -535,6 +536,7 @@ function voidCheck(p) {
   if (!p.alive || p.gone || !W.voidBelow || p.y > Y0 - 260) return;
   if (p.floorHP > 0 || p.npc) { const sx = p.safeX != null ? p.safeX : 0; placeFighter(p, sx); p.invuln = 60; return; }
   if (p.human && G.mode === 'play' && G.cine && p.safeAt) { p.x = p.safeAt[0]; p.y = p.safeAt[1]; p.vx = p.vy = p.kvx = 0; p.invuln = 60; return; }   // a cutscene never drops you
+  if (p.human && G.mode === 'play' && voidSave(p)) return;
   p.totems = 0; killPlayer(p, p.lastHitBy, 'void');
 }
 
@@ -545,7 +547,7 @@ SwordAddon.setup({ tps: CFG.TPS, blockPx: T32, eye: 23, halfW: CFG.halfW, halfH:
 // the engine, as the addon's accessor
 const SW_A = {
   x: p => p.x, y: p => p.y, vx: p => p.kvx, vy: p => p.vy,
-  setV(p, vx, vy) { p.kvx = vx * (p.kbMul || 1); p.vy = vy; if (vy > 0) { p.grounded = false; p.swAir = 26; } p.fallH = p.y; if (p.glide && vy > 0) stopGlide(p); },
+  setV(p, vx, vy) { p.kvx = vx * (p.kbMul || 1) * edgeKb(p, vx); p.vy = vy; if (vy > 0) { p.grounded = false; p.swAir = 26; } p.fallH = p.y; if (p.glide && vy > 0) stopGlide(p); },
   grounded: p => p.grounded, facing: p => facingS(p),
   alive: p => p.alive && !p.gone && !p.npc && !p.captured,
   slow(p) { p.lvx *= 0.6; },

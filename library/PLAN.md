@@ -80,3 +80,11 @@ Send the preview; then the FlameFrags episodes (41 videos, mace only when he has
 - Textures: `build.py` keeps animated strips whole and names frame count, time and order in the atlas map (`spr` picks the frame); small block models are put together there; end crystals are turned in 3D by `crystalAt` (g2zzz_episode3.js).
 - Levels: `src/g5b_fun.js`: sprint, emerald trails, combos, stars, slow motion at the end of a fight, help after two deaths, the Style page, running through talk by holding a key.
 - Tests in tools/testkit: `share.js` (what a player's time goes to), `smoke.js` (every part starts and runs), `mb.js` (blocks without a picture), `duel/pen.js` (what passes through what).
+
+## Loading page, feel and the iPad (added on 26 Dec, after a playtest and a clip)
+- **Loading page.** Four parts, each with its own bar (`src/template.html`): 1 the game arrives, 2 the library arrives, 3 pictures and sounds are unpacked, 4 the room is built. `__lp(part, 0..1, ms)` is the only writer and never goes back. `build.py` cuts the download into pieces of about 700 KB, each followed by a step; the loading page itself is within the first 150 KB. The picture behind it is `library/dist/start.webp` (shoot it again when the room changes) over a tiny soft copy: a live CSS blur cost 1.5 s.
+- **Feel** (`src/g5c_feel.js`). Key names as key caps in a plain font (`keyMark`, `richText`; `bubble` strips the marks). Things to use reach 2.5 blocks (`useReach`, never through walls), a slight pull (`nearUse`), the prompt shows from 7 blocks. The void: less knockback at the edge (`edgeKb`), red marks (`drawEdge`), a fall costs three hearts or a totem (`voidSave`). Totem icons over fighters and under the boss bar. `watching(f, label, band)`: the eye under the objective; `S.objective(text, sec, 'g'|'y'|'r')` colours the banner.
+- **Sound.** One switch, `soundOn(v)`: pause menu, settings, the M key, and the library's own button.
+- **Library.** `.lib-start`: "Start/Continue the story" and "Chapters" (`api.resume`).
+- **iPad.** Safari ignores `user-scalable=no` and zooms on two quick taps. The game surfaces swallow `touchstart`/`touchend`, a quick second tap elsewhere becomes a click, `unzoom()` puts a zoomed page back or pauses with a hint.
+- Checks: `tools/testkit/` load.js (bars), feel.js, zoomfix.js, startbtn.js, ltl.js.

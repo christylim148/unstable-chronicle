@@ -30,7 +30,7 @@ const SFX = {
   },
   update() { const t = performance.now(); for (const k in this.holds) if (t - this.holds[k].t > 110) { this.fade(this.holds[k], 0.16); delete this.holds[k]; } if (this.live.length > 40 && this.ctx) { const n = this.ctx.currentTime; this.live = this.live.filter(q => !q.dead && q.end > n); } },
   init() { try { const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return; this.ctx = new AC({ latencyHint: 'interactive' }); this.master = this.ctx.createGain(); this.master.connect(this.ctx.destination); this.setVol(G.settings.volume); } catch (e) { this.ctx = null; } },
-  setVol(v) { if (this.master) this.master.gain.value = v; },
+  setVol(v) { if (this.master) this.master.gain.value = G.settings.mute ? 0 : v; },
   decode(name, b64) {
     return new Promise(res => {
       if (!this.ctx) return res(false);
@@ -73,7 +73,7 @@ const MUSIC = {
   play(name) { this.want = name || null; },
   unlock() { this.unlocked = true; },
   update() {
-    const target = G.settings ? G.settings.music * G.settings.volume : 0;
+    const target = G.settings && !G.settings.mute ? G.settings.music * G.settings.volume : 0;
     const A = window.__A && window.__A.music;
     if (this.cur !== this.want) {
       this.vol = Math.max(0, this.vol - 0.02);
@@ -320,7 +320,7 @@ function drawWorld(alpha) {
   draw3Front();
   drawParts(alpha);
   for (const p of G.players) drawTag(p, alpha);
-  if (G.loot.length) drawLootMarks();
+  if (G.loot.length) drawLootMarks(); drawEdge();
   drawBubbles(alpha);
   if (W.weather === 'rain') drawRain(g);
   if (W.weather === 'snow') drawSnow(g);
@@ -486,14 +486,16 @@ function drawTag(p, alpha) {
   const tw = g.measureText(label).width + 6 * s;
   if (label) { g.fillStyle = 'rgba(0,0,0,.32)'; g.fillRect(SX(x) - tw / 2, top - 11 * s, tw, 13 * s); }
   g.fillStyle = p.nameColor; g.fillText(label, SX(x), top - 1.5 * s);
-  if (p.showHP || (!p.npc && !p.captured && (p.health < p.maxH || p.boss))) {
+  // how many totems are left: little icons over the bar, for everybody you can fight
+  const foe = p.team === 1 && !p.npc && !p.captured, tt = foe && p.totems > 0 ? p.totems : 0; if (tt && (label || p.health < p.maxH)) { const n = Math.min(tt, 5), z = 12 * s, yy = top - (label ? 25 : 12) * s, more = tt > 5; g.font = hudFont(8 * s); const l = more ? '+' + (tt - 5) : '', lw = more ? g.measureText(l).width + 2 * s : 0; let x0 = SX(x) - (n * z + lw) / 2; for (let i = 0; i < n; i++) spr('i:totem_of_undying', x0 + i * z, yy, z, z); if (more) { g.textAlign = 'left'; hudText(l, x0 + n * z + 2 * s, yy + 8 * s, '#ffe27a'); g.textAlign = 'center'; } }
+  if (p.showHP || (!p.npc && !p.captured && (p.health < p.maxH || p.boss || tt))) {
     const bw = 30 * s, bx = SX(x) - bw / 2, by = top + 3 * s;
     g.fillStyle = 'rgba(0,0,0,0.5)'; g.fillRect(bx, by, bw, 4 * s);
     g.fillStyle = p.team === 0 ? '#5aa9ff' : '#ff5f5f'; g.fillRect(bx, by, bw * Math.max(0, p.health / p.maxH), 4 * s);
     if (p.abs > 0) { g.fillStyle = '#ffd75e'; g.fillRect(bx, by - 2 * s, bw * Math.min(1, p.abs / CFG.totem.abs), 2 * s); }
   }
 }
-function bubble(p, text, life) { G.bubbles = G.bubbles.filter(b => b.p !== p); G.bubbles.push({ p, text, t: 0, life: life || 200 }); }
+function bubble(p, text, life) { text = plainKeys(text); G.bubbles = G.bubbles.filter(b => b.p !== p); G.bubbles.push({ p, text, t: 0, life: life || 200 }); }
 function drawBubbles(alpha) {
   const placed = [];
   const g = R.g, s = R.s;
@@ -659,7 +661,7 @@ function drawParts(alpha) {
     g.textAlign = 'center';
     for (const f of G.floats) {
       g.globalAlpha = clamp(1 - f.t / 36, 0, 1);
-      g.font = hudFont((f.crit ? 14 : 11) * s);
+      g.font = hudFont((f.big ? 15 : f.crit ? 14 : 11) * s);
       const t = f.label || '-' + f.v.toFixed(1);
       g.fillStyle = 'rgba(0,0,0,.6)'; g.fillText(t, SX(f.x) + s, SY(f.y) + s);
       g.fillStyle = f.col || f.label ? f.col || '#ffe680' : f.crit ? '#ffd23f' : '#ff5a5a'; g.fillText(t, SX(f.x), SY(f.y));
