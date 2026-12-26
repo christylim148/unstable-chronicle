@@ -222,7 +222,8 @@ input[type=range]:focus-visible{outline:var(--u) solid #fff}
 /* duel setup */
 #duels .panel{padding-bottom:0}
 .fighters{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,266px),1fr));gap:7px}
-.fighter{display:flex;align-items:center;gap:9px;padding:6px 8px;background:var(--pbg2);border:var(--u) solid;border-color:#4b3a58 #000 #000 #4b3a58;cursor:pointer;min-width:0}
+.dfilt{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:9px}.dfilt input,.dfilt select{font:15px var(--txt);min-height:40px;padding:6px 10px;background:var(--pbg2);color:var(--ink);border:var(--u) solid var(--line);min-width:0;flex:1 1 130px}.dfilt input{flex:2 1 170px;user-select:text;-webkit-user-select:text}.dchosen{gap:6px;margin-bottom:6px}#duelList h4{margin:16px 0 7px;font:400 18px var(--pix);color:var(--ac)}#duelList h4 span{font:13px var(--txt);color:var(--ink2);margin-left:12px}.fpic{flex:0 0 auto;width:28px;height:52px;overflow:hidden;display:flex;justify-content:center}
+.fighter{content-visibility:auto;contain-intrinsic-size:auto 66px;display:flex;align-items:center;gap:9px;padding:6px 8px;background:var(--pbg2);border:var(--u) solid;border-color:#4b3a58 #000 #000 #4b3a58;cursor:pointer;min-width:0}
 html[data-theme="light"] .fighter{border-color:#fff #555 #555 #fff}
 .fighter.on{border-color:var(--ac);background:color-mix(in srgb,var(--ac) 17%,var(--pbg2))}
 .fighter .fi{flex:1;min-width:0;line-height:1.3}.fighter b{display:block;font-weight:600;font-size:15px;line-height:1.2;overflow-wrap:anywhere}.fighter span{display:block;font-size:12px;color:var(--ink2)}.fighter .rec{color:var(--good)}
@@ -336,7 +337,8 @@ try{if(!/[?&]menu=old/.test(location.search)&&typeof DecompressionStream!=='unde
 <div class="ov dim" id="duels"><div class="panel">
   <h2>Duels</h2><p class="sub">Pick who you fight and how many of them at once, what they carry and what you carry. Your setup is saved.</p>
   <h3>Enemies <span id="dCount"></span></h3>
-  <div class="fighters" id="duelList"></div>
+  <div class="dfilt" id="dFilt"></div><div class="row dchosen" id="dChosen" aria-label="Chosen"></div>
+  <div id="duelList"></div>
   <p class="sub" id="duelLocked" style="margin:8px 0 0;font-size:13px"></p>
   <div class="dcols">
     <div><h3>Each enemy has</h3><div class="row dpre" id="dPreF" role="group" aria-label="Enemy gear presets"></div><div class="dset" id="dFoe"></div></div>

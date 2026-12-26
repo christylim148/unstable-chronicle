@@ -365,31 +365,52 @@ export function createLibraryContent(api) {
   // ------------------------------------------------------------------------------------------------------------ the book of duels
   const NF = 999, STEPS = { totems: [0, 1, 2, 3, 4, 5, 6, 8, 10, 15, 20], gaps: [0, 2, 4, 6, 8, 12, 16, 24, 32, 64], boxes: [0, 1, 2, 3, 4, 5, 6, 8, 10, NF], webs: [0, 8, 16, 32, 64], rockets: [0, 2, 4, 8, 16, 32], orbitals: [0, 1, 2, 3, 5, 10, NF] };
   const SEG = { weapon: [['own', 'Their own'], ['sword', 'Sword'], ['mace', 'Mace'], ['archer', 'Bow'], ['cart', 'Carts']], skill: [['own', 'Their own'], ['lt4', 'Easy'], ['ht3', 'Medium'], ['ht2', 'Hard'], ['ht1', 'Best']], cobwebs: [['own', 'Their own'], ['on', 'All'], ['off', 'None']], dmg: [[0.5, 'Half'], [0.75, 'Three quarters'], [1, 'Full'], [1.25, 'A quarter more']], onoff: [[true, 'Yes'], [false, 'No']], turns: [[0, 'All at once'], [3, 'Three'], [2, 'Two'], [1, 'One by one']], rounds: [[1, 'One'], [2, 'Two'], [3, 'Three'], [5, 'Five']] };
-  const PRE = { foe: { Light: { totems: 1, gaps: 4, boxes: 0 }, Geared: { totems: 3, gaps: 8, boxes: 1 }, Stacked: { totems: 5, gaps: 16, boxes: 3 } }, me: { Light: { totems: 1, gaps: 4, boxes: 0, webs: 0, rockets: 2, orbitals: 0 }, Geared: { totems: 3, gaps: 12, boxes: 2, webs: 32, rockets: 8, orbitals: 0 }, Stacked: { totems: 6, gaps: 24, boxes: 5, webs: 64, rockets: 16, orbitals: 3 } } };
+  const PRE = { foe: { 'Their own': { own: true }, Light: { own: false, totems: 1, gaps: 4, boxes: 0 }, Geared: { own: false, totems: 3, gaps: 8, boxes: 1 }, Stacked: { own: false, totems: 5, gaps: 16, boxes: 3 } }, me: { Light: { totems: 1, gaps: 4, boxes: 0, webs: 0, rockets: 2, orbitals: 0 }, Geared: { totems: 3, gaps: 12, boxes: 2, webs: 32, rockets: 8, orbitals: 0 }, Stacked: { totems: 6, gaps: 24, boxes: 5, webs: 64, rockets: 16, orbitals: 3 } } };
   const DMAX = 12, TIER = { lt5: 1, ht5: 1, lt4: 1, ht4: 2, lt3: 2, ht3: 3, lt2: 4, ht2: 4, lt1: 4, ht1: 5 };
-  let own = null; const duelCfg = () => (A.duelCfg && get(() => A.duelCfg(), null)) || own || (own = { foes: { NULL: 1 }, foe: Object.assign({ weapon: 'own', skill: 'own', webs: 'own', dmg: 1, speed: false }, PRE.foe.Geared), me: Object.assign({ mace: true, speed: false }, PRE.me.Geared), wear: true, turns: 0, rounds: 2 });
+  let own = null; const duelCfg = () => (A.duelCfg && get(() => A.duelCfg(), null)) || own || (own = { foes: { NULL: 1 }, foe: Object.assign({ weapon: 'own', skill: 'own', webs: 'own', dmg: 1, speed: false }, PRE.foe.Geared, { own: true }), me: Object.assign({ mace: true, speed: false }, PRE.me.Geared), wear: true, turns: 0, rounds: 2 });
   const fighters = () => get(() => A.duels(), []).map(d => Object.assign({}, d, { name: typo(d.name || d.label || d.key), open: d.open !== false }));
   const chosen = () => { const c = duelCfg(), L = []; for (const d of fighters()) if (d.open && c.foes[d.key]) L.push([d, c.foes[d.key]]); return L; };
   const chosenN = () => chosen().reduce((a, q) => a + q[1], 0);
-  const against = () => { const a = chosen().map(([d, n]) => (n > 1 ? word(n) + ' \u00d7 ' : d.key === 'NULL' || d.key === 'Bandit' ? 'a ' : '') + d.name); return listing(a); };
-  function duelBook(V) { return { V, eps: [], made: [], at: {}, P: [duelTitle, sh => foesPage(sh, 0), sh => foesPage(sh, 1), sh => gearPage(sh, 'me'), sh => gearPage(sh, 'foe'), rulesPage, matchPage] }; }
+  const against = () => { const a = chosen().map(([d, n]) => (n > 1 ? word(n) + ' \u00d7 ' : d.k ? (/^[AEIOU]/.test(d.name) ? 'an ' : 'a ') : '') + d.name); return listing(a); };
+  // the fighters by class: five levels, inside each by armor. A level begins on a left page and fills as many as it needs
+  const LEVELS = [null, ['Beginners', 'No totem and two golden apples'], ['Easy', 'One totem, four golden apples'], ['Medium', 'Two totems, eight golden apples'], ['Hard', 'Four totems, twelve golden apples, a restock'], ['Masters', 'Six totems, sixteen golden apples, two restocks']], GEARH = { netherite: 'In netherite', diamond: 'In diamond', iron: 'In iron', none: 'Without real armor' }, DROW = 100, DHEAD = 84;
+  function duelBook(V) {
+    const b = { V, eps: [], made: [], at: {}, P: [duelTitle] }, F = fighters(); b.P.push(sh => duelIndex(sh, b), sh => chosenPage(sh, b));
+    for (let lv = 5; lv; lv--) {
+      const pages = [[]]; let y = 262, gc = null; const end = () => pages.length % 2 ? 1690 : 1530;
+      for (const d of F.filter(q => q.lv === lv)) { const h = d.gc !== gc; if (y + (h ? DHEAD : 0) + DROW > end()) { pages.push([]); y = 262; } if (h || !pages[pages.length - 1].length) { pages[pages.length - 1].push({ head: GEARH[d.gc], y }); y += DHEAD; gc = d.gc; } pages[pages.length - 1].push({ d: d.key, y }); y += DROW; }
+      if (pages.length % 2) pages.push([]); b.at['lv' + lv] = b.P.length; pages.forEach((L, k) => b.P.push(sh => foesPage(sh, b, lv, L, k)));
+    }
+    b.at.gear = b.P.length; b.P.push(sh => gearPage(sh, 'me'), sh => gearPage(sh, 'foe'), rulesPage, matchPage); return b;
+  }
+  const linkTo = (sh, t, x, y, d, act) => sh.region({ x: x - 14, y: y - 50, w: Math.ceil(wid(t, T(37))) + 28, h: 76, act: act || 'goto', data: d, label: t, kind: 'link' }, () => sh.text(t, x, y, T(37), sh.ac, { ul: 'link' }));
+  function duelIndex(sh, b) {
+    const x = sh.x0, r = sh.x1, F = fighters(); sh.text('Opponents', x, 206, D(96), sh.ac); sh.rule(x, 246, sh.w, 2); let y = 292;
+    for (let lv = 5; lv; lv--) { const L = F.filter(d => d.lv === lv), o = L.filter(d => d.open).length, Y = y; sh.region({ x: x - 14, y: Y, w: sh.w + 28, h: 172, act: 'goto', data: { index: b.at['lv' + lv] }, label: `${LEVELS[lv][0]}, ${o} of ${L.length} unlocked` }, () => { sh.add(x, Y + 20, 110, 90, g => climb(g, x + 2, Y + 96, 92, 42, lv, BLACK)); sh.text(LEVELS[lv][0], x + 140, Y + 76, D(58), sh.ac, { ul: 'hover' }); sh.text(o === L.length ? String(o) : `${o} of ${L.length}`, r, Y + 76, T(42), BLACK, { al: 'r' }); sh.text(LEVELS[lv][1], x + 140, Y + 126, Ti(33), SOFT); }); y += 188; }
+    y += 40; linkTo(sh, 'Choose somebody for me', x, y + 30, { random: true }, 'duel'); y += 96; const n = F.filter(d => !d.open).length;
+    if (n) { y = sh.para(`${Word(n)} more unlock as you play the chapters they appear in.`, x, y + 20, sh.w, Ti(35), 48, SOFT) + 76; if (A.duelUnlock) linkTo(sh, 'Unlock everybody now', x, y, { unlock: true }, 'duel'); } sh.foot(folio(sh.i), 'Duels');
+  }
+  function foeRow(sh, d, y) {
+    const x = sh.x0, r = sh.x1, c = duelCfg(), n = chosenN(), q = c.foes[d.key] || 0, col = d.open ? BLACK : PALE, f = q ? Tb(39) : T(39), t = clip(d.name, f, sh.w - 290), w = d.w || 0, l = d.l || 0;
+    const body = () => { sh.text(t, x, y + 42, f, q ? sh.ac : col, { ul: d.open ? 'hover' : 0 }); sh.text(clip(d.open ? typo(d.tag || '') + (w || l ? `. ${w} won, ${l} lost` : '') : typo(d.lock || 'Appears later in the story'), Ti(30), sh.w - 250), x, y + 80, Ti(30), d.open ? SOFT : PALE); };
+    if (!d.open) { body(); sh.add(r - 60, y, 60, 70, g => lock(g, r - 28, y + 38, 34, PALE)); return; }
+    sh.region({ x: x - 14, y: y + 2, w: sh.w - 210, h: DROW - 6, act: 'duel', data: { foe: d.key, toggle: true }, label: `${d.name}${q ? `, ${q} chosen` : ''}. ${typo(d.about || '')}` }, body); stepper(sh, y + 56, q, q > 0, n < DMAX, d.name, { foe: d.key });
+  }
+  // the right-hand page beside the levels: who you have picked so far
+  function chosenPage(sh, b) {
+    const x = sh.x0, L = chosen(), n = chosenN(); sh.text(n ? `${Word(n)} chosen` : 'Nobody chosen yet', x, 206, D(76), BLACK); sh.text(`${word(DMAX)} at most`, sh.x1, 206, Ti(35), SOFT, { al: 'r' }); sh.rule(x, 246, sh.w, 2); let y = 270; for (const [d] of L.slice(0, 11)) { foeRow(sh, d, y); y += DROW; }
+    if (!n) sh.para('Open a class on the left, or let the book choose somebody for you.', x, 340, sh.w - 120, T(38), 54, SOFT); linkTo(sh, 'What everybody carries', x, 1500, { index: b.at.gear }); beginButton(sh, 1560); sh.foot(folio(sh.i));
+  }
+  function beginButton(sh, y) { if (chosenN()) sh.button(sh.x0, y, sh.w, 128, 'Begin the duel', clip('You against ' + against(), Ti(34), sh.w - 88), { act: 'fight', label: 'Begin the duel against ' + against() }); }
+  function foesPage(sh, b, lv, L, k) {
+    const x = sh.x0, F = fighters(), left = k % 2 === 0; if (left) { sh.text(LEVELS[lv][0], x, 206, D(k ? 60 : 88), sh.ac); linkTo(sh, 'All classes', sh.x1 - Math.ceil(wid('All classes', T(37))), 200, { index: 1 }); } else { const n = chosenN(); sh.text(n ? `${Word(n)} chosen` : LEVELS[lv][1], x, 206, n ? D(52) : Ti(37), n ? BLACK : SOFT); } sh.rule(x, 246, sh.w, 2);
+    for (const q of L) { if (q.head) sh.text(q.head, x, q.y + 58, D(42), sh.ac); else { const d = F.find(z => z.key === q.d); if (d) foeRow(sh, d, q.y); } } if (!left) beginButton(sh, 1560); sh.foot(folio(sh.i), left ? 'Duels' : '');
+  }
   function duelTitle(sh) { const x = sh.x0; sh.text('Duels', x - 7, 640, D(230), sh.ac); sh.para('Choose who you fight, settle what each side carries, and see how it ends', x, 768, 900, Di(62), 78, BLACK, { bal: true }); sh.rule(x, 1560, 150, 3, sh.ac); sh.text('Unstable: the story mode fan game', x, 1640, T(38), BLACK); }
   const cross = (g, x, y, r, plus, col) => { g.strokeStyle = col; g.lineWidth = 3; g.lineCap = 'round'; g.beginPath(); g.arc(x, y, r, 0, 7); g.stroke(); g.beginPath(); g.moveTo(x - r * 0.42, y); g.lineTo(x + r * 0.42, y); if (plus) { g.moveTo(x, y - r * 0.42); g.lineTo(x, y + r * 0.42); } g.stroke(); };
   function stepper(sh, y, val, less, more, name, d) {                         // right-aligned: circle, number, circle
     const r = sh.x1, B = (X, plus, on) => { const dr = () => sh.add(X - 30, y - 42, 60, 60, g => cross(g, X, y - 12, 25, plus, on ? sh.ac : PALE)); if (on) sh.region({ x: X - 42, y: y - 54, w: 84, h: 84, act: 'duel', data: Object.assign({ step: plus ? 1 : -1 }, d), label: (plus ? 'One more: ' : 'One less: ') + name, kind: 'step' }, dr); else dr(); };
-    B(r - 172, false, less); sh.text(val >= NF ? '\u221e' : val, r - 100, y, T(42), val ? BLACK : SOFT, { al: 'c' }); B(r - 28, true, more);
-  }
-  function foesPage(sh, k) {
-    const x = sh.x0, r = sh.x1, c = duelCfg(), F = fighters(), half = Math.ceil(F.length / 2), L = k ? F.slice(half) : F.slice(0, half), n = chosenN(), pit = Math.min(112, 1370 / Math.max(half, 1));
-    if (!k) sh.text('Opponents', x, 206, D(96), sh.ac); else { sh.text(n ? `${Word(n)} chosen` : 'Nobody chosen yet', x, 206, D(60), BLACK); sh.text(`${word(DMAX)} at most`, r, 206, Ti(35), SOFT, { al: 'r' }); } sh.rule(x, 246, sh.w, 2);
-    L.forEach((d, i) => {
-      const y = 262 + i * pit, q = c.foes[d.key] || 0, col = d.open ? BLACK : PALE, lv = TIER[d.tier] || 2, t = clip(d.name, q ? Tb(39) : T(39), 560);
-      const body = () => { sh.add(x, y, 90, 70, g => climb(g, x + 2, y + 54, 72, 32, lv, d.open ? BLACK : PALE)); sh.text(t, x + 108, y + 48, q ? Tb(39) : T(39), q ? sh.ac : col, { ul: 'hover' }); const w = d.w != null ? d.w : d.rec && d.rec.w || 0, l = d.l != null ? d.l : d.rec && d.rec.l || 0; sh.text(d.open ? typo(d.tag || '') + (w || l ? `. ${w} won, ${l} lost` : '') : typo(d.lock || 'Appears later in the story'), x + 108, y + 86, Ti(30), d.open ? SOFT : PALE); };
-      if (!d.open) { body(); sh.add(r - 60, y, 60, 70, g => lock(g, r - 28, y + 38, 34, PALE)); return; }
-      sh.region({ x: x - 14, y: y + 2, w: sh.w - 210, h: pit - 4, act: 'duel', data: { foe: d.key, toggle: true }, label: `${d.name}${q ? `, ${q} chosen` : ''}` }, body); stepper(sh, y + 60, q, q > 0, n < DMAX, d.name, { foe: d.key });
-    });
-    if (k) { const y = 262 + half * pit + 12; if (n) sh.button(x, Math.min(y, 1560), sh.w, 128, 'Begin the duel', clip('You against ' + against(), Ti(34), sh.w - 88), { act: 'fight', label: 'Begin the duel against ' + against() }); }
-    sh.foot(folio(sh.i), k ? '' : 'Duels');
+    B(r - 172, false, less); sh.text(val >= NF ? '\u221e' : val, r - 100, y, val === 'own' ? Ti(36) : T(42), val ? BLACK : SOFT, { al: 'c' }); B(r - 28, true, more);
   }
   function choice(sh, y, label, opts, cur, d) {                                // a row of words, the chosen one framed
     const x = sh.x0; sh.text(label, x, y, T(38), BLACK); const f = v => cur === v ? Tb(36) : T(36), ws = opts.map(o => Math.ceil(wid(o[1], f(o[0]))) + 44), tot = ws.reduce((a, b) => a + b + 6, -6), one = tot < sh.w - wid(label, T(38)) - 40; let cx = one ? sh.x1 - tot + 8 : x - 20; const Y = one ? y : y + 78;
@@ -398,7 +419,7 @@ export function createLibraryContent(api) {
   function gearPage(sh, who) {
     const c = duelCfg(), o = c[who], me = who === 'me', x = sh.x0; sh.text(me ? 'What you carry' : 'What they carry', x, 206, D(76), sh.ac); sh.rule(x, 246, sh.w, 2);
     let y = choice(sh, 324, 'In short', Object.keys(PRE[who]).map(k => [k, k]), Object.keys(PRE[who]).find(k => Object.keys(PRE[who][k]).every(q => o[q] === PRE[who][k][q])), { who, preset: true }) + 104;
-    const st = (k, l) => { const V = STEPS[k], i = V.indexOf(o[k]); sh.text(l, x, y, T(38), BLACK); stepper(sh, y, o[k], i > 0, i < V.length - 1, l, { who, key: k }); y += 96; };
+    const st = (k, l) => { const V = STEPS[k], i = V.indexOf(o[k]); sh.text(l, x, y, T(38), BLACK); stepper(sh, y, !me && o.own ? 'own' : o[k], i > 0, i < V.length - 1, l, { who, key: k }); y += 96; };
     st('totems', 'Totems of undying'); st('gaps', 'Golden apples'); st('boxes', 'Restocks'); y = sh.para(me ? 'A restock refills everything and repairs your armor. Any hit stops it.' : 'A restock refills their totems and apples and repairs their armor. Hit them to stop it.', x, y - 38, sh.w - 220, Ti(32), 42, SOFT) + 92;
     if (me) { st('orbitals', 'Orbital strikes'); st('webs', 'Cobwebs'); st('rockets', 'Fireworks'); y = choice(sh, y, 'Mace', SEG.onoff, o.mace, { who, key: 'mace' }) + 96; choice(sh, y, 'Speed II', SEG.onoff, !!o.speed, { who, key: 'speed' }); }
     else { y = choice(sh, y, 'Weapon', SEG.weapon, o.weapon, { who, key: 'weapon' }) + 96; y = choice(sh, y, 'Skill', SEG.skill, o.skill, { who, key: 'skill' }) + 96; y = choice(sh, y, 'Cobwebs', SEG.cobwebs, o.webs, { who, key: 'webs' }) + 96; y = choice(sh, y, 'Damage', SEG.dmg, o.dmg, { who, key: 'dmg' }) + 96; choice(sh, y, 'Speed II', SEG.onoff, !!o.speed, { who, key: 'speed' }); }
@@ -414,16 +435,17 @@ export function createLibraryContent(api) {
   function matchPage(sh) {
     const c = duelCfg(), x = sh.x0, n = chosenN(), S = get(() => A.stats(), {}) || {}; sh.text('The match', x, 206, D(76), sh.ac); sh.rule(x, 246, sh.w, 2);
     let y = sh.para(n ? 'You against ' + against() : 'Nobody chosen yet', x, 350, sh.w, D(56), 70, n ? BLACK : SOFT, { bal: true, max: 5 });
-    if (n) { const f = c.foe, m = c.me, k = (o, me) => listing([`${o.totems >= NF ? 'endless' : o.totems || 'no'} ${pl(o.totems, 'totem')}`, `${o.gaps || 'no'} golden ${pl(o.gaps, 'apple')}`, `${o.boxes >= NF ? 'endless' : o.boxes || 'no'} ${pl(o.boxes, 'restock')}`].concat(me && m.orbitals ? [`${m.orbitals >= NF ? 'endless' : m.orbitals} orbital ${pl(m.orbitals, 'strike')}`] : [])); y = facts(sh, [['You', k(m, true) + (m.mace ? ', with the mace' : ', without the mace')], [n > 1 ? 'Each of them' : 'They', k(f)], ['Rounds', c.rounds === 1 ? 'One round decides' : `First to ${word(c.rounds)}`]], y + 110, 78, 240) - 78 + 80; sh.button(x, y, sh.w, 150, 'Begin the duel', null, { act: 'fight', label: 'Begin the duel against ' + against() }); y += 150; }
+    if (n) { const f = c.foe, m = c.me, k = (o, me) => listing([`${o.totems >= NF ? 'endless' : o.totems || 'no'} ${pl(o.totems, 'totem')}`, `${o.gaps || 'no'} golden ${pl(o.gaps, 'apple')}`, `${o.boxes >= NF ? 'endless' : o.boxes || 'no'} ${pl(o.boxes, 'restock')}`].concat(me && m.orbitals ? [`${m.orbitals >= NF ? 'endless' : m.orbitals} orbital ${pl(m.orbitals, 'strike')}`] : [])); y = facts(sh, [['You', k(m, true) + (m.mace ? ', with the mace' : ', without the mace')], [n > 1 ? 'Each of them' : 'They', f.own ? 'whatever they usually bring' : k(f)], ['Rounds', c.rounds === 1 ? 'One round decides' : `First to ${word(c.rounds)}`]], y + 110, 78, 240) - 78 + 80; sh.button(x, y, sh.w, 150, 'Begin the duel', null, { act: 'fight', label: 'Begin the duel against ' + against() }); y += 150; }
     else sh.region({ x: x - 14, y: y + 40, w: 460, h: 80, act: 'goto', data: { index: 1 }, label: 'Choose an opponent', kind: 'link' }, () => sh.text('Choose an opponent', x, y + 96, T(38), sh.ac, { ul: 'link' }));
     const G = fighters().filter(d => (d.w || 0) + (d.l || 0) > 0).sort((p, q) => q.w + q.l - p.w - p.l).slice(0, 7); y = Math.max(y + 130, 1040);
     if (G.length && y < 1500) { sh.text('Your record', x, y, D(50), sh.ac); sh.rule(x, y + 26, sh.w, 2); y += 92; for (const d of G) { if (y > 1680) break; sh.text(d.name, x, y, T(37), BLACK); sh.text(`${d.w || 0} won, ${d.l || 0} lost`, sh.x1, y, T(37), SOFT, { al: 'r' }); y += 66; } if (S.group && y < 1690) { sh.text('Against groups', x, y, T(37), BLACK); sh.text(`${S.group.w} won, ${S.group.l} lost`, sh.x1, y, T(37), SOFT, { al: 'r' }); } }
     sh.foot(folio(sh.i));
   }
   function duelAct(d, page) {
-    const c = duelCfg(); if (d.reset) { own = null; const f = { foes: { NULL: 1 }, foe: Object.assign({ weapon: 'own', skill: 'own', webs: 'own', dmg: 1, speed: false }, PRE.foe.Geared), me: Object.assign({ mace: true, speed: false }, PRE.me.Geared), wear: true, turns: 0, rounds: 2 }; Object.assign(c, f); }
+    const c = duelCfg(); if (d.reset) { own = null; const f = { foes: { NULL: 1 }, foe: Object.assign({ weapon: 'own', skill: 'own', webs: 'own', dmg: 1, speed: false }, PRE.foe.Geared, { own: true }), me: Object.assign({ mace: true, speed: false }, PRE.me.Geared), wear: true, turns: 0, rounds: 2 }; Object.assign(c, f); }
+    else if (d.unlock) { if (A.duelUnlock) A.duelUnlock(); return { redraw: Array.from({ length: 90 }, (_, i) => i) }; } else if (d.random) { const L = fighters().filter(q => q.open), q = L[Math.floor(Math.random() * L.length)]; if (q) c.foes = { [q.key]: 1 }; }
     else if (d.foe) { const q = c.foes[d.foe] || 0, v = d.toggle ? (q ? 0 : 1) : q + d.step; if (v > q && chosenN() >= DMAX) return null; if (v > 0) c.foes[d.foe] = v; else delete c.foes[d.foe]; }
-    else { const o = d.who ? c[d.who] : c; if (d.preset) Object.assign(o, PRE[d.who][d.v]); else if (d.step) { const V = STEPS[d.key], i = clamp(V.indexOf(o[d.key]) + d.step, 0, V.length - 1); o[d.key] = V[i]; } else o[d.key] = d.v; }
+    else { const o = d.who ? c[d.who] : c; if (d.preset) Object.assign(o, PRE[d.who][d.v]); else if (d.step) { const V = STEPS[d.key], i = clamp(V.indexOf(o[d.key]) + d.step, 0, V.length - 1); o[d.key] = V[i]; if (d.who === 'foe') o.own = false; } else o[d.key] = d.v; }
     if (A.setDuelCfg) A.setDuelCfg(c); const l = page % 2 ? page : page - 1; return { redraw: [l, l + 1] };
   }
 

@@ -181,7 +181,7 @@ function resize() {
 }
 function baseScale() { return R.dpr * clamp(Math.min(window.innerWidth / 1050, window.innerHeight / 640), 0.5, 1.35); }
 function updateCamera(snap) {
-  const C = G.cam;
+  const C = G.cam; if (C.x === C.px && C.y === C.py) { C.x = C.ux; C.y = C.uy; }   // go on from where it really is, not from the whole pixel
   if ((!G.players.length && !C.focus) || !R.W) return;
   let tx, ty;
   const f = C.focus, dc = !f && G.lastKind === 'duel' && G.match ? duelCamera() : null;
@@ -192,12 +192,14 @@ function updateCamera(snap) {
   if (G.mode === 'menu' && R.W > R.H * 1.15) tx -= R.W * 0.17 / ts;                    // the menu covers the left: keep the scene to the right of it
   if (dc) ts = Math.max((G.match.total > 1 ? 0.55 : 0.4) * R.dpr, Math.min(ts, R.W / dc.w, R.H / dc.h));
   const k = snap || !C.init ? 1 : (f ? 0.06 : 0.15);
-  C.s += (ts - C.s) * (snap || !C.init ? 1 : 0.05); C.init = true;
+  C.s += (ts - C.s) * (snap || !C.init ? 1 : 0.05); if (Math.abs(ts - C.s) < 0.0004) C.s = ts; C.init = true;
   R.s = C.s;
   C.x += (tx - C.x) * k; C.y += (ty - C.y) * k;
   const hw = R.W / 2 / C.s, hh = R.H / 2 / C.s;
   C.x = clamp(C.x, X0 + hw, -X0 - hw);
   C.y = clamp(C.y, Y0 - (W.voidBelow ? 420 : 60) + hh, TOP + 300 - hh);
+  // shown on whole pixels: the blocks were rounded to them anyway
+  C.ux = C.x; C.uy = C.y; C.x = C.px = X0 + (R.W / 2 - Math.round(R.W / 2 + (X0 - C.x) * C.s)) / C.s; C.y = C.py = Y0 - (R.H / 2 - Math.round(R.H / 2 - (Y0 - C.y) * C.s)) / C.s;
 }
 const SX = x => R.W / 2 + (x - G.cam.x) * R.s;
 const SY = y => R.H / 2 - (y - G.cam.y) * R.s;
@@ -211,11 +213,7 @@ function spr(key, x, y, w, h, o) {
     g.drawImage(R.atlas, m[0], m[1], m[2], m[3], -w / 2, -h / 2, w, h); g.restore();
   } else g.drawImage(R.atlas, m[0], m[1], m[2], m[3], x, y, w, h);
 }
-function cellRect(c, r) {
-  const x0 = Math.round(SX(X0 + c * T32)), x1 = Math.round(SX(X0 + (c + 1) * T32));
-  const y0 = Math.round(SY(Y0 + (r + 1) * T32)), y1 = Math.round(SY(Y0 + r * T32));
-  return [x0, y0, x1 - x0, y1 - y0];
-}
+function cellRect(c, r) { const x = cellX(c), y = cellYb(r + 1); return [x, y, cellX(c + 1) - x, cellYb(r) - y]; }
 const SKIES = {
   day: ['#6fb2ff', '#bfe6ff'],  nether: ['#4a1210', '#1c0505'], overcast: ['#6d7f96', '#aab4bf'], dusk: ['#3c3a6e', '#e08a5a'], night: ['#060a1c', '#1d2650'], gold: ['#3a2a64', '#f2c46a'],
   under: ['#1f4a4a', '#4f8f86'],
@@ -268,30 +266,10 @@ function drawWorld(alpha) {
   drawMark(g);
   let shx = 0, shy = 0;
   if (G.shake > 0 && G.settings.shake !== 'off') { const k = G.settings.shake === 'low' ? 0.35 : 1; shx = (rnd() - 0.5) * G.shake * 1.3 * s * k; shy = (rnd() - 0.5) * G.shake * 1.3 * s * k; }
-  g.translate(shx, shy);
+  g.translate(Math.round(shx), Math.round(shy));
   const c0 = Math.max(0, cellC(G.cam.x - R.W / 2 / s) - 1), c1 = Math.min(CFG.COLS - 1, cellC(G.cam.x + R.W / 2 / s) + 1);
   const r0 = Math.max(0, cellR(G.cam.y - R.H / 2 / s) - 1), r1 = Math.min(CFG.ROWS - 1, cellR(G.cam.y + R.H / 2 / s) + 1);
-  // background walls
-  for (let c = c0; c <= c1; c++) for (let r = r0; r <= r1; r++) {
-    const b = W.bg[idx(c, r)]; if (!b || W.grid[idx(c, r)]) continue;
-    const rc = cellRect(c, r); spr(BL[b].tex, rc[0], rc[1], rc[2], rc[3]);
-  }
-  g.fillStyle = W.bgShade || 'rgba(8,6,16,0.42)';
-  for (let c = c0; c <= c1; c++) for (let r = r0; r <= r1; r++) { if (!W.bg[idx(c, r)] || W.grid[idx(c, r)]) continue; const rc = cellRect(c, r); g.fillRect(rc[0], rc[1], rc[2], rc[3]); }
-  for (let c = c0; c <= c1; c++) for (let r = r0; r <= r1; r++) {
-    const id = W.grid[idx(c, r)];
-    if (id) {
-      const rc = cellRect(c, r); spr(BL[id].tex, rc[0], rc[1], rc[2], rc[3]);
-      // where you can stand or bump into something: a lit upper edge, a dark side and underside, so that ground never melts into the backdrop
-      const e = Math.max(1, Math.round(2.2 * s)); if (!solidAt(c, r + 1)) { g.fillStyle = 'rgba(255,246,220,.30)'; g.fillRect(rc[0], rc[1], rc[2], e); g.fillStyle = 'rgba(0,0,0,.20)'; g.fillRect(rc[0], rc[1] + e, rc[2], e); } g.fillStyle = 'rgba(0,0,0,.30)'; if (!solidAt(c - 1, r) && c > 0) g.fillRect(rc[0], rc[1], e, rc[3]); if (!solidAt(c + 1, r) && c < CFG.COLS - 1) g.fillRect(rc[0] + rc[2] - e, rc[1], e, rc[3]); if (r > 0 && !solidAt(c, r - 1)) g.fillRect(rc[0], rc[1] + rc[3] - e, rc[2], e); continue;
-    }
-    const d = W.deco[idx(c, r)];
-    if (d) {
-      const rc = cellRect(c, r); const df = BL[d];
-      if (df.endportal) { g.fillStyle = '#050310'; g.fillRect(rc[0], rc[1], rc[2], rc[3]); if (R.portalTex) { const pw = R.portalTex.width, o = ((G.tick >> 1) + c * 16) % (pw - 16), o2 = (r * 16 + (G.tick >> 2)) % (R.portalTex.height - 16); g.globalAlpha = 0.9; g.drawImage(R.portalTex, o, o2, 16, 16, rc[0], rc[1], rc[2], rc[3]); g.globalAlpha = 1; } }
-      else { if (df.name === 'water' && W.bg[idx(c, r)]) g.globalAlpha = 0.6; spr(df.anim ? df.frames + (G.tick >> (df.slow || 2)) % df.anim : df.tex, rc[0], rc[1], rc[2], rc[3]); g.globalAlpha = 1; }
-    }
-  }
+  drawBlocks(g, c0, c1, r0, r1);
   // flying machines (Spoke's End ship, Theseus's Cranium): block structures that move, drawn like the world
   for (const sh of G.ships || []) for (const [dc, dr, tex] of sh.cells) {
     const x0 = Math.round(SX(sh.x + dc * T32)), x1 = Math.round(SX(sh.x + (dc + 1) * T32)), y0 = Math.round(SY(sh.y + (dr + 1) * T32)), y1 = Math.round(SY(sh.y + dr * T32));
@@ -438,7 +416,7 @@ function drawPlayer(p, alpha) {
     if (p.bowDraw > 0) { const f = p.bowDraw < 10 ? 0 : p.bowDraw < 18 ? 1 : 2; drawItemAt('i:bow_pulling_' + f, hx, SY(y) - 4 * u, 16 * u, 45 + (p.bowAim || 0) / D2R, fs); }
     else drawSwordAt(p, hx, hy, u, fs, 15 * u);
   } else if (p.kit !== 'none') {
-    const it = p.spearLunge > 0 || p.spearAnim > 0 ? 'spear' : SLOTS[p.slot];     // C pulls the spear out for the lunge
+    const it = p.spearLunge > 0 || p.spearAnim > 0 || p.spearman ? 'spear' : SLOTS[p.slot];     // C pulls the spear out for the lunge
     if (it === 'sword') drawSwordAt(p, hx, hy, u, fs, 15 * u);
     else if (it === 'mace') {
       let ang = 70;

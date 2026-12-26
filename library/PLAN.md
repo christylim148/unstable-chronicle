@@ -97,3 +97,8 @@ Send the preview; then the FlameFrags episodes (41 videos, mace only when he has
 - Who has it: Flowtives (episode 49 and the duels), the unseen assassin (ep128), Theo (ep134), the elite bandits (ff21), Smokebomb_ (ff36), and in the duels Theo, Leow0ok, SargeLAW, TheG0DofWar; "Weapon: Carts" for any opponent. The scripted carts of the other episodes show rail, cart and fire too.
 - `explode(..., { mult: 0 })` now really does no damage (it did full damage before).
 - Eating goes on in flight, wings can open while eating, rockets work meanwhile.
+
+## Duel roster and faster painting (added on 26 Dec)
+- 333 fighters. `src/g7zz_duels2.js` is made by `tools/roster/make.py` (cast, what they wear in the parts, wiki data); `src/g7zz_duels3.js` gives them class, gear, weapon and supplies. Classes from the bots' tiers: Beginner, Easy, Medium, Hard, Master. "Their own" supplies follow the class. Any chapter somebody appears in unlocks them; "Unlock everybody now" opens all.
+- Measured with `tools/testkit/levels.js` (one bot, 12 opponents per class): 12, 12, 12, 6 and 1 wins.
+- `src/g4b_fast.js`: still blocks are painted once in pieces of 8 x 8 at screen size and then moved; the camera is shown on whole pixels. `tools/testkit/same2.js` compares with painting block by block (needs the old painting patched into the test page): only pixels exactly between two texels differ, and see-through blocks by 1 of 255.

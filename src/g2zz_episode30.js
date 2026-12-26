@@ -17,7 +17,7 @@ function repairAll(p) { if (p.gear) { p.gear.d = [1, 1, 1, 1]; p.gear.low = fals
 function gearStats(p) {
   const g = p.gear, M = MATS[g.mat]; let pts = 0; g.d.forEach((v, i) => { if (v > 0) pts += M.pts[i]; });
   g.pts = pts; p.armor = Math.max(0.001, pts / 20 * M.k);
-  if (p.dressKey) p.skin = dress(p.dressKey, g.mat, g.d.reduce((m, v, i) => m | (v > 0 ? 1 << i : 0), 0));
+  if (p.dressKey) p.skin = dress(p.dressKey, g.mat, g.d.reduce((m, v, i) => m | (v > 0 && !(i === 0 && p.noHelm) ? 1 << i : 0), 0));
 }
 const stacks = n => { const s = Math.floor(n / STACK), r = n % STACK; return s ? s + (r ? ' stacks + ' + r : s === 1 ? ' stack' : ' stacks') : r + ' bottles'; };
 function wearGear(v, n) {

@@ -42,10 +42,10 @@ const DUEL_SEG = {
   rounds: [[1, '1'], [2, '2'], [3, '3'], [5, '5']],
 };
 const DUEL_PRE = {
-  foe: { Light: { totems: 1, gaps: 4, boxes: 0 }, Geared: { totems: 3, gaps: 8, boxes: 1 }, Stacked: { totems: 5, gaps: 16, boxes: 3 } },
+  foe: { 'Their own': { own: true }, Light: { own: false, totems: 1, gaps: 4, boxes: 0 }, Geared: { own: false, totems: 3, gaps: 8, boxes: 1 }, Stacked: { own: false, totems: 5, gaps: 16, boxes: 3 } },
   me: { Light: { totems: 1, gaps: 4, boxes: 0, webs: 0, rockets: 2, orbitals: 0 }, Geared: { totems: 3, gaps: 12, boxes: 2, webs: 32, rockets: 8, orbitals: 0 }, Stacked: { totems: 6, gaps: 24, boxes: 5, webs: 64, rockets: 16, orbitals: 3 } },
 };
-const DUEL_DEF = () => ({ foes: { NULL: 1 }, foe: Object.assign({ weapon: 'own', skill: 'own', webs: 'own', dmg: 1, speed: false }, DUEL_PRE.foe.Geared), me: Object.assign({ mace: true, speed: false }, DUEL_PRE.me.Geared), wear: true, turns: 0, rounds: 2 });
+const DUEL_DEF = () => ({ foes: { NULL: 1 }, foe: Object.assign({ weapon: 'own', skill: 'own', webs: 'own', dmg: 1, speed: false }, DUEL_PRE.foe.Geared, { own: true }), me: Object.assign({ mace: true, speed: false }, DUEL_PRE.me.Geared), wear: true, turns: 0, rounds: 2 });
 // a saved setup may come from another version: keep only values this one knows
 function normDuel(c) {
   const d = DUEL_DEF(); if (!c || typeof c !== 'object') return d;
@@ -54,19 +54,19 @@ function normDuel(c) {
   for (const D of DUELS) { const q = Math.min(DUEL_MAX - n, Math.floor(+((c.foes || {})[D.key]) || 0)); if (q > 0) { o.foes[D.key] = q; n += q; } }
   for (const k of ['totems', 'gaps', 'boxes']) o.foe[k] = step(k, F[k], d.foe[k]);
   for (const k of ['weapon', 'skill', 'webs', 'dmg']) o.foe[k] = seg(k, F[k], d.foe[k]);
-  o.foe.speed = !!F.speed;
+  o.foe.speed = !!F.speed; o.foe.own = !!F.own;
   for (const k of ['totems', 'gaps', 'boxes', 'webs', 'rockets', 'orbitals']) o.me[k] = step(k, M[k], d.me[k]);
   o.wear = c.wear !== false; o.me.mace = M.mace !== false; o.me.speed = !!M.speed;
   o.turns = seg('turns', c.turns, 0); o.rounds = seg('rounds', c.rounds, 2);
   return o;
 }
-const duelOpen = D => !!(D.open || G.save.done[D.ch]);
+const duelOpen = D => !!(D.open || G.save.duelAll || D.ch && D.ch.split(' ').some(c => G.save.done[c]));
 const fighterName = D => D.label || CAST[D.key].name;
 // the fighters of a setup, one entry each, locked ones left out
 function duelList(c) { const L = []; for (const D of DUELS) if (duelOpen(D) || c.test) for (let i = 0; i < (c.foes[D.key] || 0); i++) L.push(D); return L.slice(0, DUEL_MAX); }
 function duelNames(L) {
   const m = new Map(); for (const D of L) m.set(D, (m.get(D) || 0) + 1);
-  const a = [...m].map(([D, n]) => (n > 1 ? n + '\u00d7 ' : D.key === 'NULL' || D.key === 'Bandit' ? 'a ' : '') + fighterName(D));
+  const a = [...m].map(([D, n]) => (n > 1 ? n + '\u00d7 ' : D.k ? (/^[AEIOU]/.test(fighterName(D)) ? 'an ' : 'a ') : '') + fighterName(D));
   return a.length > 1 ? a.slice(0, -1).join(', ') + ' and ' + a[a.length - 1] : a[0] || '';
 }
 const duelRec = L => L.length === 1 ? L[0].key : 'group';
@@ -101,12 +101,13 @@ function duelRound() {
   const spots = duelSpots(m.list.length), seen = {};
   m.list.forEach((D, i) => {
     const kit = F.weapon === 'own' ? D.kit || CAST[D.key].kit || 'mace' : F.weapon, k = seen[D.key] = (seen[D.key] || 0) + 1, base = CAST[D.key];
-    const name = D.key === 'NULL' ? nullName() : D.key === 'Pirate' ? CREW[(k + m.round) % CREW.length][0] : base.name + (c.foes[D.key] > 1 ? ' ' + k : '');
-    const o = spawn(D.key, spots[i], { team: 1, tier: F.skill === 'own' ? D.tier : F.skill, style: D.style, kit, skin: D.key === 'Bandit' ? pick(BANDIT_SKINS) : D.key === 'Pirate' ? dress(CREW[(k + m.round) % CREW.length][1], 'diamond') : D.mat ? dress(base.skin, D.mat) : D.skin, armor: D.armor, ghost: D.ghost, name, always: true,
-      webber: F.webs === 'off' ? 0 : F.webs === 'on' ? Math.max(D.webber || 0, 0.006) : D.webber, spd: F.speed ? 1.18 : 1, boxes: F.boxes, gaps: F.gaps, totems: F.totems, slowArrows: D.slow, dir: spots[i] > 112 ? -1 : 1 });
-    o.dmgDealt = F.dmg; o.kitMax = { totems: F.totems, gaps: F.gaps };
+    const Z = duelKit(F, D);
+    const name = D.key === 'NULL' ? nullName() : D.key === 'Pirate' ? CREW[(k + m.round) % CREW.length][0] : fighterName(D) + (c.foes[D.key] > 1 ? ' ' + k : '');
+    const o = spawn(D.key, spots[i], { team: 1, tier: F.skill === 'own' ? D.tier : F.skill, style: D.style, kit, skin: duelSkin(D, k + m.round), armor: D.armor, ghost: D.ghost, name, always: true,
+      webber: F.webs === 'off' ? 0 : F.webs === 'on' ? Math.max(D.webber || 0, 0.006) : D.webber, spd: F.speed ? 1.18 : 1, boxes: Z.boxes, gaps: Z.gaps, totems: Z.totems, slowArrows: D.slow, dir: spots[i] > 112 ? -1 : 1 });
+    o.dmgDealt = F.dmg; o.kitMax = { totems: Z.totems, gaps: Z.gaps };
     if (D.shield) giveShield(o, D.shield);
-    if (c.wear && D.key !== 'Bandit') { if (D.mat) o.dressKey = D.key === 'Pirate' ? CREW[(k + m.round) % CREW.length][1] : base.skin; setGear(o, D.mat || 'netherite'); o.wearRate = DUEL_WEAR; }
+    duelGear(o, D, c.wear, k + m.round);
     if (kit === 'archer') o.bot.ai = 'archer';
     if (kit === 'sword') o.slot = 1;
   });
@@ -196,27 +197,36 @@ function buildDuels() {
   const total = () => duelList(c).length, refresh = [];
   const changed = () => { persist(); click(); refresh.forEach(f => f()); };
   const btn = (t, cls, fn, aria) => { const b = document.createElement('button'); b.type = 'button'; b.className = cls; b.textContent = t; if (aria) b.setAttribute('aria-label', aria); b.onclick = e => { e.stopPropagation(); fn(); }; return b; };
-  // who
-  const host = $('duelList'); host.innerHTML = '';
-  for (const D of DUELS.filter(duelOpen)) {
-    const d = document.createElement('div'); d.className = 'fighter'; const nm = fighterName(D);
-    const sk = skinCanvas(D.mat ? dress(D.key === 'Pirate' ? 'R4trick_ep30' : CAST[D.key].skin, D.mat) : D.skin || (D.key === 'Bandit' ? BANDIT_SKINS[0] : CAST[D.key].skin), 52); sk.style.cssText = 'image-rendering:pixelated;flex:0 0 auto'; d.appendChild(sk);
-    const info = document.createElement('div'), rec = G.save.duels[D.key]; info.className = 'fi';
-    info.innerHTML = `<b${nm.length > 14 ? ' style="font-size:12.5px"' : ''}>${nm}</b><span>${TIERS.find(t => t.id === D.tier).name} \u00b7 ${D.tag}</span>` + (rec ? `<span class="rec">${rec.w}W / ${rec.l}L</span>` : ''); d.appendChild(info);
-    const n = document.createElement('output'), add = k => { const v = (c.foes[D.key] || 0) + k; if (v < 0 || (k > 0 && total() >= DUEL_MAX)) return; if (v) c.foes[D.key] = v; else delete c.foes[D.key]; changed(); };
-    const st = document.createElement('div'); st.className = 'stp'; const mi = btn('\u2212', '', () => add(-1), 'One ' + nm + ' less'), pl = btn('+', '', () => add(1), 'One ' + nm + ' more'); st.append(mi, n, pl); d.appendChild(st);
-    d.addEventListener('click', () => { if (!c.foes[D.key]) add(1); });
-    refresh.push(() => { const v = c.foes[D.key] || 0; n.textContent = v; d.classList.toggle('on', v > 0); mi.disabled = !v; pl.disabled = total() >= DUEL_MAX; });
-    host.appendChild(d);
-  }
-  const locked = DUELS.length - DUELS.filter(duelOpen).length;
-  $('duelLocked').textContent = locked ? locked + ' more fighters unlock as you finish the chapters they appear in.' : '';
+  // who: by difficulty, filtered by gear, weapon and name; the pictures are drawn when they come into view
+  const host = $('duelList'), cards = []; if (buildDuels.io) buildDuels.io.disconnect();
+  const io = buildDuels.io = new IntersectionObserver(E => { for (const e of E) if (e.isIntersecting) { io.unobserve(e.target); const c9 = skinCanvas(duelSkin(e.target._d), 52); c9.style.cssText = 'image-rendering:pixelated'; e.target.replaceChildren(c9); } }, { root: null, rootMargin: '300px' });
+  const addFoe = (D, k) => { const v = (c.foes[D.key] || 0) + k; if (v < 0 || (k > 0 && total() >= DUEL_MAX)) return; if (v) c.foes[D.key] = v; else delete c.foes[D.key]; changed(); };
+  const card = D => {
+    const d = document.createElement('div'), nm = fighterName(D); d.className = 'fighter'; d.title = duelAbout(D); const pic = document.createElement('div'); pic.className = 'fpic'; pic._d = D; io.observe(pic); d.appendChild(pic);
+    const info = document.createElement('div'), rec = G.save.duels[D.key], b9 = document.createElement('b'), s9 = document.createElement('span'); info.className = 'fi'; b9.textContent = nm; if (nm.length > 11) b9.style.fontSize = nm.length > 14 ? '11.5px' : '13px'; s9.textContent = D.tag; info.append(b9, s9); if (rec) { const r9 = document.createElement('span'); r9.className = 'rec'; r9.textContent = rec.w + 'W / ' + rec.l + 'L'; info.append(r9); } d.appendChild(info);
+    const n = document.createElement('output'), st = document.createElement('div'); st.className = 'stp'; const mi = btn('\u2212', '', () => addFoe(D, -1), 'One ' + nm + ' less'), pl = btn('+', '', () => addFoe(D, 1), 'One ' + nm + ' more'); st.append(mi, n, pl); d.appendChild(st);
+    d.addEventListener('click', () => { if (!c.foes[D.key]) addFoe(D, 1); });
+    cards.push(() => { const v = c.foes[D.key] || 0; n.textContent = v; d.classList.toggle('on', v > 0); mi.disabled = !v; pl.disabled = total() >= DUEL_MAX; }); return d;
+  };
+  const list = () => {
+    host.innerHTML = ''; cards.length = 0; const L = DUELS.filter(D => duelOpen(D) && duelShown(D));
+    for (let lv = 5; lv; lv--) { const Q = L.filter(D => D.lv === lv); if (!Q.length) continue; const h = document.createElement('h4'), k = OWN_KIT[lv]; h.textContent = LEVELS[lv] + ' (' + Q.length + ')'; const m = document.createElement('span'); m.textContent = (k.totems ? k.totems + (k.totems > 1 ? ' totems' : ' totem') : 'no totem') + ', ' + k.gaps + ' apples' + (k.boxes ? ', ' + k.boxes + (k.boxes > 1 ? ' restocks' : ' restock') : ''); h.append(m); host.append(h); const g = document.createElement('div'); g.className = 'fighters'; Q.forEach(D => g.append(card(D))); host.append(g); }
+    if (!L.length) { const e = document.createElement('p'); e.className = 'sub'; e.textContent = 'Nobody fits. Change the filters.'; host.append(e); } cards.forEach(f => f());
+  };
+  const bar = $('dFilt'); bar.innerHTML = ''; const inp = document.createElement('input'); inp.type = 'search'; inp.placeholder = 'Search a name'; inp.setAttribute('aria-label', 'Search a fighter'); inp.value = DF.q; inp.oninput = () => { DF.q = inp.value.trim().toLowerCase(); list(); };
+  const sel = (label, key, opts) => { const s9 = document.createElement('select'); s9.setAttribute('aria-label', label); for (const [v, t] of opts) { const o9 = document.createElement('option'); o9.value = v; o9.textContent = t; s9.append(o9); } s9.value = String(DF[key]); s9.onchange = () => { DF[key] = key === 'lv' ? +s9.value : s9.value; click(); list(); }; bar.append(s9); };
+  bar.append(inp); sel('Difficulty', 'lv', [['0', 'Every difficulty'], ...[5, 4, 3, 2, 1].map(l => [String(l), LEVELS[l]])]); sel('Gear', 'gear', [['', 'Any gear'], ...Object.entries(GEARS)]); sel('Weapon', 'arm', [['', 'Any weapon'], ...Object.entries(ARMG)]);
+  bar.append(btn('Surprise me', 'btn small', () => { const D = duelRandom(DUELS.filter(duelShown)); if (!D) return; c.foes = { [D.key]: 1 }; changed(); }));
+  refresh.push(() => { cards.forEach(f => f()); const q = $('dChosen'); q.innerHTML = ''; for (const D of DUELS) if (c.foes[D.key] && duelOpen(D)) q.append(btn(fighterName(D) + (c.foes[D.key] > 1 ? ' \u00d7' + c.foes[D.key] : '') + '  \u2715', 'btn small', () => { delete c.foes[D.key]; changed(); }, 'Remove ' + fighterName(D))); });
+  list();
+  const locked = DUELS.filter(D => !duelOpen(D)).length, lk = $('duelLocked'); lk.textContent = locked ? locked + ' more fighters unlock as you play the chapters they appear in. ' : '';
+  if (locked) lk.append(btn('Unlock everybody now', 'btn small', () => { G.save.duelAll = true; persist(); click(); buildDuels(); }));
   // rows
   const row = (box, label, hint, el) => { const r = document.createElement('div'), l = document.createElement('div'); r.className = 'dr'; l.className = 'lb'; l.innerHTML = label + (hint ? `<span class="hint">${hint}</span>` : ''); r.append(l, el); box.append(r); };
   const stepper = (box, label, hint, obj, key) => {
-    const V = STEPS[key], st = document.createElement('div'), out = document.createElement('output'), move = k => { const i = V.indexOf(obj[key]) + k; if (i >= 0 && i < V.length) { obj[key] = V[i]; changed(); } };
+    const V = STEPS[key], st = document.createElement('div'), out = document.createElement('output'), move = k => { const i = V.indexOf(obj[key]) + k; if (i >= 0 && i < V.length) { obj[key] = V[i]; if (obj === c.foe) obj.own = false; changed(); } };
     st.className = 'stp'; const a = btn('\u2212', '', () => move(-1), 'Fewer: ' + label), b = btn('+', '', () => move(1), 'More: ' + label); st.append(a, out, b); row(box, label, hint, st);
-    refresh.push(() => { const i = V.indexOf(obj[key]); out.textContent = cnt(obj[key]); a.disabled = i <= 0; b.disabled = i >= V.length - 1; });
+    refresh.push(() => { const i = V.indexOf(obj[key]); out.textContent = obj === c.foe && obj.own ? 'own' : cnt(obj[key]); a.disabled = i <= 0; b.disabled = i >= V.length - 1; });
   };
   const seg = (box, label, hint, obj, key, opts) => {
     const s = document.createElement('div'); s.className = 'seg'; for (const [v, t] of opts) { const b = btn(t, '', () => { obj[key] = v; changed(); }); s.appendChild(b); refresh.push(() => { b.className = obj[key] === v ? 'on' : ''; b.setAttribute('aria-pressed', obj[key] === v); }); }
