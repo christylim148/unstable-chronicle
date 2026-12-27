@@ -110,7 +110,7 @@ items['b:fern'] = tint(tex('block/fern'), GRASS)
 for _n in ('large_fern_bottom', 'large_fern_top'): items['b:' + _n] = tint(tex('block/' + _n), GRASS)
 for _n in ('rose_bush', 'lilac', 'peony'):
     for _h in ('_bottom', '_top'): items['b:' + _n + _h] = tex('block/' + _n + _h)
-for _n in ('deepslate_redstone_ore', 'deepslate_lapis_ore', 'hanging_roots'): items['b:' + _n] = tex('block/' + _n)
+for _n in ('deepslate_redstone_ore', 'deepslate_lapis_ore', 'hanging_roots', 'nether_gold_ore'): items['b:' + _n] = tex('block/' + _n)
 items['b:acacia_leaves'] = tint(tex('block/acacia_leaves'), OAK)
 items['b:birch_leaves'] = tint(tex('block/birch_leaves'), (0x80, 0xA7, 0x55))
 # jungle floor grass (the jungle biome's own green)
