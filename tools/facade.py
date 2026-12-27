@@ -2,11 +2,14 @@
 python3 -I tools/facade.py look|make <refs dir> <specs.json> <out dir> [names...]
 look: groups the colours of the build in the photo and prints them. make: writes the layout, with a block for every group.
 spec: img, box [x0,y0,x1,y1] (0..1), cols, skyp [[x,y],..] points of the sky in the box, tol, cut / keep polygons (0..1 in the box), mirror: axis, from_right, k: groups,
-      map [[r,g,b,"block"],..], tall: stretch"""
+      map [[r,g,b,"block"],..], tall: stretch
+      or pal ["block",..] instead of map: every cell gets the block of this list whose texture is nearest in colour (MCTEX = folder of the block textures);
+      gain [a, b]: light of the photo * a + b first (night pictures), sat: colour * sat, drop: colours [[r,g,b,tol],..] that are not part of the build"""
 import sys, json, os
 import numpy as np
 from PIL import Image, ImageDraw
 from collections import deque
+G_ = (.57, .74, .35); TINT = {'grass_block_top': G_, 'oak_leaves': (.47, .67, .18), 'dark_oak_leaves': (.47, .67, .18), 'jungle_leaves': (.47, .67, .18), 'spruce_leaves': (.38, .6, .38), 'birch_leaves': (.5, .65, .33), 'water_still': (.25, .46, .9)}
 def lab(a):
     a = np.asarray(a, float) / 255; a = np.where(a > 0.04045, ((a + 0.055) / 1.055) ** 2.4, a / 12.92)
     m = np.array([[.4124, .3576, .1805], [.2126, .7152, .0722], [.0193, .1192, .9505]]); x = a @ m.T / np.array([.9505, 1, 1.089]); f = np.where(x > .008856, np.cbrt(np.maximum(x, 1e-9)), 7.787 * x + 16 / 116)
@@ -45,6 +48,10 @@ def main():
             rng = np.random.default_rng(3); k = s.get('k', 12); c = X[rng.choice(len(X), k, False)]
             for _ in range(25): d = ((X[:, None] - c[None]) ** 2).sum(-1).argmin(1); c = np.stack([X[d == i].mean(0) if (d == i).any() else c[i] for i in range(k)])
             rgb = A[M]; L = sorted([(int((d == i).sum()), [int(v) for v in rgb[d == i].mean(0)]) for i in range(k) if (d == i).any()], reverse=True); print(f'{name} {C}x{R} {len(X)}:', ' '.join(f"{round(100 * n / len(X))}%({v[0]},{v[1]},{v[2]})" for n, v in L)); continue
+        if 'pal' in s:
+            a, b = s.get('gain', [1, 0]); K = K.copy(); K[..., 0] = np.clip(K[..., 0] * a + b, 0, 100); K[..., 1:] *= s.get('sat', 1); s['map'] = []
+            for x in s.get('drop', []): M &= np.linalg.norm(lab(A) - lab(np.array(x[:3], float)), axis=-1) > x[3]
+            for n in s['pal']: t = np.asarray(Image.open(os.path.join(os.environ['MCTEX'], n + '.png')).convert('RGBA').crop((0, 0, 16, 16)), float).reshape(-1, 4); t = t[t[:, 3] > 99] if (t[:, 3] > 99).any() else t; v = t[:, :3].mean(0) * TINT.get(n, (1, 1, 1)); s['map'].append([*v, n])
         P = list(dict.fromkeys(m[3] for m in s['map'])); Z = lab(np.array([m[:3] for m in s['map']], float)); I = np.array([P.index(m[3]) for m in s['map']]); D = np.linalg.norm((K[:, :, None] - Z[None, None]) * [s.get('dark', 1), 1.1, 1.1], axis=-1); G = I[D.argmin(-1)]
         if 'X' in P: M &= G != P.index('X')
         for _ in range(2): n = sum(np.roll(M, d, ax).astype(int) for d, ax in ((1, 0), (-1, 0), (1, 1), (-1, 1))); M &= n >= s.get('dust', 1)

@@ -29,8 +29,18 @@ function ground(c0, c1, o) {
   }
   return tops;
 }
+// a tree in the background as it grows in the game: a round crown of several clumps, darker below, branches, roots. It fills only empty cells, and draws no srnd of its own
+const leavesOf = { oak: ['oak_leaves', 'oak_log'], spruce: ['spruce_leaves', 'spruce_log'], birch: ['birch_leaves', 'birch_log'], dark: ['dark_oak_leaves', 'dark_oak_log'], jungle: ['jungle_leaves', 'jungle_log'] };
+function grown(c, r, kind, h) {
+  const [lf, lg] = leavesOf[kind] || leavesOf.oak, q = (a, b, n) => noi(c * 3 + a, r + b, n), put = (x, y, n) => { if (inGrid(x, y) && !W.grid[idx(x, y)] && !W.bg[idx(x, y)]) setB(x, y, n, 'bg'); };
+  if (kind === 'spruce') { h += 4 + q(1, 2, 5); for (let i = 1; i <= h; i++) setB(c, r + i, lg, 'bg'); const n = h - 2; for (let i = 0; i < n; i++) { const y = r + 3 + i, k = n - i, w = Math.max(k < 3 ? 0 : 1, Math.min(4, Math.round(k / 2.6)) - (i % 2)); for (let d = -w; d <= w; d++) if (d && !(Math.abs(d) === w && w > 1 && q(d, i, 5) === 0)) put(c + d, y, lf); } put(c, r + h + 1, lf); return; }
+  h += 1 + q(1, 2, 3); for (let i = 1; i <= h; i++) setB(c, r + i, lg, 'bg'); const w = kind === 'birch' ? 2 : 3, L = [[0, h + 1, w, 2.1], [-2 + q(3, 1, 2), h, w - .6, 1.7], [2 - q(4, 1, 2), h - (q(5, 1, 2)), w - .6, 1.7]]; if (h > 7) L.push([q(6, 1, 3) - 1, h + 2, w - .8, 1.6]);
+  if (h > 6 && kind !== 'birch') { const d = q(7, 1, 2) ? 1 : -1; put(c + d, r + h - 3, lg); put(c + 2 * d, r + h - 2, lg); L.push([3 * d, h - 2, 1.8, 1.3]); }
+  for (const [x0, y0, rw, rh] of L) for (let x = -4; x <= 4; x++) for (let y = -3; y <= 3; y++) if ((x / (rw + .35)) ** 2 + (y / (rh + .2)) ** 2 <= 1 && !((x / rw) ** 2 + (y / rh) ** 2 > .8 && noi(c + x + x0, r + y + y0, 6) === 0)) put(c + x0 + x, r + y0 + y, lf);
+}
 function tree(c, r, kind, layer) {
   const log = kind === 'spruce' ? 'spruce_log' : 'oak_log', leaf = kind === 'spruce' ? 'spruce_leaves' : 'oak_leaves', h = sInt(4, kind === 'spruce' ? 8 : 6);
+  if ((!layer || layer === 'bg') && !/70$/.test(W.kind)) return grown(c, r, kind, h);
   for (let i = 1; i <= h; i++) setB(c, r + i, log, layer || 'bg');
   if (kind === 'spruce') { for (let i = 0; i < h - 1; i++) { const w = Math.max(0, Math.floor((h - i) / 2.5)); for (let d = -w; d <= w; d++) if (d) setB(c + d, r + h - i + 1 - 2, leaf, layer || 'bg'); } setB(c, r + h + 1, leaf, layer || 'bg'); }
   else for (let dc = -2; dc <= 2; dc++) for (let dr = -1; dr <= 1; dr++) if (Math.abs(dc) + Math.abs(dr) < 4) setB(c + dc, r + h + dr, leaf, layer || 'bg');

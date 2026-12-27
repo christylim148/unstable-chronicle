@@ -103,18 +103,18 @@ function openSky(g) {
 // p: how much it moves, hz, a: haze, tile: continue it mirrored to both sides, up }]
 const MARKS = {}, markCv = new Map(); let markDone = false;
 const mark = (names, id, o) => { for (const n of names.split(' ')) MARKS[n] = [id, o || {}]; };
-function layoutCv(id, hz, a) {
-  const key = id + hz + a; if (markCv.has(key)) { const q = markCv.get(key); markCv.delete(key); markCv.set(key, q); return q; }
+function layoutCv(id, hz, a, rag) {
+  const key = id + hz + a + (rag || 0); if (markCv.has(key)) { const q = markCv.get(key); markCv.delete(key); markCv.set(key, q); return q; }
   const [w, h, pal, cells] = window.__A.fac[id], T = 8, cv = document.createElement('canvas'); cv.width = w * T; cv.height = h * T; const g = cv.getContext('2d'); g.imageSmoothingEnabled = false;
   // each block once at 8 x 8 (an average of the texture, so that nothing flickers), then copied
   const L = pal.map(n => { const m = R.map['b:' + n]; if (!m) return null; const c = document.createElement('canvas'); c.width = c.height = T; const x = c.getContext('2d'); x.imageSmoothingEnabled = true; x.imageSmoothingQuality = 'high'; x.drawImage(R.atlas, m[0], m[1], m[2], m[3], 0, 0, T, T); return c; });
-  for (let i = 0; i < cells.length; i++) { const ch = cells.charCodeAt(i); if (ch === 46) continue; const c = L[ch > 96 ? ch - 97 : ch - 39]; if (c) g.drawImage(c, (i % w) * T, (i / w | 0) * T); }
+  for (let i = 0; i < cells.length; i++) { const ch = cells.charCodeAt(i); if (ch === 46) continue; const c = L[ch > 96 ? ch - 97 : ch - 39]; if (rag) { const x = i % w, d = Math.min(x, w - 1 - x) + noi(x >> 1, 3, 3), y = h - (i / w | 0); if (d < rag && y > h * Math.sin(d / rag * Math.PI / 2) + noi(x >> 1, 7, 4) - 2) continue; } if (c) g.drawImage(c, (i % w) * T, (i / w | 0) * T); }
   if (a) { g.globalCompositeOperation = 'source-atop'; g.fillStyle = rgbA(hz, a); g.fillRect(0, 0, cv.width, cv.height); }
   const out = { cv, w, h }; markCv.set(key, out); if (markCv.size > 3) markCv.delete(markCv.keys().next().value); return out;
 }
 function drawMark(g) {
   if (markDone) return; markDone = true; const M = MARKS[W.kind]; if (!M || !window.__A.fac[M[0]]) return;
-  const o = M[1], H = HAZF[W.sky] || HAZF.day, q = layoutCv(M[0], o.hz || H[0], o.a == null ? H[2] * 0.8 : o.a), s = R.s, t = T32 * s * (o.z || 0.25), w = q.w * t, h = q.h * t, p = o.p || 0.2, base = SY(rowY(o.y == null ? 25 : o.y));
+  const o = M[1], H = HAZF[W.sky] || HAZF.day, q = layoutCv(M[0], o.hz || H[0], o.a == null ? H[2] * 0.8 : o.a, o.rag), s = R.s, t = T32 * s * (o.z || 0.25), w = q.w * t, h = q.h * t, p = o.p || 0.2, base = SY(rowY(o.y == null ? 25 : o.y));
   const y = R.H / 2 + (base - R.H / 2) * (o.py || 0.82) + (o.dn == null ? 0 : o.dn) * t - h, x = R.W / 2 + (XC(o.c || 120) - G.cam.x) * p * s - w / 2; g.imageSmoothingEnabled = false;
   if (!o.tile) { if (x < R.W && x + w > 0) g.drawImage(q.cv, Math.floor(x), Math.floor(y), Math.ceil(w), Math.ceil(h)); return; }
   const i0 = Math.floor(-x / w); for (let i = i0; x + i * w < R.W; i++) { const xx = Math.floor(x + i * w); if (i & 1) { g.save(); g.translate(xx + Math.ceil(w), 0); g.scale(-1, 1); g.drawImage(q.cv, 0, Math.floor(y), Math.ceil(w) + 1, Math.ceil(h)); g.restore(); } else g.drawImage(q.cv, xx, Math.floor(y), Math.ceil(w) + 1, Math.ceil(h)); }
