@@ -5,7 +5,7 @@ A 2D story-mode fan game about the Unstable SMP. Live: https://uustorymode2d.net
 - `src/` game code, joined in name order by `build.py`
 - `library/` the 3D library (main menu), `library/PLAN.md` history and working notes, `library/BUILDS.md` builds against the real pictures
 - `flame/` research for the FlameFrags episodes
-- `assets/` skins, covers, sounds; `site/` the last published page, playable as it is
+- `assets/` skins, covers, sounds; `site/` an older published page in one file, playable as it is; `build.py` writes the current website to `dist/web`
 - `tools/testkit/` scripts for checking, testing and publishing. They expect to be in `/tmp/t`
 
 To build again you also need the vanilla textures (`minecraft_26.3_textures.zip`, unpacked to `/tmp/mc_tex`); they are not in this repository.

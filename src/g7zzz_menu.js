@@ -310,15 +310,42 @@ function xpBar(f) { const d = document.createElement('div'); d.className = 'xp';
 function shelfEdges() { const s = document.getElementById('epPick'), side = s.scrollWidth > s.clientWidth + 4; document.getElementById('epL').classList.toggle('on', side && s.scrollLeft > 8); document.getElementById('epR').classList.toggle('on', side && s.scrollLeft < s.scrollWidth - s.clientWidth - 8); }
 { const s = document.getElementById('epPick'); s.addEventListener('scroll', shelfEdges, { passive: true }); window.addEventListener('resize', shelfEdges); s.addEventListener('wheel', e => { if (s.scrollWidth <= s.clientWidth + 4 || Math.abs(e.deltaX) > Math.abs(e.deltaY)) return; const b = s.scrollLeft; s.scrollLeft += e.deltaY; if (s.scrollLeft !== b) e.preventDefault(); }, { passive: false });
   for (const [id, k] of [['epL', -1], ['epR', 1]]) document.getElementById(id).onclick = () => { s.scrollBy({ left: k * s.clientWidth * 0.75, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); SFX.play('click', { vol: 0.5 }); }; }
+// the numbers of an episode in words, as the library prints them
+const EP_MON = 'January February March April May June July August September October November December'.split(' ');
+const epDay = s => { const m = /^(\d+)-(\d+)-(\d+)/.exec(s || ''); return m ? +m[3] + ' ' + EP_MON[m[2] - 1] + ' ' + m[1] : ''; };
+const epGroup = n => String(n).replace(/\B(?=(\d{3})+$)/g, ','), epAbout = n => epGroup(Number(n.toPrecision(3))), epMillions = n => n >= 999500 ? (n / 1e6).toFixed(n >= 99.95e6 ? 0 : 1).replace(/\.0$/, '') + ' million' : epAbout(n);
+const epLength = (s, ap) => { const m = Math.max(1, Math.round(s / 60)), h = Math.floor(m / 60), r = m % 60, pl = (n, w) => n + ' ' + w + (n === 1 ? '' : 's'); return (ap ? 'about ' : '') + (h ? pl(h, 'hour') + (r ? ' ' + pl(r, 'minute') : '') : pl(m, 'minute')); };
+const epSeries = ff => EPISODES.filter(e => !!e.ff === !!ff);
+// who the shelf belongs to: every finished chapter counts one, every finished episode three more, five of them make a level (as in the library)
+function epHead(host) {
+  const E = EP(), h = document.getElementById(host); h.innerHTML = '';
+  for (const ff of [false, true]) {
+    const L = epSeries(ff), b = document.createElement('button'), on = !!E.ff === ff; b.type = 'button'; b.className = 'btn small' + (on ? ' on' : ''); b.textContent = (ff ? 'FlameFrags' : 'Wemmbu') + ', ' + L.length + ' episodes'; b.setAttribute('aria-pressed', on);
+    b.onclick = () => { SFX.play('click', { vol: 0.5 }); if (on) return; const to = L.find(e => epOpen(e) && !epFull(e)) || L[0]; selectEpisode(to.id); if (overlayOpen('chapters')) buildChapters(); if (G.mode === 'menu') enterMenu(); const n = document.querySelector('#' + host + ' .on'); if (n) n.focus(); }; h.appendChild(b);
+    if (on) { const full = L.filter(epFull).length, p = L.reduce((a, e) => a + epDone(e), 0) + 3 * full, s = document.createElement('span'); s.className = 'lv'; s.textContent = 'Level ' + (1 + Math.floor(p / 5)) + '. ' + full + ' of ' + L.length + ' episodes finished'; h._lv = s; }
+  }
+  h.appendChild(h._lv);
+}
+function epInfo() {
+  const E = EP(), h = document.getElementById('epInfo'), I = EP_INFO[E.id], v = ((window.__A || {}).eps || {})[E.id] || {}; h.innerHTML = '';
+  const add = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; e.textContent = x; h.appendChild(e); return e; };
+  add('b', '', (epSeries(E.ff).indexOf(E) + 1) + '. ' + E.title); if (I.what) add('p', '', I.what);
+  const q = ['Released ' + (epDay(v.date) || I.date)]; if (v.s) q.push('the video lasts ' + epLength(v.s, v.ap)); if (v.v) q.push('watched ' + epMillions(v.v) + ' times' + (v.l ? ' and liked by ' + epAbout(v.l) + ' people' : '') + ' (as listed on ' + epDay(v.asOf) + ')');
+  add('p', 'i2', q.join('; ') + '.'); const r = []; if (v.w && v.w.length) r.push('With ' + v.w.join(', ') + '.'); if (v.dw) r.push('To play: ' + v.dw.toLowerCase() + ', about ' + v.m + ' minutes the first time.'); if (v.now) r.push('The video is now called “' + v.now + '”.'); if (r.length) add('p', 'i2', r.join(' '));
+  if (v.yt) { const p = add('p', 'i2', ''), a = document.createElement('a'); a.className = 'yt'; a.href = 'https://youtu.be/' + v.yt; a.target = '_blank'; a.rel = 'noopener'; a.textContent = 'Watch the video on YouTube'; p.appendChild(a); }
+}
+// a card's picture is only fetched when the card comes into view
+const cardSeen = 'IntersectionObserver' in window ? new IntersectionObserver(L => { for (const q of L) if (q.isIntersecting) { q.target.classList.add('in'); cardSeen.unobserve(q.target); } }, { rootMargin: '200px' }) : null;
 function showEpisodeText() {
   const E = EP(); document.documentElement.setAttribute('data-ep', E.id); drawCredits();
-  const shelf = document.getElementById('epPick'); shelf.innerHTML = '';
-  for (const e of EPISODES) {
+  const shelf = document.getElementById('epPick'); shelf.innerHTML = ''; if (cardSeen) cardSeen.disconnect();
+  epSeries(E.ff).forEach((e, i) => {
     const b = document.createElement('button'), n = epDone(e), I = EP_INFO[e.id]; const lk = !epOpen(e); b.className = 'ep' + (e === E ? ' on' : '') + (lk ? ' lk' : ''); if (lk) b.setAttribute('aria-disabled', 'true'); b.dataset.act = 'episode'; b.dataset.ep = e.id; b.setAttribute('aria-pressed', e === E);
-    b.innerHTML = `<span class="nm">${e.title}</span><span class="dt">${e.tab}, ${I.date}. ${lk ? 'Locked. Finish ' + epBefore(e).tab + ' first' : n ? n + ' of ' + e.list.length + ' chapters done' : e.list.length + ' chapters'}</span>`; b.appendChild(xpBar(n / e.list.length)); shelf.appendChild(b);
-  }
+    b.innerHTML = `<span class="nm">${e.title}</span><span class="dt">Episode ${i + 1}, ${I.date}. ${lk ? 'Locked. Finish ' + epBefore(e).tab + ' first' : n ? n + ' of ' + e.list.length + ' chapters done' : e.list.length + ' chapters'}</span>`; b.appendChild(xpBar(n / e.list.length)); shelf.appendChild(b); if (cardSeen) cardSeen.observe(b); else b.classList.add('in');
+  });
   { const on = shelf.querySelector('.ep.on'); if (on && shelf.scrollWidth > shelf.clientWidth + 4) shelf.scrollLeft = Math.max(0, on.offsetLeft - (shelf.clientWidth - on.offsetWidth) / 2); shelfEdges(); }
-  for (const host of ['epTabs', 'epTabs2']) { const h = document.getElementById(host); h.innerHTML = ''; for (const e of EPISODES) { const b = document.createElement('button'); const lk = !epOpen(e); b.className = 'btn small' + (e === E ? ' on' : '') + (lk ? ' lk' : ''); if (lk) b.setAttribute('aria-disabled', 'true'); b.dataset.act = 'episode'; b.dataset.ep = e.id; b.setAttribute('aria-pressed', e === E); b.textContent = e.tab; b.title = lk ? epLockText(e) : e.title; h.appendChild(b); } }
+  epHead('epHead'); epHead('epHead2'); epInfo();
+  for (const [host, L] of [['epTabs', epSeries(E.ff)], ['epTabs2', EPISODES]]) { const h = document.getElementById(host); h.innerHTML = ''; L.forEach((e, i) => { const b = document.createElement('button'); const lk = !epOpen(e); b.className = 'btn small' + (e === E ? ' on' : '') + (lk ? ' lk' : ''); if (lk) b.setAttribute('aria-disabled', 'true'); b.dataset.act = 'episode'; b.dataset.ep = e.id; b.setAttribute('aria-pressed', e === E); b.textContent = host === 'epTabs' ? i + 1 : e.tab; b.setAttribute('aria-label', (host === 'epTabs' ? 'Episode ' + (i + 1) : e.tab) + ': ' + e.title + (lk ? ', locked' : '')); b.title = lk ? epLockText(e) : e.title; h.appendChild(b); }); }
   document.querySelectorAll('#credits [data-ep], #ending [data-ep]').forEach(d => { if (d.tagName === 'DIV') d.style.display = d.dataset.ep === E.id ? '' : 'none'; });
   document.getElementById('epWhat').textContent = EP_INFO[E.id].what; drawLogo();
 }

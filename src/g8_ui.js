@@ -215,7 +215,7 @@ function menuTick() {
 function toMenu() { if (LIB.ok) { const b = LIB.back; LIB.back = null; libShow(b); return; } closeAllOverlays(); dlgClose(); enterMenu(); setTitleLabels(); openOverlay('title', true); }
 function selectEpisode(id) { G.save.ep = id; CHAPTERS = EP().list; persist(); setTitleLabels(); }
 function setTitleLabels() {
-  showEpisodeText();
+  showEpisodeText(); paintSound(); document.getElementById('ttLib').style.display = window.__canLib ? '' : 'none';
   const b = document.getElementById('btnContinue'), u = clamp(prog().unlocked, 1, CHAPTERS.length);
   const allDone = CHAPTERS.every(c => G.save.done[c.id]);
   b.textContent = allDone ? 'Play the story again' : u === 1 && !G.save.done[CHAPTERS[0].id] ? 'Start the story' : 'Continue with chapter ' + u + ': ' + CHAPTERS[u - 1].title;
@@ -260,7 +260,7 @@ function tick() {
   if (!fightOn()) for (const p of G.players) p.key = {};
   for (const p of G.players) if (!p.gone) physics(p);
   separate();
-  for (const p of G.players) if (!p.gone) actions(p);
+  for (const p of G.players) if (!p.gone) { if (VS.live && p.remote) vsAct(p); else actions(p); }
   updateProj(); if (G.icarts.length) cartsTick(); updateItems(); updateStrikes(); updateWebs(); ep30Tick(); ep3Tick();
   for (const sh of G.ships || []) { if (sh.follow && G.hero) sh.tx = G.hero.x + sh.off; if (sh.tx != null) sh.x += clamp(sh.tx - sh.x, -sh.sp, sh.sp); if (sh.glow > 0) sh.glow--; }
   for (const p of G.players) { if (!p.gone) { voidCheck(p); timers(p); } p.prev = p.key; if (p.hitFlash > 0) p.hitFlash--; }
@@ -271,7 +271,17 @@ function tick() {
 }
 let last = 0, acc = 0, fpsT = 0, fpsN = 0;
 const STEP = 1 / CFG.TPS;
+// The picture behind the simple menu stands still: it is drawn a few times after it changes, and then the page rests.
+// (The library has a loop of its own, and a game being played is drawn as always.)
+let stillN = 0;
+const menuRests = () => G.mode === 'menu' && !LIB.on && !VS.live;
+function restFrame(t) {
+  last = t / 1000; acc = 0; setTimeout(() => requestAnimationFrame(frame), 125); MUSIC.update(8); SFX.update(); updateTouchVis();
+  if (G.menuT === 0) { for (let i = 0; i < 90; i++) { G.tick++; menuTick(); } stillN = 8; document.getElementById('fps').style.display = 'none'; }
+  if (stillN > 0 && G.players.length) { stillN--; drawWorld(1); }
+}
 function frame(t) {
+  if (menuRests()) { restFrame(t); return; }
   requestAnimationFrame(frame);
   const now = t / 1000; let dt = now - last; last = now;
   if (dt > 0.25) dt = 0.25;
@@ -303,6 +313,7 @@ function openOverlay(id, replace) {
   if (id === 'duels') buildDuels();
   if (id === 'settings') buildSettings();
   if (id === 'keys') buildKeys();
+  if (id === 'books') buildBooks();
   if (id === 'pause') paintSound(); if (id === 'how') buildHow();
   if (id === 'result') el.classList.toggle('win', G.mode === 'result' && !!(G.match && G.match.score[0] > G.match.score[1]));
   if (id === 'result') document.getElementById('resSetup').style.display = G.lastKind === 'duel' ? '' : 'none';
@@ -326,10 +337,11 @@ document.addEventListener('click', e => {
   else if (a === 'episode') { if (G.save.ep !== b.dataset.ep) { selectEpisode(b.dataset.ep); if (overlayOpen('chapters')) buildChapters(); if (G.mode === 'menu') enterMenu(); const nb = document.querySelector('.ov.show [data-act="episode"].on'); if (nb) nb.focus(); } }
   else if (a === 'continue') startStory();
   else if (a === 'nextep') { const e = epAfter(EP()); if (e && epOpen(e)) { selectEpisode(e.id); closeAllOverlays(); startStory(); } }
-  else if (['chapters', 'duels', 'how', 'settings', 'keys', 'credits'].includes(a)) openOverlay(a);
+  else if (['chapters', 'duels', 'books', 'how', 'settings', 'keys', 'credits'].includes(a)) openOverlay(a);
   else if (a === 'back') backOverlay();
   else if (a === 'friend') vsView(NET.on ? VS.view : 'home');
   else if (a === 'mute') soundOn(!!G.settings.mute);
+  else if (a === 'library') switchMenu('library');
   else if (a === 'resume') resumeGame();
   else if (a === 'restart' || a === 'retry') retry();
   else if (a === 'menu') toMenu();
@@ -361,6 +373,7 @@ const SETTINGS_UI = [
     ['shake', 'Screen shake', '', [['off', 'Off'], ['low', 'Low'], ['on', 'On']]],
     ['theme', 'Menu theme', '', [['auto', 'Auto'], ['light', 'Light'], ['dark', 'Dark']]],
     ['fps', 'Show FPS', '', [[false, 'Off'], [true, 'On']]],
+    ['menuKind', 'Main menu', 'Simple opens quickly and is easy on the computer. Switching loads the page again, your progress stays.', [['simple', 'Simple'], ['library', 'Library']]],
   ]],
   ['Particles', [
     ['pTotem', 'Totem pop', '', 'lvl'], ['pHit', 'Hits, crits and pearls', '', 'lvl'], ['pWind', 'Wind bursts', '', 'lvl'],
@@ -374,6 +387,7 @@ function buildSettings() {
   const body = document.getElementById('setBody'); body.innerHTML = '';
   const grid = document.createElement('div'); grid.className = 'set';
   for (const [key, label, hint, opts] of SETTINGS_UI[setTab][1]) {
+    if (key === 'menuKind' && !(window.__canLib && (G.mode === 'menu' || LIB.on))) continue;   // not in the middle of a level
     const l = document.createElement('label'); l.innerHTML = label + (hint ? `<span class="hint">${hint}</span>` : ''); grid.appendChild(l);
     if (opts === 'range') {
       const r = document.createElement('input'); r.type = 'range'; r.min = 0; r.max = 1; r.step = 0.05; r.value = G.settings[key];
@@ -384,8 +398,8 @@ function buildSettings() {
     const list = opts === 'lvl' ? [['off', 'Off'], ['min', 'Minimal'], ['full', 'Full']] : opts;
     const seg = document.createElement('div'); seg.className = 'seg';
     for (const [v, t] of list) {
-      const b = document.createElement('button'); b.textContent = t; if (G.settings[key] === v) b.className = 'on';
-      b.onclick = () => { G.settings[key] = v; persist(); if (key === 'mute') soundOn(!v); applyTheme(); SFX.play('click', { vol: 0.5 }); buildSettings(); };
+      const b = document.createElement('button'); b.textContent = t; if ((key === 'menuKind' ? LIB.on ? 'library' : 'simple' : G.settings[key]) === v) b.className = 'on';
+      b.onclick = () => { if (key === 'menuKind') { if (b.className !== 'on') switchMenu(v); return; } G.settings[key] = v; persist(); if (key === 'mute') soundOn(!v); applyTheme(); SFX.play('click', { vol: 0.5 }); buildSettings(); };
       seg.appendChild(b);
     }
     grid.appendChild(seg);
@@ -432,6 +446,11 @@ document.getElementById('kbReset').onclick = () => { G.keys = Object.assign({}, 
 
 // ===== BOOT =====
 function loadImage(src) { return new Promise(res => { if (!src) return res(null); const i = new Image(); i.onload = () => res(i); i.onerror = () => res(null); i.src = src; }); }
+// sounds: a few at a time, the click first; wait: a pause in between, so nobody notices the work
+async function unpackSounds(many, wait, on) {
+  const S = window.__A && window.__A.snd; if (!S) return; const L = Object.keys(S).sort((a, b) => (b === 'click') - (a === 'click'));
+  for (let i = 0; i < L.length; i += many) { await Promise.all(L.slice(i, i + many).map(k => SFX.decode(k, S[k]).then(() => { delete S[k]; }))); if (on) on(Math.min(1, (i + many) / L.length)); if (wait) await new Promise(r => setTimeout(r, wait)); }
+}
 async function boot() {
   loadSave(); applyTheme();
   R.cv = document.getElementById('game'); R.g = R.cv.getContext('2d');
@@ -453,10 +472,8 @@ async function boot() {
   jobs.push(['Sky', () => loadImage(A.portalTex).then(i => { R.portalTex = i; })]);
   for (const k in A.skins) jobs.push(['Player skins', () => loadImage(A.skins[k].d).then(i => { raw[k] = i; })]);
   for (const k in A.equip) jobs.push(['Armor', () => loadImage(A.equip[k]).then(i => { R.equip[k] = i; })]);
-  for (const k in A.snd) jobs.push(['Sounds', () => SFX.decode(k, A.snd[k])]);
-  const bar = document.getElementById('bootBar'), pct = document.getElementById('bootPct'), st = document.getElementById('bootStage');
   let done = 0;
-  const upd = label => { const f = done / jobs.length; if (window.__lp) window.__lp(3, f * .5); bar.style.width = (f * 100).toFixed(1) + '%'; bar.style.setProperty('--w', f > 0 ? (100 / f).toFixed(1) + '%' : '100%'); pct.textContent = Math.round(f * 100) + '%'; st.textContent = label; };
+  const upd = label => { const f = done / jobs.length; window.__bar(window.__FILES ? .85 + .15 * f : f, label); };
   upd('Loading');
   for (let i = 0; i < jobs.length; i += 6) await Promise.all(jobs.slice(i, i + 6).map(j => Promise.resolve().then(j[1]).catch(() => {}).then(() => { done++; upd(j[0]); })));
   // player sprites from the real skins, plus armoured variants for NULL and the bandits
@@ -477,16 +494,18 @@ async function boot() {
     const m = i % 2 ? 'chainmail' : 'iron';
     R.skins['bandit_' + n] = buildSprite(img, false, { tex: E[m], legs: E[m + '_legs'], chest: true, legsOn: i % 3 !== 0, boots: true, helmet: i % 2 === 0 });
   });
-  resize(); window.addEventListener('resize', () => { resize(); if (overlayOpen('chapters')) buildChapters(); });
+  resize(); window.addEventListener('resize', () => { resize(); stillN = 3; if (overlayOpen('chapters')) buildChapters(); });
   try { await Promise.all([document.fonts.load('16px UPix'), document.fonts.load('500 16px Rubik')]); } catch (e) { /* the fallback fonts are fine */ }
   buildTouch(); layoutTouch(); paintTouchIcons();
   if (('ontouchstart' in window || navigator.maxTouchPoints > 0) && window.matchMedia && matchMedia('(pointer: coarse)').matches) G.touch = true;
-  st.textContent = 'Ready'; bar.style.width = '100%'; bar.style.setProperty('--w', '100%'); pct.textContent = '100%';
-  await new Promise(r => setTimeout(r, 120));
-  const lib = libCan(); if (lib) LIB.on = true; else { document.documentElement.classList.remove('lib0'); const l = document.querySelector('.lib-load'); if (l) l.remove(); }
+  window.__bar(1, 'Ready');
+  // the library waits for its own files and for all sounds; the simple menu opens now and the sounds come after it
+  let lib = false;
+  if (await window.__pick === 'library') { const got = await Promise.all([needPart('lib'), needPart('snd')]); await unpackSounds(6, 0, f => window.__lp(3, f * .5)); lib = got[0] && libCan(); }
+  if (lib) LIB.on = true; else { document.documentElement.classList.remove('lib0'); const l = document.querySelector('.lib-load'); if (l) l.remove(); }
   document.getElementById('boot').style.display = 'none';
   enterMenu();
-  if (lib) libStart(); else openOverlay('title', true);
+  if (lib) libStart(); else { openOverlay('title', true); needPart('snd').then(() => unpackSounds(4, 60)); }
   requestAnimationFrame(t => { last = t / 1000; requestAnimationFrame(frame); });
 }
 // test hooks

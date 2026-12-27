@@ -131,6 +131,22 @@ html.lib0 .lib-load .lib-line{position:relative;display:flex;gap:clamp(6px,.8vw,
 html.lib0 .lib-load .lib-line>i{position:relative;left:auto;top:auto;flex:1;width:auto;height:100%;overflow:hidden;border-radius:2px;background:rgba(248,239,221,.20);box-shadow:none;transition:none}
 html.lib0 .lib-load .lib-line>i>b{position:absolute;inset:0;border-radius:2px;background:#f3d9a4;transform:scaleX(0);transform-origin:0 50%;transition:transform .55s ease-out;will-change:transform}
 @media (prefers-reduced-motion:reduce){html.lib0 .lib-load .pic::before,html.lib0 .lib-load .pic::after{transition:none}}
+/* which menu: two pictures side by side, each one a button */
+#pick{position:fixed;inset:0;z-index:90;display:flex;flex-direction:column;background:#120c10;color:#f6eee4}#pick[hidden]{display:none}
+#pick .pkh{flex:none;padding:max(20px,env(safe-area-inset-top)) max(4vw,20px) 18px;display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 26px}
+#pick h1{margin:0;font:600 clamp(24px,2.7vw,34px)/1.15 var(--txt)}#pick .pkh p{margin:0;font:400 clamp(16px,1.35vw,18px)/1.45 var(--txt);color:#d3c6bd}
+#pick .pks{flex:1;min-height:0;display:grid;grid-template-columns:1fr 1fr}
+.pk{appearance:none;position:relative;display:flex;align-items:flex-end;min-width:0;min-height:0;margin:0;padding:0;border:0;background:none;color:#fff;text-align:left;cursor:pointer;overflow:hidden}
+.pk .pic{position:absolute;inset:0;background:center/cover no-repeat}.pk.s .pic{background-image:url(/*__PICKS__*/);image-rendering:pixelated}.pk.l .pic{background-image:url(/*__PICKL__*/)}
+.pk .tx{position:relative;display:block;width:100%;padding:90px max(4vw,20px) max(30px,env(safe-area-inset-bottom));font:400 17px/1.5 var(--txt)}
+.pk.s .tx{background:linear-gradient(0deg,rgba(19,9,22,.95) 48%,rgba(19,9,22,0))}.pk.l .tx{background:linear-gradient(0deg,rgba(32,19,11,.95) 48%,rgba(32,19,11,0))}
+.pk b{display:block;margin:0 0 8px;font-weight:400}.pk.s b{font:32px/1.1 var(--pix);text-shadow:3px 3px 0 #3b1a63}.pk.l b{font:400 42px/1 LoadTitle,Georgia,serif;margin-bottom:6px}
+.pk .d{display:block;max-width:44ch}.pk .m,.pk i{display:inline-block;margin:10px 18px 0 0;font-style:normal;font-size:16px;color:#d9cbe6}.pk.l .m,.pk.l i{color:#ead6b4}.pk .m:empty,.pk i:empty{display:none}
+.pk::after{content:"";position:absolute;inset:0;border:6px solid transparent;pointer-events:none}.pk:hover::after{border-color:rgba(255,255,255,.55)}.pk:focus{outline:none}.pk:focus-visible::after{border-color:#fff}
+@media (max-width:640px) and (orientation:portrait){#pick .pks{grid-template-columns:1fr;grid-template-rows:1fr 1fr}.pk .tx{padding:44px 20px 20px;font-size:16px;line-height:1.42}.pk.s b{font-size:24px}.pk.l b{font-size:34px}.pk .m,.pk i{margin-top:6px}}
+@media (max-height:480px){#pick .pkh{padding-top:max(12px,env(safe-area-inset-top));padding-bottom:10px}#pick h1{font-size:22px}#pick .pkh p{font-size:15px}.pk .tx{padding-top:44px;padding-bottom:16px;font-size:16px;line-height:1.4}.pk.s b{font-size:24px;margin-bottom:5px}.pk.l b{font-size:30px}.pk .m,.pk i{margin-top:5px}}
+html.picking #boot{visibility:hidden}
+#boot .barwrap p{margin:0 0 16px;font:400 17px/1.5 var(--txt);max-width:40ch}
 #boot{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:22px;z-index:60;background:#0b0710;color:#f3eef8;padding:24px}
 #boot .word{font:calc(24*var(--u))/1 var(--pix);letter-spacing:calc(1*var(--u));text-shadow:calc(3*var(--u)) calc(3*var(--u)) 0 #4a2378}
 #boot .barwrap{width:min(546px,82vw);text-align:center}
@@ -163,27 +179,30 @@ html[data-theme="light"] .panel{border-image:none;border-color:#fff #555 #555 #f
 .col{display:flex;flex-direction:column;gap:8px}
 /* title screen: the game world is the picture, the menu keeps to the left */
 #title{justify-content:flex-start;align-items:stretch;background:linear-gradient(90deg,rgba(9,4,13,.86) 0,rgba(9,4,13,.62) 34%,rgba(9,4,13,0) 68%),linear-gradient(0deg,rgba(9,4,13,.8) 0,rgba(9,4,13,0) 42%);padding-left:max(4.5vw,env(safe-area-inset-left),16px);padding-right:max(4.5vw,env(safe-area-inset-right),16px)}
-#title .tmain{display:flex;flex-direction:column;width:100%;min-height:0;gap:14px;padding:calc(2.4vh) 0;overflow:auto;scrollbar-width:none}
+#title .tmain{display:flex;flex-direction:column;width:100%;min-height:0;gap:12px;padding:calc(2vh) 0;overflow:auto;scrollbar-width:none}
 #title .tmain::-webkit-scrollbar{display:none}
 #logo{image-rendering:pixelated;width:min(620px,100%);height:auto;display:block;flex:0 0 auto}
 #title .what{color:#f3eef8;margin:0;font-size:16.5px;line-height:1.45;max-width:46ch;text-shadow:0 2px 8px #000}
-#title .menu{display:grid;grid-template-columns:1.35fr 1fr 1fr .85fr;gap:8px;width:min(560px,100%)}
+#title .menu{display:grid;grid-template-columns:repeat(12,1fr);gap:8px;width:min(620px,100%)}#title .menu .btn{min-width:0;padding:0 6px}#title .menu .w5{grid-column:span 5}#title .menu .w4{grid-column:span 4}#title .menu .w3{grid-column:span 3}
 #title .menu .primary{grid-column:1/-1;min-height:54px;font-size:16px}
-#title .menu [data-act="chapters"],#title .menu [data-act="duels"]{grid-column:span 2}
 #title .spring{flex:1 1 0;min-height:4px}
 .eps{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(250px,28.5%);gap:14px;flex:0 0 auto;overflow-x:auto;overflow-y:hidden;padding:5px 4px 12px;margin:-5px 0 -4px;scroll-snap-type:x proximity;scrollbar-width:thin;scrollbar-color:var(--t1) rgba(0,0,0,.4)}
 .eps .ep{scroll-snap-align:start;scroll-margin-left:4px}
 .epwrap{position:relative;flex:0 0 auto;min-width:0}.epgo{appearance:none;position:absolute;top:0;bottom:12px;width:40px;display:none;align-items:center;justify-content:center;border:0;cursor:pointer;color:#fff;font:700 26px/1 var(--px,inherit);text-shadow:2px 2px 0 #000;z-index:3}.epgo.l{left:0;background:linear-gradient(90deg,rgba(5,2,10,.92),rgba(5,2,10,0))}.epgo.r{right:0;background:linear-gradient(270deg,rgba(5,2,10,.92),rgba(5,2,10,0))}.epgo.on{display:flex}.epgo:hover{color:var(--ac)}.epgo:focus-visible{outline:2px solid var(--ac);outline-offset:-3px}
-.ep{appearance:none;position:relative;display:flex;flex-direction:column;justify-content:flex-end;gap:7px;min-height:clamp(112px,21vh,178px);padding:12px 14px;text-align:left;color:#fff;cursor:pointer;border:calc(2*var(--u)) solid #2a2030;
+.ep{appearance:none;position:relative;display:flex;flex-direction:column;justify-content:flex-end;gap:7px;min-height:clamp(104px,17.5vh,178px);padding:12px 14px;text-align:left;color:#fff;cursor:pointer;border:calc(2*var(--u)) solid #2a2030;
   background:linear-gradient(0deg,rgba(8,3,12,.93) 6%,rgba(8,3,12,.55) 46%,rgba(8,3,12,.05) 78%),var(--pic) center/cover;image-rendering:pixelated;box-shadow:0 6px 22px rgba(0,0,0,.5)}
 .ep:hover,.ep:focus-visible{border-color:#8f8598;outline:none}
 .ep.on{border-color:#fff;box-shadow:0 0 0 var(--u) #000,0 0 0 calc(2*var(--u)) var(--ac),0 6px 22px rgba(0,0,0,.5)}
 .ep.lk{filter:grayscale(1) brightness(.68);cursor:not-allowed}.ep.lk .xp{visibility:hidden}.btn.lk{opacity:.45;cursor:not-allowed}
 .ep .nm{font-size:16px;line-height:1.2;text-shadow:2px 2px 0 #000}.ep .dt{font-size:13px;color:#cfc6d8}.ep .xp{height:10px}
 #title .foot{font-size:12.5px;color:#b9aec5;line-height:1.5;margin:0;text-shadow:0 1px 4px #000}
-@media (max-width:480px){#title .menu{grid-template-columns:repeat(4,1fr)}#title .menu [data-act]:not(.primary){grid-column:span 2}}
+@media (max-width:560px){#title .menu .w5,#title .menu .w4,#title .menu .w3{grid-column:span 6}}
+.eps .ep:not(.in){--pic:none}
+.ephead{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;flex:0 0 auto}.ephead .lv{font-size:14.5px;color:#d9cfe2;margin-left:8px}#title .ephead .lv{text-shadow:0 1px 4px #000}.panel .ephead{margin:4px 0 10px}.panel .ephead .lv{color:var(--ink2)}
+.nums .btn{min-width:44px;padding:0 6px}
+.epinfo{margin:0 0 14px;font-size:16px;line-height:1.5;color:var(--ink)}.epinfo b{font:16px/1.3 var(--pix);color:var(--ac);display:block}.epinfo p{margin:3px 0 0;max-width:86ch}.epinfo p.i2{color:var(--ink2);font-size:14.5px}.epinfo a,.panel a.yt{color:var(--ac)}
 @media (max-width:760px){.epwrap .epgo{display:none}.eps{grid-auto-flow:row;grid-auto-columns:auto;grid-template-columns:1fr;gap:9px;overflow:visible}.ep{min-height:78px;padding:9px 12px}#title{background:rgba(9,4,13,.72)}#title .spring{display:none}}
-@media (max-height:520px){#title .tmain{gap:8px;padding:0}#logo{width:min(330px,60vw)}#title .what,#title .foot{display:none}#title .menu{width:min(640px,100%);grid-template-columns:repeat(6,1fr);gap:6px}#title .menu .primary{grid-column:span 6;min-height:44px}#title .menu [data-act="chapters"],#title .menu [data-act="duels"]{grid-column:span 1}#title .menu .btn{padding:0 2px;font-size:16px}
+@media (max-height:520px){#title .tmain{gap:8px;padding:0}#logo{width:min(330px,60vw)}#title .what,#title .foot{display:none}#title .menu{width:100%;grid-template-columns:repeat(5,1fr);gap:6px}#title .menu .primary{grid-column:1/-1;min-height:44px}#title .menu .w5,#title .menu .w4,#title .menu .w3{grid-column:span 1}#title .menu .btn{padding:0 2px;font-size:16px}
   .eps{grid-auto-flow:column;grid-template-columns:none;grid-auto-columns:minmax(190px,30%);gap:8px;overflow-x:auto;overflow-y:hidden}.ep{min-height:92px;padding:7px 9px;gap:4px}.ep .dt{display:none}.ep .nm{font-size:16px}}
 /* chapters: an advancement path and the page of the chosen chapter */
 #chapters .panel{max-width:min(1060px,96vw)}
@@ -226,7 +245,7 @@ input[type=range]:focus-visible{outline:var(--u) solid #fff}
 .mpin{font:17px var(--txt);min-height:46px;padding:8px 12px;background:var(--pbg2);color:var(--ink);border:var(--u) solid var(--line);min-width:0;width:100%;user-select:text;-webkit-user-select:text}.mpin.code{letter-spacing:.14em;text-transform:uppercase;flex:1 1 130px;max-width:200px}
 .mpf{display:block;font-weight:500;font-size:15.5px}.mpf>.mpin{display:block;max-width:340px;margin-top:6px}#mpBox .row{margin:6px 0 0;gap:10px;align-items:center;flex-wrap:wrap}#mpBox{margin-top:16px}#mpBox h3{margin:0 0 6px}#mpBox>h3{margin-top:22px}
 .mptwo{display:grid;grid-template-columns:1fr 1fr;gap:26px 34px;margin:26px 0 20px}.mpfoot{display:flex;justify-content:space-between;align-items:center;gap:12px 20px;margin-top:20px;flex-wrap:wrap}.mpfoot p{margin:0;flex:1 1 200px}
-.mpcode{font:46px/1.2 var(--pix);letter-spacing:.12em;margin:10px 0;color:var(--ac);user-select:text;-webkit-user-select:text}.mpbig{font-size:22px;font-weight:600;margin:0 0 14px}.mperr{color:var(--bad);font-weight:600;margin:0 0 14px}.mpok{color:var(--good);font-weight:600}
+.mpcode{font:46px/1.2 var(--pix);letter-spacing:.12em;margin:10px 0;color:var(--ac);user-select:text;-webkit-user-select:text}.mpbig{font-size:22px;font-weight:600;margin:0 0 14px}.mpexact{border:var(--u) solid var(--line);background:var(--pbg2);padding:12px 16px 14px;margin:0 0 14px}.mpexact p{margin:0 0 12px;max-width:74ch;line-height:1.5}.mperr{color:var(--bad);font-weight:600;margin:0 0 14px}.mpok{color:var(--good);font-weight:600}
 .mpvs{display:grid;grid-template-columns:1fr 1fr;gap:16px 30px}.mpside{display:flex;gap:16px;align-items:center;min-width:0}.mpside>div:last-child{flex:1;min-width:0}.mpside p{margin:6px 0 0}.mppic{height:104px;flex:none}.mpwho{min-height:46px;display:flex;align-items:center}
 .mpkits{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.mpkit{appearance:none;font:inherit;color:var(--ink);text-align:left;display:grid;grid-template-columns:auto 1fr;gap:4px 10px;align-items:center;align-content:start;padding:10px 12px;background:var(--pbg2);border:2px solid var(--line);cursor:pointer}.mpkit small{grid-column:1/3;font-size:13.5px;line-height:1.4;color:var(--ink2)}.mpkit b{font-weight:600}.mpkit.on{border-color:var(--ac);box-shadow:inset 0 0 0 1px var(--ac)}.mpkit.show{cursor:default;max-width:380px}.mpkit:focus-visible{outline:2px solid var(--ac);outline-offset:3px}.mpic{display:flex;gap:2px}.mpic canvas{width:28px;height:28px;image-rendering:pixelated}
 .mpopt{display:grid;grid-template-columns:1fr 1fr;gap:10px 30px;margin-top:18px}
@@ -250,6 +269,44 @@ html[data-theme="light"] .fighter{border-color:#fff #555 #555 #fff}
 @media (pointer:coarse){.stp button{width:42px;height:42px}}
 @media (max-width:480px){.dfoot #dSum{flex-basis:100%}.dfoot .btn{flex:1}}
 @media (max-height:480px){.dfoot{padding:7px 22px}.dfoot .btn{min-height:40px}#duels .panel{padding-top:12px}#duels h2+.sub{display:none}#duels h3{margin-top:8px}}
+/* people, places and things: a list with a search, and one plain page for every entry. Only #bkBox scrolls; the title and Back stay where they are */
+#books .panel{display:flex;flex-direction:column;height:100%;overflow:hidden}#books h2,#books .row.end{flex:0 0 auto}#books .row.end{margin-top:0;padding-top:12px;border-top:1px solid var(--line)}
+#bkBox{position:relative;overflow-wrap:break-word;flex:1 1 auto;min-height:0;overflow:auto;overscroll-behavior:contain;padding-right:6px;font-size:16px;line-height:1.5;}
+#bkBox::-webkit-scrollbar{width:12px}#bkBox::-webkit-scrollbar-track{background:var(--slot)}#bkBox::-webkit-scrollbar-thumb{background:#8b8b8b;border:2px solid;border-color:#e0e0e0 #555 #555 #e0e0e0}
+#bkBox [hidden]{display:none}#bkBox p,#bkBox ul,#bkBox dl,#bkBox dd,#bkBox figure,#bkBox blockquote{margin:0;padding:0}#bkBox ul{list-style:none}
+#bkBox .bkmsg{padding:18px 0 14px;color:var(--ink2)}
+.bkbar{position:sticky;top:0;z-index:1;display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;padding:4px 0 12px;background:var(--pbg)}.bkbar .row{gap:6px}.bkbar .btn span{color:inherit;opacity:.8}
+.bkbar input{font:16px var(--txt);min-height:44px;padding:6px 10px;background:var(--pbg2);color:var(--ink);border:var(--u) solid var(--line);border-radius:0;min-width:0;flex:1 1 190px;user-select:text;-webkit-user-select:text}.bkbar input::placeholder{color:var(--ink2);opacity:1}
+.bkbar input:focus-visible,.bklist button:focus-visible,.bkeps button:focus-visible{outline:2px solid var(--ac);outline-offset:-2px}.bkbar .seg button{min-height:40px}
+.bklist{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,290px),1fr));gap:8px}.bklist li{display:flex;min-width:0}
+.bklist button{appearance:none;flex:1;min-width:0;display:flex;gap:12px;align-items:flex-start;padding:9px 11px;text-align:left;cursor:pointer;background:var(--pbg2);color:var(--ink);border:var(--u) solid var(--line);border-radius:0}.bklist button:hover{border-color:var(--ac)}
+.bklist button>span:last-child{min-width:0}.bklist b{display:block;font-weight:600;font-size:17px;line-height:1.3;overflow-wrap:anywhere}.bklist b+span{display:block;line-height:1.35;color:var(--ink2)}
+.bkface{flex:0 0 auto;width:40px;height:40px;margin-top:2px;background:var(--slot)}.bkface canvas{display:block;width:100%;height:100%;image-rendering:pixelated}
+.bkhead{position:sticky;top:0;z-index:1;padding:4px 0 10px;background:var(--pbg)}.bkfoot{display:none;padding:20px 0 4px}
+.bkpage article{display:grid;grid-template-columns:minmax(0,1fr) 270px;grid-template-rows:auto 1fr;gap:0 40px;align-items:start}.bkpage article.bk-places,.bkpage article.bk-items{grid-template-columns:minmax(0,1fr) 420px}
+.bkpage header{padding-top:6px}.bkpage aside{grid-column:2;grid-row:1/3;padding-top:10px}.bkpage header,.bkmain{max-width:560px;min-width:0;font-size:17px}
+#bkBox h3{margin:0 0 8px;font-size:32px;line-height:1.1;color:var(--ink);outline:none;overflow-wrap:anywhere}#bkBox .bkkind{margin-bottom:8px}#bkBox .bktag{font-size:19px;line-height:1.45}
+#bkBox h4{margin:30px 0 12px;padding-bottom:7px;border-bottom:var(--u) solid var(--line);font:400 20px/1.2 var(--pix);color:var(--ac)}#bkBox h5{margin:0 0 6px;font:600 17px/1.3 var(--txt)}
+#bkBox .bktext{margin-top:16px;line-height:1.6}#bkBox .bklook,#bkBox .bkkind,.bkmain small,.bkd,.bkwhen,.bkpage figcaption,#bkBox .bksrc{color:var(--ink2)}.bkmain small{display:block;font-size:16px}
+.bkfacts{display:grid;grid-template-columns:112px minmax(0,1fr);gap:11px 18px}.bkmain dt{color:var(--ink2)}.bkmain dd{min-width:0}.bknm{font-weight:600;font-size:18px}
+.bkrich{display:flex;gap:4px;padding:6px 0 5px}.bkrich i{width:32px;height:10px;background:var(--slot);border:1px solid var(--ink2)}.bkrich i.on{background:var(--ac);border-color:var(--ac)}
+/* a name or an episode inside the text: as tall as a finger, without pushing the lines apart */
+.bklk{appearance:none;background:none;border:0;border-radius:0;min-height:40px;min-width:40px;margin:-8px 0 -8px -8px;padding:8px;font:inherit;text-align:left;color:var(--ac);text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:3px;cursor:pointer;overflow-wrap:anywhere}.bklk:hover{color:var(--ink)}.bklk:focus-visible{outline:2px solid var(--ac);outline-offset:-6px}
+.bkwhen{display:flex;flex-wrap:wrap;gap:0 18px;align-items:baseline}.bkdated>li+li{margin-top:16px}.bkfolk>li+li,.bksides>li+li,.bkquotes>li+li{margin-top:18px}.bkfolk .bklk,.bksides .bklk{font-size:18px;font-weight:600}
+.bklock::after{content:"";display:inline-block;width:10px;height:12px;margin-left:7px;background:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 12' shape-rendering='crispEdges'%3E%3Cpath d='M2 0h6v5h2v7H0V5h2zM4 2v3h2V2z' fill-rule='evenodd'/%3E%3C/svg%3E") center/100% 100% no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 12' shape-rendering='crispEdges'%3E%3Cpath d='M2 0h6v5h2v7H0V5h2zM4 2v3h2V2z' fill-rule='evenodd'/%3E%3C/svg%3E") center/100% 100% no-repeat}
+.bklock{position:relative}.bkvh{position:absolute;left:0;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.bksides>li{display:grid;grid-template-columns:150px minmax(0,1fr);gap:0 18px}#bkBox .bkquotes blockquote{font-size:20px;line-height:1.45;margin-bottom:2px}
+.bknames{display:flex;flex-wrap:wrap;gap:8px}.bknames li{display:flex;align-items:center;gap:12px}.bknames .bklk,.bknames .bknm{margin:0;padding:7px 12px;border:var(--u) solid var(--line);background:var(--pbg2);font-size:16px;font-weight:400;text-decoration:none}.bknames .bklk:hover{border-color:var(--ac)}.bknames .bklk:focus-visible{outline-offset:-2px}.bknames .bknm{padding:7px 4px;border-color:transparent;background:none}
+.bksets{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,270px),1fr));gap:10px}.bksets>div{padding:12px 14px;background:var(--pbg2);border:var(--u) solid var(--line)}.bksets dl{display:grid;grid-template-columns:92px minmax(0,1fr);gap:4px 12px}#bkBox .bksets p{margin-top:10px;color:var(--ink2)}
+.bkeps li+li{border-top:1px solid var(--line)}.bkeps button,.bkeps div{appearance:none;width:100%;min-height:44px;display:grid;grid-template-columns:112px minmax(0,1fr) auto;gap:2px 14px;align-items:baseline;padding:9px 0;background:none;border:0;border-radius:0;font:inherit;text-align:left;color:var(--ink)}.bkeps button{cursor:pointer}.bkeps button .t{color:var(--ac);text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:3px}.bkeps button:hover .t{color:var(--ink)}
+.bkeps .d,.bkeps .l,.bkeps div .n{color:var(--ink2)}.bkeps .l{grid-column:2/4}#bkBox .bksrc{margin-top:28px;line-height:1.5}#bkBox .bksets+.bksrc{margin-top:10px}
+.bkpic{height:400px;display:flex;align-items:center;justify-content:center;background:var(--slot);border:var(--u) solid var(--line);padding:8px}.bkpic img,.bkpic canvas{display:block;max-width:100%;max-height:100%;width:100%;height:100%;object-fit:contain}.bkpic canvas,.bkpic.px img{image-rendering:pixelated}
+.bk-places .bkpic,.bk-items .bkpic{height:239px;padding:0}.bk-items .bkpic{height:300px;padding:8px}#bkBox aside>figure+figure,#bkBox .bklooks,#bkBox .bkmain>figure{margin-top:16px}.bkpage figcaption{padding-top:6px;line-height:1.35}#bkBox aside>p{margin:10px 0}.bklooks{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.bklooks .bkpic{height:130px;padding:6px}
+@media (max-width:940px){.bkpage article.bk-places,.bkpage article.bk-items{grid-template-columns:minmax(0,1fr) 38%}.bkpage article{gap:0 26px}.bk-places .bkpic{height:auto;aspect-ratio:16/10}}
+/* a phone held upright: one column, the picture between the name and the text */
+@media (max-width:680px){.bkpage header,.bkmain{font-size:16px;max-width:none}#books{padding:max(8px,env(safe-area-inset-top)) max(8px,env(safe-area-inset-right)) max(8px,env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-left))}#books .panel{padding:14px 12px;max-height:none}#books h2{font-size:20px}.bkbar .row{width:100%}.bkbar .btn{flex:1 1 0;flex-direction:column;gap:0;min-height:50px;padding:0}#bkBox{padding-right:0}.bkpage article,.bkpage article.bk-places,.bkpage article.bk-items{display:block}.bkpage aside{padding-top:14px}.bkpic{height:300px}.bk-places .bkpic,.bk-items .bkpic{height:210px;aspect-ratio:auto}.bksides>li{grid-template-columns:minmax(0,1fr)}.bkfacts{grid-template-columns:92px minmax(0,1fr);gap:11px 12px}.bkeps button,.bkeps div{grid-template-columns:minmax(0,1fr) auto}.bkeps .t,.bkeps .l{grid-column:1/3}.bkeps .t{order:1}.bkeps .l{order:2}.bkbar{gap:8px}.bkbar input{flex-basis:100%}}
+/* a phone held sideways: Back goes up beside the title, and the bars scroll away with the rest */
+@media (max-height:520px){.bkpage header,.bkmain{font-size:16px}#books{padding-top:8px;padding-bottom:8px}#books .panel{display:grid;grid-template:auto minmax(0,1fr)/minmax(0,1fr) auto;gap:4px 12px;padding:8px 14px;max-height:none}#books h2{margin:0;align-self:center;font-size:20px}#books .row.end{grid-area:1/2;padding:0;border:0}#books .row.end .btn{min-height:40px}#bkBox{grid-area:2/1/3/3}.bkbar,.bkhead{position:static}.bkfoot{display:block}.bkpic{height:300px}#bkBox h4{margin-top:22px}}
 /* reading */
 .howto{line-height:1.55}.howto p{max-width:74ch;margin:0 0 12px}
 .howto table{border-collapse:collapse;width:100%;margin:6px 0 10px}.howto td{border-bottom:1px solid var(--line);padding:6px 6px}.howto td:last-child{text-align:right;white-space:nowrap}
@@ -302,12 +359,60 @@ kbd{display:inline-block;padding:3px 7px 4px;font-size:16px;line-height:1;backgr
    1 the game arrives, 2 the library arrives, 3 pictures and sounds are unpacked, 4 the room is built (the page is busy then, so the bar is given its time beforehand) */
 window.__lp=function(k,f,ms){var L=document.getElementById('lib-load');if(!L)return;f=Math.max(0,Math.min(1,f));var v=k-1+f,c=window.__lpv||0;if(v<=c)return;window.__lpv=v;L.style.setProperty('--p',(v/4).toFixed(3));var b=L.querySelector('.lib-line'),B=b.querySelectorAll('b'),i;for(i=0;i<B.length;i++){var x=Math.max(0,Math.min(1,v-i));if(x>0&&B[i]._x!==x){B[i]._x=x;B[i].style.transitionDuration=(i===Math.ceil(v)-1&&ms?ms:550)+'ms';B[i].style.transform='scaleX('+x.toFixed(4)+')'}}b.setAttribute('aria-valuenow',Math.round(v*25));
 var W=['Unlocking the door','Putting three thousand books in order','Switching on the lamps','Opening the curtains','Come in, take your time'],n=v>=4?4:Math.min(3,Math.ceil(v)-1),t=document.getElementById('ldTxt'),q=document.getElementById('ldNo');if(t&&(t._k||0)!==n){t._k=n;t.style.opacity=0;setTimeout(function(){t.textContent=W[t._k];t.style.opacity=1;q.textContent=t._k>3?'':'Part '+(t._k+1)+' of 4'},220)}};
-try{if(!/[?&]menu=old/.test(location.search)&&typeof DecompressionStream!=='undefined'&&document.createElement('canvas').getContext('webgl2'))document.documentElement.classList.add('lib0')}catch(e){}</script>
+</script>
+<div id="pick" role="dialog" aria-modal="true" aria-labelledby="pkT" hidden>
+  <div class="pkh"><h1 id="pkT">Which main menu?</h1><p>Only the menu is different. The episodes, duels and graphics are the same in both.</p></div>
+  <div class="pks">
+    <button type="button" class="pk s" data-m="simple"><span class="pic"></span><span class="tx"><b>Simple menu</b><span class="d">A flat menu with everything on one page. Opens quickly and is easy on your computer.</span><span class="m">/*__MBS__*/</span><i></i></span></button>
+    <button type="button" class="pk l" data-m="library"><span class="pic"></span><span class="tx"><b>Library</b><span class="d">A room in 3D that you walk through, with a book for every character. Takes longer to open and works your computer harder.</span><span class="m">/*__MBL__*/</span><i></i></span></button>
+  </div>
+</div>
+<script>/* Which main menu, and what is loaded when.
+   __FILES is null in the page that has everything inside (tests, offline copy); on the website it lists the files each part needs:
+   core = the game, snd = its sounds, lib = the 3D library, books = the texts about people and places. needPart(name) loads a part once, true when it is there. */
+window.__FILES=/*__FILES__*/null;window.__HASLIB=/*__HASLIB__*/false;
+window.needPart=(function(){
+  var F=window.__FILES,P={},B={};
+  function bytes(k,u,size){return fetch(u).then(function(r){if(!r.ok)throw new Error(u);var ty=r.headers.get('content-type')||'';if(!r.body||!r.body.getReader)return r.blob().then(function(b){add(k,size);return b});
+    var rd=r.body.getReader(),L=[],n=0;return(function go(){return rd.read().then(function(x){if(x.done){add(k,size-n);return new Blob(L,{type:ty})}L.push(x.value);var a=Math.min(x.value.length,Math.max(0,size-n));n+=a;add(k,a);return go()})})()})}
+  function again(k,f){return bytes(k,f[0],f[1]).catch(function(){return new Promise(function(ok){setTimeout(ok,900)}).then(function(){return bytes(k,f[0],f[1])})})}
+  function add(k,n){B[k][0]+=n;if(window.__onPart)window.__onPart(k,B[k][0]/B[k][1])}
+  function code(b){return new Promise(function(ok,no){var s=document.createElement('script'),u=URL.createObjectURL(new Blob([b],{type:'text/javascript'}));s.onload=function(){URL.revokeObjectURL(u);ok()};s.onerror=no;s.src=u;document.head.appendChild(s)})}
+  function json(b){return b.text().then(JSON.parse)}
+  // six at a time, as a browser does by itself, but in our order
+  function pool(L,f){var i=0;function one(){if(i>=L.length)return Promise.resolve();var x=L[i++];return f(x).then(one)}var W=[];for(var n=0;n<6;n++)W.push(one());return Promise.all(W)}
+  var how={
+    core:function(){return Promise.all([again('core',F.core.a).then(json).then(function(j){window.__A=j}),again('core',F.core.js)]).then(function(r){return code(r[1])})},
+    snd:function(){return again('snd',F.snd).then(json).then(function(j){window.__A.snd=j})},
+    books:function(){return again('books',F.books).then(json).then(function(j){window.__BK=j})},
+    lib:function(){var M={},js;return pool([['',F.lib.js]].concat(F.lib.a),function(x){return again('lib',x[1]).then(function(b){if(x[0])M[x[0]]=URL.createObjectURL(b);else js=b})}).then(function(){window.__L=M;return code(js)})}};
+  function sum(f){return typeof f[1]==='number'?f[1]:Object.keys(f).reduce(function(a,k){return a+(k==='a'&&Array.isArray(f.a[0])?f.a.reduce(function(q,z){return q+z[1][1]},0):sum(f[k]))},0)}
+  function here(k){if(k==='books'&&!window.__BK&&window.__UL&&window.__UL.people){window.__BK=Object.assign({skins:window.__UL.skins,armor:window.__UL.armor},window.__UL.people)}return !!{core:window.__A,snd:window.__A&&window.__A.snd,lib:window.__UL&&window.__L,books:window.__BK,wiki:window.__W}[k]}
+  if(F)window.__W=F.w;
+  return function(k){if(here(k))return Promise.resolve(true);if(!F||!how[k])return Promise.resolve(false);
+    return P[k]||(B[k]=[0,sum(F[k])||1],P[k]=how[k]().then(function(){return true},function(e){console.warn('Could not load '+k,e);P[k]=null;return false}))}
+})();
+/* the two buttons. __pick: 'simple' or 'library'. ?menu=simple or ?menu=library goes straight there, and so does the switch in the menus (once) */
+window.__pick=new Promise(function(ok){
+  var H=document.documentElement,box=document.getElementById('pick'),can=false,was=null,go=null,m=/[?&]menu=(simple|old|library)/.exec(location.search);
+  try{can=window.__HASLIB&&typeof DecompressionStream!=='undefined'&&!!document.createElement('canvas').getContext('webgl2')}catch(e){}
+  window.__canLib=can;try{was=localStorage.getItem('unstable_menu');go=sessionStorage.getItem('unstable_menu_once');sessionStorage.removeItem('unstable_menu_once')}catch(e){}
+  function take(k){box.hidden=true;H.classList.remove('picking');if(k==='library')H.classList.add('lib0');window.__menu=k;ok(k);if(window.__onPart)window.__onPart()}
+  if(!can)return take('simple');if(m)return take(m[1]==='library'?'library':'simple');if(go)return take(go==='library'?'library':'simple');
+  H.classList.add('picking');box.hidden=false;var b=[].slice.call(box.querySelectorAll('.pk')),first=was==='library'?1:0;
+  b.forEach(function(x,i){if(was===x.dataset.m)x.querySelector('i').textContent='Your choice last time';x.onclick=function(){try{localStorage.setItem('unstable_menu',x.dataset.m)}catch(e){}take(x.dataset.m)};
+    x.onkeydown=function(e){var d={ArrowLeft:0,ArrowUp:0,ArrowRight:1,ArrowDown:1}[e.key];if(d!=null){e.preventDefault();b[d].focus()}}});
+  b[first].focus({preventScroll:true});
+});
+window.switchMenu=function(k){try{sessionStorage.setItem('unstable_menu_once',k);localStorage.setItem('unstable_menu',k)}catch(e){}if(/[?&]menu=/.test(location.search))location.search='?menu='+k;else location.reload()};
+</script>
 <div id="boot">
   <div class="word">UNSTABLE</div>
   <div class="barwrap"><div class="xp"><i id="bootBar"></i></div>
     <div class="barinfo"><span id="bootPct">0%</span><span id="bootStage">Loading</span></div></div>
 </div>
+<script>window.__bar=function(f,t){f=Math.max(0,Math.min(1,f));var b=document.getElementById('bootBar'),w=(f*100).toFixed(1)+'%';if(f<(b._f||0))return;b._f=f;b.style.width=w;b.style.setProperty('--w',f>0?(100/f).toFixed(1)+'%':'100%');document.getElementById('bootPct').textContent=Math.round(f*100)+'%';if(t)document.getElementById('bootStage').textContent=t};
+window.__noGame=function(){document.documentElement.classList.remove('lib0','picking');document.getElementById('pick').hidden=true;document.querySelector('#boot .barwrap').innerHTML='<p>The game could not be loaded. Check your connection, then load the page again.</p><button class="btn" onclick="location.reload()">Load again</button>'};</script>
 <canvas id="game"></canvas>
 <div id="fps"></div>
 <div id="toast" role="status"></div>
@@ -319,21 +424,28 @@ try{if(!/[?&]menu=old/.test(location.search)&&typeof DecompressionStream!=='unde
   <p class="what" id="epWhat"></p>
   <div class="menu">
     <button class="btn primary" data-act="continue" id="btnContinue">Start the story</button>
-    <button class="btn" data-act="chapters">Chapters</button>
-    <button class="btn" data-act="duels">Duels</button>
-    <button class="btn" data-act="how">How to play</button>
-    <button class="btn" data-act="settings">Settings</button>
-    <button class="btn" data-act="keys">Keybinds</button>
-    <button class="btn" data-act="credits">Credits</button>
+    <button class="btn w4" data-act="chapters">Chapters</button>
+    <button class="btn w4" data-act="duels">Duels</button>
+    <button class="btn w4" data-act="friend">Play with a friend</button>
+    <button class="btn w5" data-act="books">People and places</button>
+    <button class="btn w4" data-act="how">How to play</button>
+    <button class="btn w3" data-act="settings">Settings</button>
+    <button class="btn w3" data-act="keys">Keybinds</button>
+    <button class="btn w3" data-act="credits">Credits</button>
+    <button class="btn w3 sndBtn" data-act="mute">Sound: on</button>
+    <button class="btn w3" data-act="library" id="ttLib">3D library</button>
   </div>
   <div class="spring"></div>
+  <div class="ephead" id="epHead" role="group" aria-label="Whose episodes"></div>
   <div class="epwrap"><button class="epgo l" id="epL" aria-label="Earlier episodes">&lt;</button><div class="eps" role="group" aria-label="Episode" id="epPick"></div><button class="epgo r" id="epR" aria-label="Later episodes">&gt;</button></div>
-  <p class="foot">A fan game about Wemmbu's Unstable SMP episodes. Not affiliated with the creators or Mojang.</p>
+  <p class="foot">A fan game about the Unstable SMP episodes of Wemmbu and FlameFrags. Not affiliated with the creators or Mojang.</p>
 </div></div>
 
 <div class="ov dim" id="chapters"><div class="panel">
   <h2>Chapters</h2>
-  <div class="epicks" id="epTabs"></div>
+  <div class="ephead" id="epHead2" role="group" aria-label="Whose episodes"></div>
+  <div class="epicks nums" id="epTabs" role="group" aria-label="Episode"></div>
+  <div class="epinfo" id="epInfo"></div>
   <div class="chwrap">
     <div class="path" id="chapList"></div>
     <div class="chinfo" id="chapInfo" aria-live="polite"></div>
@@ -359,6 +471,7 @@ try{if(!/[?&]menu=old/.test(location.search)&&typeof DecompressionStream!=='unde
   <div class="dfoot"><div id="dSum" aria-live="polite"></div><button class="btn" data-act="back">Back</button><button class="btn primary" id="dFight">Fight</button></div>
 </div></div>
 
+<div class="ov dim" id="books"><div class="panel" style="max-width:1080px"><h2>People, places and things</h2><div id="bkBox"></div><div class="row end"><button class="btn" data-act="back">Back</button></div></div></div>
 <div class="ov dim" id="mp"><div class="panel" style="max-width:860px"><h2>Play with a friend</h2><div id="mpBox"></div></div></div>
 
 <div class="ov dim" id="settings"><div class="panel" style="max-width:760px">
@@ -1350,13 +1463,6 @@ try{if(!/[?&]menu=old/.test(location.search)&&typeof DecompressionStream!=='unde
 <div id="touch">
   <div class="tb" id="tPause" style="top:max(10px,env(safe-area-inset-top));left:50%;transform:translateX(-50%)"><svg width="20" height="20" viewBox="0 0 20 20"><rect x="4" y="3" width="4" height="14" fill="#fff"/><rect x="12" y="3" width="4" height="14" fill="#fff"/></svg></div>
 </div>
-<script>__lp(1,.02)</script>
-/*__ASSETS__*/
-/*__LIBASSETS__*/
-<script>/*__LIBRARY__*/</script>
-/*__TICK__*/
-<script>
-/*__GAME__*/
-</script>
+/*__BODY__*/
 </body>
 </html>

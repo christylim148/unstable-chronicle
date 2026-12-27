@@ -28,6 +28,7 @@ function hitWeb(w, n) {
 // how long a bot is stuck before it starts cutting: better players do it sooner (0.5 to 1.2 s)
 const webNeed = p => Math.round(75 - 45 * Math.min(1, p.bot.D.skill));
 function cutWebs(p) {
+  if (VS.sim) return false;
   if (G.tick - (p.webCutT == null ? -99 : p.webCutT) < (p.human ? 20 : 36) && p.webCutT <= G.tick) return false;    // clicking faster does not cut faster (a sword breaks a web in 0.4 s)
   if (!p.human && p.webT < webNeed(p)) return false;                       // stuck first: they fight on for a moment, then cut themselves out
   const on = websOn(p); if (on.length) { p.webCutT = G.tick; on.forEach(w => hitWeb(w)); return true; }
@@ -61,6 +62,7 @@ function webTarget(p) {
   return best;
 }
 function placeWeb(p) {
+  if (VS.sim) return false;                                                                    // the host puts it
   if (p.cd.web > 0) return false;
   if (p.human && p.webs <= 0) { toastFor(p, 'Out of cobwebs'); return false; }
   const e = webTarget(p);
@@ -101,13 +103,14 @@ function drawWebs() {
 // ---------- op loot boxes: place a shulker box, restock from it, pick it back up ----------
 const BOX = { t: 66, botT: 84, cd: 150 };
 function startRestock(p) {
+  if (VS.sim) return;
   if (p.restock || p.boxes <= 0 || p.cd.box > 0 || p.eat >= 0) { if (p.human && p.boxes <= 0) toastFor(p, 'No op loot boxes left'); return; }
   if (!p.grounded) { if (p.human) toastFor(p, 'Land first, then open the box'); return; }
   p.restock = { t: 0, need: p.human ? BOX.t : BOX.botT, x: p.x + facingS(p) * 26, y: p.y - CFG.halfH };
   p.aim = null; SFX.play('boxopen', { x: p.x, vol: 0.9 });
 }
 function restockTick(p) {
-  const s = p.restock; if (!s) return false;
+  const s = p.restock; if (!s) return false; if (VS.sim) return true;
   if (!p.alive || p.hurtT < 2) {
     p.restock = null; p.cd.box = BOX.cd; SFX.play('boxclose', { x: p.x, vol: 0.7 });
     if (p.human && p.alive) toastFor(p, 'Restock interrupted! Get some space first', 1600); return false;

@@ -20,7 +20,7 @@ const SFX = {
   live: [], holds: {},
   fade(q, t) { if (!q || q.dead) return; q.dead = true; try { const n = this.ctx.currentTime, g = q.g.gain; const v = g.value; g.cancelScheduledValues(n); g.setValueAtTime(v, n); g.linearRampToValueAtTime(0, n + t); q.s.stop(n + t + 0.02); } catch (e) { /* already over */ } },
   // everything of one name (or everything that would ring on) goes quiet
-  cut(name, t) { if (VS.inTick) VS.out.push(['x', name, t]); for (const q of this.live) if (q.n === name) this.fade(q, t || 0.12); },
+  cut(name, t) { if (VS.sim === 2) return; if (VS.inTick) VS.out.push(['x', name, t]); for (const q of this.live) if (q.n === name) this.fade(q, t || 0.12); },
   hush(t) { if (!this.ctx) return; const n = this.ctx.currentTime; for (const q of this.live) if (q.end - n > 0.35) this.fade(q, t || 0.35); for (const k in this.holds) { this.fade(this.holds[k], 0.15); delete this.holds[k]; } },
   // a sound that lasts exactly as long as the action: call it every tick, it fades by itself when the calls stop
   hold(key, name, vol, rate) {
@@ -36,14 +36,14 @@ const SFX = {
       if (!this.ctx) return res(false);
       let bin; try { bin = Uint8Array.from(atob(b64), c => c.charCodeAt(0)).buffer; } catch (e) { return res(false); }
       let done = false;
-      const ok = b => { if (done) return; done = true; this.buf[name] = trimLead(this.ctx, b); res(true); };
+      const ok = b => { if (done) return; done = true; this.buf[name] = trimLead(this.ctx, b); this.groups = {}; res(true); };
       const bad = () => { if (done) return; done = true; res(false); };
       try { const pr = this.ctx.decodeAudioData(bin, ok, bad); if (pr && pr.then) pr.then(ok, bad); } catch (e) { bad(); }
     });
   },
   unlock() { if (this.ctx && this.ctx.state !== 'running') this.ctx.resume().catch(() => {}); MUSIC.unlock(); },
   play(name, o) {
-    if (VS.inTick) VS.out.push(['s', name, o]);
+    if (VS.sim) { if (VS.sim === 2) return null; vsOwe('s' + name); } else if (VS.inTick && !VS.deep) VS.out.push(['s', name, o, VS.by]);
     if (this.muted) return null;
     o = o || {};
     if (this.alias[name]) name = this.alias[name];
@@ -73,11 +73,11 @@ const MUSIC = {
   el: {}, cur: null, want: null, vol: 0, unlocked: false,
   play(name) { this.want = name || null; },
   unlock() { this.unlocked = true; },
-  update() {
-    const target = G.settings && !G.settings.mute ? G.settings.music * G.settings.volume : 0;
+  update(k) {   // k: how many pictures' worth of time went by (the simple menu calls less often)
+    k = k || 1; const target = G.settings && !G.settings.mute ? G.settings.music * G.settings.volume : 0;
     const A = window.__A && window.__A.music;
     if (this.cur !== this.want) {
-      this.vol = Math.max(0, this.vol - 0.02);
+      this.vol = Math.max(0, this.vol - 0.02 * k);
       if (this.cur && this.el[this.cur]) this.el[this.cur].volume = this.vol * target;
       if (this.vol <= 0) {
         if (this.cur && this.el[this.cur]) this.el[this.cur].pause();
@@ -91,7 +91,7 @@ const MUSIC = {
     } else if (this.cur && this.el[this.cur]) {
       const a = this.el[this.cur];
       if (a.paused && this.unlocked) a.play().catch(() => {});
-      this.vol = Math.min(1, this.vol + 0.01); a.volume = clamp(this.vol * target, 0, 1);
+      this.vol = Math.min(1, this.vol + 0.01 * k); a.volume = clamp(this.vol * target, 0, 1);
     }
   },
 };
@@ -560,7 +560,7 @@ function fxTotem(p) {
     const col = rnd() < 0.5 ? [255, 230, 60] : rnd() < 0.5 ? [110, 230, 70] : [200, 255, 90];
     addPart({ x: p.x, y: p.y + 4, vx: Math.cos(a) * v, vy: Math.sin(a) * v + 2, tex: 'p:glitter_' + randInt(0, 7), tint: col, size: 4 + rnd() * 3, life: 30 + randInt(0, 25), drag: 0.9, g: 0.12 });
   }
-  if (p.human && p.remote) VS.out.push(['T', p.vs]); else if (p.human && lv === 'full') G.totemPop = { t: 0, id: p.id };
+  if (p.human && !p.remote && lv === 'full') G.totemPop = { t: 0, id: p.id };
 }
 function fxHit(p, crit) {
   const lv = level('pHit'); if (lv === 'off') return;
@@ -606,7 +606,7 @@ function fxLightning(x) {
   G.bolts.push({ pts, t: 0 });
 }
 function addFloat(x, y, hearts, crit) { if (hearts < 0.05) return; G.floats.push({ x: x + (rnd() - 0.5) * 10, y, v: hearts, crit, t: 0 }); }
-function shake(n) { G.shake = Math.max(G.shake, n); }
+function shake(n) { if (VS.sim === 2) return; G.shake = Math.max(G.shake, n); }
 const tintCache = {};
 function tinted(key, col) {
   const k = key + col.join(','); if (tintCache[k]) return tintCache[k];

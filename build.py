@@ -1063,6 +1063,13 @@ music = {}
 for f in ['m_menu', 'm_sad', 'm_boss']:
     music[f[2:]] = 'data:audio/mpeg;base64,' + base64.b64encode(open(os.path.join(ROOT, 'assets', 'snd', f + '.mp3'), 'rb').read()).decode()
 A['music'] = music
+# what the videos are like, for the simple menu (the library has the same lists in its books)
+_v = json.load(open(os.path.join(ROOT, 'library', 'web', 'videos.json'), encoding='utf-8')); _l = json.load(open(os.path.join(ROOT, 'library', 'web', 'levels.json'), encoding='utf-8'))['episodes']; A['eps'] = {}
+for q in _v['wemmbu'] + _v['flamefrags']:
+    n = {'date': q.get('date'), 'yt': q.get('yt'), 's': q.get('seconds'), 'ap': q.get('approx'), 'v': q.get('views'), 'l': q.get('likes'), 'asOf': q.get('asOf') or _v['asOf'], 'w': q.get('people'), 'now': q.get('now')}
+    if q.get('now') and q['title'].lower()[4:] in q['now'].lower(): n['now'] = None
+    if q['id'] in _l: n['dw'] = _l[q['id']]['word']; n['m'] = _l[q['id']]['minutes']
+    A['eps'][q['id']] = {k: x for k, x in n.items() if x}
 
 # ---------- the interface: vanilla widget sprites as CSS variables, the two fonts, the episode pictures ----------
 UI = os.path.join(ROOT, 'assets', 'ui')
@@ -1081,7 +1088,8 @@ css = {'btn': uri(btn), 'btnh': uri(btnh), 'btnd': uri(btnd), 'slot': uri(tex('g
        'dirt': uri(tex('block/deepslate_tiles'))}
 ACC = {'ff41': (0xD0, 0x8A, 0xFF), 'ff40': (0xF0, 0xC0, 0x60), 'ff39': (0xF0, 0x80, 0x40), 'ff38': (0xC0, 0x90, 0xF0), 'ff37': (0xF0, 0xE0, 0x80), 'ff36': (0xF0, 0xC8, 0x70), 'ff35': (0xE8, 0x70, 0x60), 'ff34': (0xF0, 0x90, 0x60), 'ff33': (0xB8, 0x90, 0xF0), 'ff32': (0xE8, 0xC8, 0x70), 'ff31': (0xF0, 0xA0, 0x40), 'ff30': (0x90, 0xC0, 0xF8), 'ff29': (0x70, 0xC8, 0xE8), 'ff28': (0xE0, 0xB0, 0x50), 'ff27': (0xE8, 0x90, 0x50), 'ff26': (0xE8, 0xC0, 0x4A), 'ff25': (0xF0, 0x60, 0x40), 'ff24': (0x80, 0xD8, 0xD8), 'ff23': (0xF8, 0x98, 0x38), 'ff22': (0x90, 0xC8, 0xF0), 'ff21': (0xA0, 0xA0, 0xF0), 'ff20': (0xE8, 0xB0, 0x40), 'ff19': (0x40, 0xC8, 0xD8), 'ff18': (0xF0, 0xB0, 0x40), 'ff17': (0xF0, 0x78, 0x28), 'ff16': (0x40, 0xB0, 0x90), 'ff15': (0xE0, 0x40, 0x30), 'ff14': (0x90, 0x60, 0xE0), 'ff13': (0xD0, 0x40, 0x50), 'ff12': (0xE8, 0x80, 0x30), 'ff11': (0xE0, 0x70, 0x30), 'ff10': (0x58, 0xB0, 0x40), 'ff9': (0x3C, 0x60, 0xD0), 'ff8': (0x2C, 0xC0, 0xA0), 'ff7': (0xC0, 0x3C, 0x2C), 'ff6': (0xD0, 0xA8, 0x30), 'ff5': (0xC8, 0x92, 0x24), 'ff4': (0x8A, 0x3C, 0xC8), 'ff3': (0x5A, 0xA8, 0x24), 'ff2': (0xC0, 0x22, 0x2A), 'ff1': (0xD8, 0x5A, 0x1E), 'ep164': (0xFF, 0x9A, 0x2A), 'ep150': (0xD0, 0x4A, 0xE8), 'ep139': (0xC8, 0x24, 0x2E), 'ep136': (0xE0, 0x6A, 0x2A), 'ep134': (0x8E, 0x4A, 0xE0), 'ep131': (0xD8, 0x4A, 0x2E), 'ep128': (0x4A, 0x7A, 0xE8), 'ep121': (0x20, 0xC0, 0xC0), 'ep116': (0x6A, 0xC8, 0x5A), 'ep114': (0xD8, 0xB0, 0x40), 'ep111': (0x8A, 0x3C, 0xD8), 'ep108': (0xE0, 0xA0, 0x28), 'ep107': (0xD8, 0x3A, 0x5A), 'ep101': (0x7A, 0x3F, 0xD0), 'ep97': (0x2F, 0x6F, 0xD8), 'ep93': (0x3A, 0xA6, 0xC8), 'ep92': (0xC8, 0x3E, 0x4E), 'ep90': (0xF0, 0x7A, 0x1C), 'ep85': (0xE8, 0xB0, 0x2A), 'ep81': (0x3C, 0x74, 0xE8), 'ep79': (0xC8, 0x28, 0x46), 'ep76': (0x3F, 0x9A, 0x78), 'ep74': (0x8A, 0x3F, 0xD8), 'ep71': (0x1F, 0x6F, 0xB8), 'ep70': (0x2E, 0x8F, 0x86), 'ep65': (0xE8, 0x5A, 0x24), 'ep60': (0xE2, 0xB8, 0x30), 'ep58': (0x4C, 0x9A, 0xC8), 'ep54': (0x8C, 0x90, 0x9C), 'ep53': (0x6A, 0xA8, 0x3A), 'ep49': (0xE0, 0xB0, 0x40), 'ep47': (0xA0, 0x3C, 0xC8), 'ep43': (0x3C, 0x74, 0xE8), 'ep42': (0x1E, 0x9E, 0x55), 'ep38': (0x5A, 0x8A, 0x1C), 'ep36': (0x2A, 0x4C, 0xD8), 'ep33': (0x1C, 0x7A, 0xC4), 'ep28': (0xC2, 0x2A, 0x2A), 'ep26': (0x7A, 0x1E, 0x2E), 'ep20': (0x1E, 0x9C, 0xA8), 'ep17': (0x1F, 0x8F, 0x74), 'ep14': (0x6A, 0x1E, 0xC8), 'ep13': (0xB0, 0x20, 0x34), 'ep10': (0xD0, 0x4A, 0x10), 'ep8': (0x7A, 0x2F, 0xC8), 'ep6': (0xB8, 0x8A, 0x08), 'ep3': (0x1F, 0x7F, 0xB8), 'ep154': (0x7A, 0x3F, 0xD0), 'ep23': (0xC2, 0x74, 0x14), 'ep30': (0x4C, 0x96, 0x22)}
 rules = [':root{' + ''.join('--s-%s:url(%s);' % kv for kv in css.items()) + '}']
-for ep, c in ACC.items(): rules.append('html[data-ep="%s"]{--s-pri:url(%s);--s-prih:url(%s)}.ep[data-ep="%s"]{--pic:url(%s)}' % (ep, uri(tinted(btn, c)), uri(tinted(btnh, c, 1.12)), ep, bin_uri(ep + '.jpg', 'image/jpeg')))
+PICS = {ep: bin_uri(ep + '.jpg', 'image/jpeg') for ep in ACC}; BTNS = {ep: (uri(tinted(btn, c)), uri(tinted(btnh, c, 1.12))) for ep, c in ACC.items()}
+for ep, c in ACC.items(): rules.append('html[data-ep="%s"]{--s-pri:url(%s);--s-prih:url(%s)}.ep[data-ep="%s"]{--pic:url(%s)}' % (ep, BTNS[ep][0], BTNS[ep][1], ep, PICS[ep]))
 rules.append('@font-face{font-family:UPix;src:url(%s) format("woff2");font-weight:100 900}@font-face{font-family:Rubik;src:url(%s) format("woff2");font-weight:300 900}' % (bin_uri('pixel.woff2', 'font/woff2'), bin_uri('rubik.woff2', 'font/woff2')))
 tpl = open(os.path.join(ROOT, 'src', 'template.html'), encoding='utf-8').read()
 parts = sorted(f for f in os.listdir(os.path.join(ROOT, 'src')) if f.startswith('g') and f.endswith('.js'))
@@ -1130,12 +1138,47 @@ if os.path.exists(LP):
     from fontTools.ttLib import TTFont
     fj = open(os.path.join(ROOT, 'library', 'web', 'fonts.js'), encoding='utf-8').read(); FD = _re.findall(r"family: '([^']+)', weight: '400', style: 'normal', data: '([^']+)'", fj); fc = ''
     for fam, d in FD:
-        ft = TTFont(_io.BytesIO(base64.b64decode(d))); o = subset.Options(); o.flavor = 'woff2'; o.layout_features = ['*']; sb = subset.Subsetter(o); sb.populate(text='Unstable' if 'Display' in fam else 'Unlocking the door Switching on the lamps Putting three thousand books in order Opening the curtains Come in, take your time Part 1 2 3 4 of'); sb.subset(ft); ft.flavor = 'woff2'; bo = _io.BytesIO(); ft.save(bo); fc += '@font-face{font-family:%s;src:url(data:font/woff2;base64,%s) format("woff2")}' % ('LoadTitle' if 'Display' in fam else 'LoadText', base64.b64encode(bo.getvalue()).decode())
-    tpl = tpl.replace('/*__LOADFONT__*/', fc).replace('/*__LOADPIC__*/', 'data:image/webp;base64,' + base64.b64encode(open(LP, 'rb').read()).decode()).replace('/*__LOADSOFT__*/', load_soft(LP))
-if LA: head = steps(1, css_pieces() + json_pieces('__A', A), .02); LA += steps(2, LP2, 0, .82); tick = '<script>__lp(2,.90)</script>'
-else: head = '<style>' + '\n'.join(rules) + '</style>\n<script>' + assets_js + '</script>'; tick = ''
-tpl = tpl.replace('/*__TICK__*/', tick)
-html = tpl.replace('/*__ASSETS__*/', head).replace('/*__GAME__*/', game.replace('/*__VER__*/', __import__('hashlib').md5(game.encode()).hexdigest())).replace('/*__LIBASSETS__*/', LA).replace('/*__LIBRARY__*/', LJ).replace('/*__STORY__*/', story)
+        ft = TTFont(_io.BytesIO(base64.b64decode(d))); o = subset.Options(); o.flavor = 'woff2'; o.layout_features = ['*']; sb = subset.Subsetter(o); sb.populate(text='Unstable Library' if 'Display' in fam else 'Unlocking the door Switching on the lamps Putting three thousand books in order Opening the curtains Come in, take your time Part 1 2 3 4 of'); sb.subset(ft); ft.flavor = 'woff2'; bo = _io.BytesIO(); ft.save(bo); fc += '@font-face{font-family:%s;src:url(data:font/woff2;base64,%s) format("woff2")}' % ('LoadTitle' if 'Display' in fam else 'LoadText', base64.b64encode(bo.getvalue()).decode())
+    tpl = tpl.replace('/*__LOADFONT__*/', fc).replace('/*__LOADSOFT__*/', load_soft(LP))
+from hashlib import md5
+game = game.replace('/*__VER__*/', md5(game.encode()).hexdigest())
+script = '<script>\n' + game.replace('</script', '<\\/script') + '\n</script>'
+WEBP = lambda f: 'data:image/webp;base64,' + base64.b64encode(open(f, 'rb').read()).decode()
+SP = os.path.join(UI, 'simple.webp')
+# 1. one file with everything inside: for the tests and as a copy that works without the internet
+if LA: body = '<script>__lp(1,.02)</script>\n' + steps(1, css_pieces() + json_pieces('__A', A), .02) + '\n' + LA + steps(2, LP2, 0, .82) + '\n<script>' + LJ + '</script>\n<script>__lp(2,.90)</script>\n' + script
+else: body = '<style>' + '\n'.join(rules) + '</style>\n<script>' + assets_js + '</script>\n' + script
+def page(body, files, loadpic, picks, mbs, mbl):
+    return tpl.replace('/*__LOADPIC__*/', loadpic).replace('/*__PICKL__*/', loadpic).replace('/*__PICKS__*/', picks).replace('/*__MBS__*/', mbs).replace('/*__MBL__*/', mbl).replace('/*__HASLIB__*/false', 'true' if LA else 'false').replace('/*__FILES__*/null', files).replace('/*__BODY__*/', body)
+html = page(body, 'null', WEBP(LP) if LA else '', WEBP(SP) if LA else '', '', '')
 os.makedirs(os.path.dirname(OUT), exist_ok=True)
 open(OUT, 'w', encoding='utf-8').write(html)
+# 2. the website: a small page, and files that are only fetched when they are needed. Their names carry a hash of what is in them, so a browser may keep them for good
+if LA:
+    import shutil, gzip
+    WEB = os.path.join(os.path.dirname(OUT), 'web'); shutil.rmtree(WEB, ignore_errors=True); os.makedirs(os.path.join(WEB, 'f'))
+    gz = lambda b: len(gzip.compress(b, 6, mtime=0)); total = {}
+    def put(part, name, data, packed=True):   # writes the file, returns [address, size]
+        b = data.encode('utf-8') if isinstance(data, str) else data; stem, ext = name.rsplit('.', 1); u = 'f/%s.%s.%s' % (stem, md5(b).hexdigest()[:10], ext)
+        open(os.path.join(WEB, u), 'wb').write(b); total[part] = total.get(part, 0) + (gz(b) if packed else len(b)); return [u, len(b)]
+    raw = lambda uri_: base64.b64decode(uri_.split(',', 1)[1]); J = lambda v: json.dumps(v, separators=(',', ':'))
+    A2 = {k: v for k, v in A.items() if k != 'snd'}; A2['music'] = {k: put('music', 'music_' + k + '.mp3', raw(v), False)[0] for k, v in music.items()}
+    F = {'core': {'a': put('core', 'core.json', J(A2)), 'js': put('core', 'game.js', game)}, 'snd': put('snd', 'sounds.json', J(snd))}
+    WX = os.path.join(ROOT, 'library', 'web'); xsk = json.loads(_re.search(r'export const XSK = (\{.*?\});?\s*(\n|$)', open(os.path.join(WX, 'skins_extra.js'), encoding='utf-8').read(), _re.S).group(1))
+    sets = _re.search(r'export const SETS = (\{.*?\});?\s*(\n|$)', open(os.path.join(WX, 'armor.js'), encoding='utf-8').read(), _re.S); sets = json.loads(sets.group(1))
+    F['books'] = put('books', 'books.json', J(dict(json.load(open(os.path.join(WX, 'people.json'), encoding='utf-8')), skins=xsk, armor=sets)))
+    F['lib'] = {'js': put('lib', 'library.js', open(os.path.join(ROOT, 'library', 'dist', 'library.js'), encoding='utf-8').read()), 'a': []}
+    for f, u in sorted(L.items(), key=lambda x: -len(x[1])): F['lib']['a'].append([f, put('lib', f, raw(u), False)])
+    F['w'] = {k: [put('wiki', _re.sub(r'[^a-z0-9_]', '_', k.lower()) + '_%d.webp' % i, raw(u), False)[0] for i, u in enumerate(v)] for k, v in WW.items()}
+    css2 = '\n'.join(rules)
+    for ep, u in PICS.items():
+        css2 = css2.replace('url(' + u + ')', 'url(' + put('eps', ep + '.jpg', raw(u), False)[0] + ')')
+        for i, q in enumerate(BTNS[ep]): css2 = css2.replace('url(' + q + ')', 'url(' + put('btn', ep + '_b%d.png' % i, raw(q), False)[0] + ')')
+    run = '<style>' + css2 + '</style>\n<script>(function(){var D={core:0,snd:0,lib:0},S=%s;window.__onPart=function(k,f){if(k)D[k]=f;if(window.__menu==="library"){if(D.core<1)__lp(1,D.core);else __lp(2,(D.lib*S.lib+D.snd*S.snd)/(S.lib+S.snd))}else __bar(.85*D.core,"Loading")};needPart("core").then(function(ok){if(!ok)__noGame()});__pick.then(function(k){if(k==="library"){needPart("lib");needPart("snd")}})})()</script>' % J({'lib': total['lib'], 'snd': total['snd']})
+    shell = lambda a, b: page(run, J(F), put('pick', 'library.webp', open(LP, 'rb').read(), False)[0], put('pick', 'simple.webp', open(SP, 'rb').read(), False)[0], a, b)
+    tot = lambda *k: sum(total.get(q, 0) for q in k); own = gz(shell('', '').encode()); mb = lambda n: 'Downloads about %d MB' % -(-n // 1000000)
+    total['pick'] = os.path.getsize(LP) + os.path.getsize(SP); small = own + tot('core', 'snd', 'pick'); big = small + tot('lib', 'eps')
+    open(os.path.join(WEB, 'index.html'), 'w', encoding='utf-8').write(shell(mb(small), mb(big)))
+    open(os.path.join(WEB, '_headers'), 'w').write('/f/*\n  Cache-Control: public, max-age=31536000, immutable\n')
+    print('website: page', own, 'to the simple menu', own + tot('core'), 'with its sounds', small, 'library', big, {k: v for k, v in total.items()})
 print('atlas', W, 'x', H, 'sprites', len(placed), 'sounds', len(snd), 'html bytes', len(html))

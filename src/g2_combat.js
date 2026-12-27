@@ -11,6 +11,7 @@ function armorHearts(raw, v) {
 function hurt(v, hearts, attacker, o) {
   o = o || {};
   if (!v.alive || v.gone || v.npc || v.captured || hearts <= 0) return false;
+  if (VS.sim) { if (!attacker || v.invuln > 0 && !o.pierce) return false; if (o.sound !== 'none') SFX.play(o.sound || 'hit', { x: v.x, vol: 0.8 }); SFX.play('hurt', { x: v.x, vol: 0.5 }); return true; }   // the guest foresees his own hit: only what it looks and feels like
   if (v.invuln > 0 && !o.pierce) return false;
   if (v.shield && shieldBlocks(v, attacker, o)) return false;
   if (G.mode !== 'play' && G.mode !== 'duel') return false;
@@ -141,7 +142,7 @@ function selectSlot(p, i) {
   if (p.slot === i || p.eat >= 0) return;
   p.prevSlot = p.slot; p.slot = i; p.swapT = CFG.swap.grace;
   if (i === 0 && p.swapResetT === 0 && p.cd.mace > 0) { p.cd.mace = 0; p.swapResetT = CFG.swap.resetCd; }
-  if (p.human) paintTouchIcons();
+  if (p.human && !VS.sim) paintTouchIcons();
 }
 function actions(p) {
   const k = p.key, pk = p.prev, ed = a => k[a] && !pk[a];
@@ -284,7 +285,7 @@ function windJump(p) {
   if (p.cd.wind > 0) return;
   if (p.windN != null) { if (p.windN <= 0) { if (p.human) toastFor(p, 'No wind charges left', 900); return; } p.windN--; }   // a counted supply
   p.cd.wind = CFG.wind.cd; p.swAir = 0;
-  const blocks = CFG.wind.minBlocks + rnd() * (CFG.wind.maxBlocks - CFG.wind.minBlocks);
+  const blocks = CFG.wind.minBlocks + vsDie(p) * (CFG.wind.maxBlocks - CFG.wind.minBlocks);
   p.vy = Math.sqrt(2 * (p.slowFall > 0 ? CFG.slowFall.grav : CFG.gravity) * blocks * T32); p.grounded = false; p.fallH = p.y;
   if (p.human && G.mode === 'play') p.food = Math.max(0, p.food - 0.1);
   SFX.play('windthrow', { x: p.x, vol: 0.5 }); SFX.play('wind', { x: p.x, vol: 0.9 });
@@ -403,6 +404,7 @@ function explode(x, y, o) {
 }
 // Wemmbu's orbital strike: TNT rains onto the ground ahead, aimed at the closest group of enemies
 function callOrbital(p) {
+  if (VS.sim) return;
   if (G.special) { useSpecial(p); return; }
   if (!G.orbitalOn) { if (!G.old) toast(G.orbitalMsg || 'You have no orbital cannon to call on.'); return; }
   if (p.orbitals === 0) { toastFor(p, 'No orbital strikes left'); return; }
