@@ -3,13 +3,13 @@ import json,re,sys,collections
 from match import T,E,ep2tr,words,sents
 from q import game,fixn
 ep=sys.argv[1]; k=ep2tr[ep]; M,o=game(ep); W=int(sys.argv[2]) if len(sys.argv)>2 else 26; TH=int(sys.argv[3]) if len(sys.argv)>3 else 74
-raw=re.sub(r'\[\d+:\d+(?::\d+)?\]|\[[^\]]*\]|&gt;|>>',' ',T[k]['text']).split(); nm=[]; at=[]
+raw=re.sub(r'\[[^\]]*\]',' ',T[k]['text']).split(); nm=[]; at=[]
 for i,t in enumerate(raw):
     for x in words(t): nm.append(x); at.append(i)
 df=collections.Counter(nm); idx=collections.defaultdict(list)
 for i,x in enumerate(nm): idx[x].append(i)
 N=len(nm)
-def txt(a,b): return fixn(' '.join(raw[at[max(0,a)]:at[min(N-1,b)]+1]))
+def txt(a,b): return fixn(re.sub(r'&gt;|>>',' ',' '.join(raw[at[min(N-1,max(0,a))]:at[min(N-1,b)]+1])))
 pos=[]
 for l in M:
     p=None
@@ -50,7 +50,7 @@ def near(l):
     r=[]
     for s in sents(l['t']):
         a=re.sub(r'[^a-z ]','',s.lower().replace('\u2019',''))
-        if len(a)>5: r.append((fuzz.partial_ratio(a,FULL),len(a)))
+        if len(a)>5: r.append((min(100,fuzz.partial_ratio(a,FULL)*74/(88 if len(a)<=18 else 82 if len(a)<=34 else 75)),len(a)))   # short lines agree with something by chance: stricter
     return sum(x*y for x,y in r)/sum(y for _,y in r) if r else 100
 cur=None
 for i,l in enumerate(M):

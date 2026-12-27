@@ -66,6 +66,7 @@ if __name__=='__main__':
             if p!=cur: cur=p; print(f'\n#{p[0]}.{p[1]} {l["fn"]}')
             sc=int(l.get('sc',0)*99); t=l['t']; print(f"{n}|{l['who'][:6]}{'~' if l['kind']=='bubble' else ''}|{t if sc<85 else '='+t[:22]}")
     elif cmd=='ap':
+        import os; assert os.path.getmtime(Q+"lines.json")>max(os.path.getmtime(SRC+f) for f in {l["f"] for l in game(ep)[0]}), "the source has changed: run node lines.js and match.py first"
         M,o=game(ep); WHO=[]; ed=collections.defaultdict(list); rep=0; dele=0
         for ln in re.split(r'\n+',open(sys.argv[3],encoding='utf-8').read()):
             ln=ln.strip()
@@ -85,6 +86,8 @@ if __name__=='__main__':
         for f,X in ed.items():
             s=open(SRC+f,encoding='utf-8').read()
             X=[(a,b,t) for (a,b),t in {(a,b):t for a,b,t in X}.items()]   # the same line twice: the last one counts
+            for a,b,t in X:   # the places are from the last run of lines.js: a source changed since then must not be touched
+                if s[a] not in '\'"`' or s[b-1]!=s[a] or re.search(r'(?<!\\)'+s[a],s[a+1:b-1]): sys.exit(f'{f}: the source has changed, run lines.js and match.py first')
             for a,b,t in sorted(X,key=lambda x:x[:2],reverse=True):
                 if t is None:
                     # the whole element [who, 'text'] and one comma
