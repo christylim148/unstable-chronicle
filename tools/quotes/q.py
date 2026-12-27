@@ -52,7 +52,7 @@ if __name__=='__main__':
         last=''; seen=set(); out=[]
         for tm,s in S:
             w=words(s); rest=[x for x in w if x not in FL]
-            if len(w)<4 or len(rest)<2: continue
+            if len(w)<4 or len(rest)<(int(sys.argv[3]) if len(sys.argv)>3 else 2): continue
             t9=sum(int(x)*60**i for i,x in enumerate(reversed((tm or '0').split(':'))))
             if last=='' or t9-last>=100: out.append(f'\n[{t9//60}m]'); last=t9
             c=re.sub(r'\s*>>[\s.]*',' / ',clean(s)).strip(); key=' '.join(w)
@@ -84,7 +84,8 @@ if __name__=='__main__':
             ed[l['f']].append((l['a'],l['b'],t)); rep+=1
         for f,X in ed.items():
             s=open(SRC+f,encoding='utf-8').read()
-            for a,b,t in sorted(X,reverse=True):
+            X=[(a,b,t) for (a,b),t in {(a,b):t for a,b,t in X}.items()]   # the same line twice: the last one counts
+            for a,b,t in sorted(X,key=lambda x:x[:2],reverse=True):
                 if t is None:
                     # the whole element [who, 'text'] and one comma
                     i=s.rfind('[',0,a); j=s.index(']',b)+1
