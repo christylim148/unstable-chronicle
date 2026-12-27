@@ -39,7 +39,7 @@ const netTidy = last => { for (const id of NET.mine.splice(0)) netDel('signals',
 const napN = ms => new Promise(r => setTimeout(r, ms));
 function netPeer() {
   if (!window.RTCPeerConnection) throw new NetError('nortc'); const pc = new RTCPeerConnection({ iceServers: window.__MP_ICE || NETC.ice }); if (NET.pc) netShut(NET.pc); NET.pc = pc; NET.u = NET.r = null;
-  pc.onconnectionstatechange = () => { if (NET.pc === pc && (pc.connectionState === 'failed' || pc.connectionState === 'closed')) netLost(); }; pc.ondatachannel = e => netChannel(pc, e.channel); return pc;
+  pc.onconnectionstatechange = () => { if (NET.pc === pc && (pc.connectionState === 'failed' || pc.connectionState === 'closed')) { if (NET.open) netLost(); else if (NET.wait) NET.wait(false); } }; pc.ondatachannel = e => netChannel(pc, e.channel); return pc;
 }
 function netShut(pc) { pc.onconnectionstatechange = pc.ondatachannel = null; try { pc.close(); } catch (e) { /* is closed */ } }
 function netChannel(pc, ch) {
@@ -47,26 +47,26 @@ function netChannel(pc, ch) {
   ch.onclose = () => { if (NET.pc === pc) netLost(); }; ch.onopen = () => { if (NET.pc === pc && NET.u && NET.r && NET.u.readyState === 'open' && NET.r.readyState === 'open') netOpen(); }; if (ch.readyState === 'open') ch.onopen();
 }
 // Browsers hide a device's own address behind a random name that only its neighbours on the same network can look up. Two different browsers on ONE computer often cannot:
-// for them the same door is also tried on this very computer (127.0.0.1). At once when the other side looks like the same machine, else in the second attempt
+// for them the same door is also tried on this very computer (127.0.0.1). At once when the other side looks like the same machine, else after three seconds without a line
 const netWho = () => [screen.width, screen.height, navigator.hardwareConcurrency || 0, navigator.platform || ''].join();
-const netHere = sdp => String(sdp).replace(/^a=candidate:(\d+) 1 udp (\d+) \S+\.local (\d+) typ host.*$/gim, (l, f, p, port) => l + '\r\na=candidate:' + (+f % 1e8 + 7) + ' 1 udp ' + (p - 1000) + ' 127.0.0.1 ' + port + ' typ host');
+const netHere = (pc, sdp, ms) => setTimeout(() => { if (NET.pc !== pc || NET.open) return; for (const [, f, p, port] of String(sdp).matchAll(/^a=candidate:(\d+) 1 udp (\d+) \S+\.local (\d+) typ host/gim)) pc.addIceCandidate({ candidate: 'candidate:' + (+f % 1e8 + 7) + ' 1 udp ' + (p - 1000) + ' 127.0.0.1 ' + port + ' typ host', sdpMid: '0', sdpMLineIndex: 0 }).catch(() => {}); }, ms);
 // Where the router does not pass those names on: a page that may use the microphone is told the real address. Only on request; nothing is recorded, the microphone is let go as soon as the address is known
 async function netExact() { try { return await navigator.mediaDevices.getUserMedia({ audio: true }); } catch (e) { throw new NetError('nomic'); } }
 const netLetGo = s => { if (s) s.getTracks().forEach(t => t.stop()); };
 // the handshake goes in one piece, with all addresses in it
-const netGather = pc => new Promise(r => { let q = 0; const end = () => { clearTimeout(t); clearTimeout(q); r(); }, t = setTimeout(end, 2500), soon = ms => { clearTimeout(q); q = setTimeout(end, ms); }; if (pc.iceGatheringState === 'complete') return end();   // enough once the outside address is known, no need to wait for the slowest server
-  pc.addEventListener('icecandidate', e => { if (!e.candidate) end(); else if (e.candidate.type === 'srflx') soon(250); }); pc.addEventListener('icegatheringstatechange', () => { if (pc.iceGatheringState === 'complete') end(); }); });
+const netGather = pc => new Promise(r => { let q = 0; const end = () => { clearTimeout(t); clearTimeout(q); r(); }, t = setTimeout(end, 3000), soon = ms => { clearTimeout(q); q = setTimeout(end, ms); }; if (pc.iceGatheringState === 'complete') return end();   // the outside address is in and nothing new came for a moment: enough. Not sooner: a second address (IPv6) comes a little later and is often the one that works
+  pc.addEventListener('icecandidate', e => { if (!e.candidate) end(); else if (q || e.candidate.type === 'srflx') soon(700); }); pc.addEventListener('icegatheringstatechange', () => { if (pc.iceGatheringState === 'complete') end(); }); });
 const netSend = m => { if (NET.open && NET.r && NET.r.readyState === 'open') { try { NET.r.send(JSON.stringify(m)); return true; } catch (e) { /* full or closing */ } } return false; };
 const netFast = m => { const u = NET.u; if (NET.open && u && u.readyState === 'open' && u.bufferedAmount < 60000) { try { u.send(JSON.stringify(m)); } catch (e) { /* closing */ } } };
-function netOpen() { if (NET.open) return; NET.open = true; NET.state = 'open'; NET.seen = performance.now(); NET.tries = 0; netTidy(); if (NET.wait) { NET.wait(); NET.wait = null; } if (NET.on_.open) NET.on_.open(); }
-const netUntilOpen = ms => NET.open ? Promise.resolve(true) : new Promise(r => { const t = setTimeout(() => { NET.wait = null; r(false); }, ms); NET.wait = () => { clearTimeout(t); r(true); }; });
+function netOpen() { if (NET.open) return; NET.open = true; NET.state = 'open'; NET.seen = performance.now(); NET.tries = 0; netTidy(); if (NET.wait) NET.wait(true); if (NET.on_.open) NET.on_.open(); }
+const netUntilOpen = ms => NET.open ? Promise.resolve(true) : new Promise(r => { const end = ok => { clearTimeout(t); if (NET.wait === end) NET.wait = null; r(!!ok); }, t = setTimeout(end, ms, false); if (NET.wait) NET.wait(false); NET.wait = end; });
 function netLost() { if (!NET.open) return; NET.open = false; NET.state = 'lost'; const pc = NET.pc; NET.pc = null; if (pc) netShut(pc); if (NET.on_.lost) NET.on_.lost(); if (NET.on) netAgain(); }
 // a line that is up but silent counts as lost
 setInterval(() => { if (!NET.on || !NET.open) return; netSend({ k: 'ping', t: Math.round(performance.now()) }); if (performance.now() - NET.seen > 6000) netLost(); }, 1000);
 function netGot(m) { if (m.k === 'ping') { netSend({ k: 'pong', t: m.t }); return; } if (m.k === 'pong') { NET.rtt += (performance.now() - m.t - NET.rtt) * (NET.rtt ? 0.2 : 1); return; } if (NET.on_.msg) NET.on_.msg(m); }
 // ---------- a room ----------
 async function netHost() {
-  netEnd(true); const gen = ++NET.gen; Object.assign(NET, { on: true, role: 'host', state: 'start', mine: [], guest: null, lastSeq: 0 }); await netSign(); netSweep(); const code = netCode(); NET.keys = await netKeys(code); if (NET.gen !== gen) return null;
+  netEnd(true); const gen = ++NET.gen; Object.assign(NET, { on: true, role: 'host', state: 'start', mine: [], guest: null, knock: null, lastSeq: 0 }); await netSign(); netSweep(); const code = netCode(); NET.keys = await netKeys(code); if (NET.gen !== gen) return null;
   const r = await netAdd('rooms', { roomHash: NET.keys.hash, hostId: netSaved.uid, status: 'open', version: NETC.ver, expiresAt: new Date(Date.now() + NETC.life).toISOString() }); if (NET.gen !== gen) { netDel('rooms', r.$id); return null; } NET.room = r.$id; NET.code = code; NET.state = 'wait'; netListen(gen); return code;
 }
 const netRoom = status => NET.room && netCall('PATCH', NETC.tables + 'rooms/rows/' + NET.room, { data: { status } }).catch(() => {});
@@ -75,7 +75,7 @@ async function netListen(gen) {
   if (NET.listening === gen) return; NET.listening = gen; const t0 = Date.now(), bad = new Set();
   while (NET.gen === gen && !NET.open) {
     try {
-      const L = (await netRows('signals', [netEq('roomHash', NET.keys.hash), netEq('kind', 'offer')])).filter(q => !bad.has(q.$id) && (!NET.guest || q.senderId === NET.guest && q.seq > NET.lastSeq)).sort((a, b) => b.seq - a.seq);
+      const L = (await netRows('signals', [netEq('roomHash', NET.keys.hash), netEq('kind', 'offer')])).filter(q => !bad.has(q.$id) && (!NET.knock || q.senderId === NET.knock) && (!NET.guest || q.senderId === NET.guest && q.seq > NET.lastSeq)).sort((a, b) => b.seq - a.seq);
       for (const q of L) { const o = await netUnseal(q.data); bad.add(q.$id); if (!o || !o.sdp || NET.gen !== gen) continue; await netAnswer(q, o); break; }
       NET.trouble = null;
     } catch (e) { NET.trouble = e; if (NET.on_.trouble) NET.on_.trouble(e); }
@@ -83,24 +83,30 @@ async function netListen(gen) {
   } if (NET.listening === gen) NET.listening = 0;
 }
 async function netAnswer(q, o) {
-  const mic = NET.exact ? await netExact().catch(() => null) : null, pc = netPeer(), first = !NET.guest, near = o.near || o.w === netWho(); NET.state = 'link'; if (NET.on_.link) NET.on_.link(); await pc.setRemoteDescription({ type: 'offer', sdp: near ? netHere(o.sdp) : o.sdp }); await pc.setLocalDescription(await pc.createAnswer()); await netGather(pc); netLetGo(mic);
-  await netSay('answer', q.seq, { to: q.senderId, sdp: pc.localDescription.sdp, w: netWho() }); if (await netUntilOpen(o.near ? 11000 : 7000)) { NET.guest = q.senderId; NET.lastSeq = q.seq; if (first) netRoom('full'); } else { netTidy(); if (NET.pc === pc) { netShut(pc); NET.pc = null; } NET.state = 'wait'; if (o.near && NET.on_.trouble) NET.on_.trouble(new NetError('blocked')); }
+  const mic = NET.exact ? await netExact().catch(() => null) : null, pc = netPeer(), first = !NET.guest, near = o.near || o.w === netWho(), ms = Math.min(25000, Math.max(5000, +o.ms || 0)); NET.state = 'link'; NET.knock = q.senderId; if (NET.on_.link) NET.on_.link(true, !!o.near);
+  try { await pc.setRemoteDescription({ type: 'offer', sdp: o.sdp }); netHere(pc, o.sdp, near ? 0 : 3000); await pc.setLocalDescription(await pc.createAnswer()); await netGather(pc); netLetGo(mic); await netSay('answer', q.seq, { to: q.senderId, sdp: pc.localDescription.sdp, w: netWho() }); } catch (e) { NET.knock = null; throw e; }
+  netUntilOpen(ms + 1500).then(ok => {   // not awaited: the host keeps looking for a fresh try of the same player meanwhile
+    if (NET.pc !== pc) return; NET.knock = null; if (ok) { NET.guest = q.senderId; NET.lastSeq = q.seq; if (first) netRoom('full'); return; }
+    netTidy(); netShut(pc); NET.pc = null; NET.state = 'wait'; if (NET.on_.link) NET.on_.link(false); if (o.last && NET.on_.trouble) NET.on_.trouble(new NetError('blocked'));
+  });
 }
+// a slow router or a sleeping phone can need its time: three tries, each with fresh addresses
+const NETT = [12000, 15000, 15000];
 async function netJoin(raw) {
   const code = netClean(raw); if (code.length !== 6) throw new NetError('code'); netEnd(true); const gen = ++NET.gen; Object.assign(NET, { on: true, role: 'guest', state: 'start', mine: [], seq: Date.now() % 90000, code, tries: 0 });
   try {
     await netSign(); netSweep(); NET.keys = await netKeys(code); const R0 = (await netRows('rooms', [netEq('roomHash', NET.keys.hash)])).filter(r => new Date(r.expiresAt) > Date.now())[0]; if (NET.gen !== gen) return; if (!R0) throw new NetError('none'); if (R0.version !== NETC.ver) throw new NetError('old'); if (R0.status === 'full') throw new NetError('full');
-    try { await netKnock(gen); } catch (e) { if (e.k !== 'blocked' || NET.gen !== gen) throw e; if (NET.on_.again) NET.on_.again(); await netKnock(gen, true); } } catch (e) { if (NET.gen === gen) netEnd(true); throw e; }
+    for (let n = 0; ; n++) { try { await netKnock(gen, n > 0, NETT[n], n === NETT.length - 1); break; } catch (e) { if (e.k !== 'blocked' || NET.gen !== gen || n === NETT.length - 1) throw e; if (NET.on_.again) NET.on_.again(n + 2); } } } catch (e) { if (NET.gen === gen) netEnd(true); throw e; }
 }
-async function netKnock(gen, near) {
-  const mic = NET.exact ? await netExact() : null, pc = netPeer(), seq = ++NET.seq; netChannel(pc, pc.createDataChannel('u', { ordered: false, maxRetransmits: 0 })); netChannel(pc, pc.createDataChannel('r')); await pc.setLocalDescription(await pc.createOffer()); await netGather(pc); netLetGo(mic); await netSay('offer', seq, { sdp: pc.localDescription.sdp, w: netWho(), near: !!near }); NET.state = 'knock';
-  const t0 = Date.now(); let got = false; while (NET.gen === gen && !got && Date.now() - t0 < 25000) { await napN(900); for (const q of await netRows('signals', [netEq('roomHash', NET.keys.hash), netEq('kind', 'answer')])) { if (q.seq !== seq) continue; const o = await netUnseal(q.data); if (o && o.to === netSaved.uid && pc.signalingState === 'have-local-offer') { got = true; NET.state = 'link'; if (NET.on_.link) NET.on_.link(); await pc.setRemoteDescription({ type: 'answer', sdp: near || o.w === netWho() ? netHere(o.sdp) : o.sdp }); break; } } }
-  if (NET.gen !== gen) return; if (!got) throw new NetError('silent'); if (!await netUntilOpen(near ? 10000 : 7000)) throw new NetError('blocked');
+async function netKnock(gen, near, ms, last) {
+  const mic = NET.exact ? await netExact() : null, pc = netPeer(), seq = ++NET.seq; netChannel(pc, pc.createDataChannel('u', { ordered: false, maxRetransmits: 0 })); netChannel(pc, pc.createDataChannel('r')); await pc.setLocalDescription(await pc.createOffer()); await netGather(pc); netLetGo(mic); await netSay('offer', seq, { sdp: pc.localDescription.sdp, w: netWho(), near: !!near, ms, last: !!last }); NET.state = 'knock';
+  const t0 = Date.now(); let got = false; while (NET.gen === gen && !got && Date.now() - t0 < 25000) { await napN(900); for (const q of await netRows('signals', [netEq('roomHash', NET.keys.hash), netEq('kind', 'answer')])) { if (q.seq !== seq) continue; const o = await netUnseal(q.data); if (o && o.to === netSaved.uid && pc.signalingState === 'have-local-offer') { got = true; NET.state = 'link'; if (NET.on_.link) NET.on_.link(); await pc.setRemoteDescription({ type: 'answer', sdp: o.sdp }); netHere(pc, o.sdp, near || o.w === netWho() ? 0 : 3000); break; } } }
+  if (NET.gen !== gen) return; if (!got) throw new NetError('silent'); if (!await netUntilOpen(ms)) throw new NetError('blocked');
 }
 // the line broke in the middle of a game: try again for a minute
 async function netAgain() {
   const gen = NET.gen, t0 = Date.now(); if (NET.role === 'host') { netListen(gen); while (NET.gen === gen && !NET.open && Date.now() - t0 < 60000) await napN(500); }
-  else while (NET.gen === gen && !NET.open && Date.now() - t0 < 60000) { try { await netKnock(gen, true); } catch (e) { netTidy(); await napN(1500); } }
+  else while (NET.gen === gen && !NET.open && Date.now() - t0 < 60000) { try { await netKnock(gen, true, 10000); } catch (e) { netTidy(); await napN(1500); } }
   if (NET.gen === gen && !NET.open) { netEnd(); if (NET.on_.over) NET.on_.over(new NetError('gone')); }
 }
 function netEnd(quiet) {
