@@ -269,12 +269,13 @@ function startGlide(p) {
 }
 function stopGlide(p) { p.glide = false; p.rocketT = 0; p.fallH = p.y; p.aimV = null; }
 // where the player wants to fly: toward the mouse, or where the stick points. null: neither is in use, so the keys turn him around
+const mirD = v => G.mir ? -v : v;   // left and right as this player sees them (see "The mirror" in g4_render)
 function flyAim(p) {
   if (p.remote) return p.netAim || null; if (G.cine) return null;
-  if (G.touch) { const j = G.joy, d = j && j.on ? Math.hypot(j.x, j.y) : 0; return d > 0.25 ? [j.x / d, j.y / d] : null; }
+  if (G.touch) { const j = G.joy, d = j && j.on ? Math.hypot(j.x, j.y) : 0; return d > 0.25 ? [mirD(j.x / d), j.y / d] : null; }
   const m = G.mouse; if (!m) return null;
   if (p.mfly == null) { p.mfly = G.tick - m.t < 360; p.mt0 = m.n; } if (!p.mfly) { if (m.n - p.mt0 > 1) p.mfly = true; else return null; }
-  const b = R.cv.getBoundingClientRect(), dx = (m.x - b.left) * R.W / b.width - SX(p.x), dy = SY(p.y) - (m.y - b.top) * R.H / b.height, d = Math.hypot(dx, dy);
+  const b = R.cv.getBoundingClientRect(), dx = mirX((m.x - b.left) * R.W / b.width) - SX(p.x), dy = SY(p.y) - (m.y - b.top) * R.H / b.height, d = Math.hypot(dx, dy);
   if (d < 16 * R.s) return p.aimV || [facingS(p), 0];
   return [dx / d, dy / d];
 }

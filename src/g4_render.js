@@ -59,7 +59,7 @@ const SFX = {
       s.playbackRate.value = (o.rate || 1) * (0.95 + rnd() * 0.1);
       const g = this.ctx.createGain(); g.gain.value = (o.vol == null ? 1 : o.vol) * (this.gain[name.replace(/\d+$/, '')] != null ? this.gain[name.replace(/\d+$/, '')] : 1);
       let node = g;
-      if (this.ctx.createStereoPanner && o.x != null) { const pn = this.ctx.createStereoPanner(); pn.pan.value = clamp((o.x - G.cam.x) / 600, -0.8, 0.8); g.connect(pn); node = pn; }
+      if (this.ctx.createStereoPanner && o.x != null) { const pn = this.ctx.createStereoPanner(); pn.pan.value = clamp((o.x - G.cam.x) / 600, -0.8, 0.8) * (G.mir ? -1 : 1); g.connect(pn); node = pn; }
       const base = name.replace(/\d+$/, ''), now = this.ctx.currentTime, len = b.duration / s.playbackRate.value, max = o.long ? 99 : this.cap[base] || 99, q = { s, g, n: base, end: now + Math.min(len, max) };
       if (this.one.has(base)) for (const w of this.live) if (w.n === base) this.fade(w, 0.08);
       if (len > max) { const f = Math.min(0.5, max * 0.4), v = g.gain.value; g.gain.setValueAtTime(v, now); g.gain.setValueAtTime(v, now + max - f); g.gain.linearRampToValueAtTime(0, now + max); }
@@ -204,6 +204,12 @@ function updateCamera(snap) {
 }
 const SX = x => R.W / 2 + (x - G.cam.x) * R.s;
 const SY = y => R.H / 2 - (y - G.cam.y) * R.s;
+// The mirror. In a duel with a friend each of the two sees himself on the left and the other one on the right. Whoever joined looks at the field from behind, so to speak:
+// the whole world is painted the other way round, and his keys, his stick and his mouse are turned back before anything is worked out with them.
+// Places, directions and everything on the line stay the real ones. That is why both games, and what they check about each other, never need to know about it.
+const mirSet = () => { G.mir = !!(G.match && G.match.mir && G.mode !== 'menu' && G.lastKind === 'duel'); return G.mir; };
+const mirX = x => G.mir ? R.W - x : x;                                             // from a place in the world's picture to one on the glass, and back
+const upright = (x, f) => { if (!G.mir) return f(); const g = R.g; g.save(); g.translate(2 * x, 0); g.scale(-1, 1); try { return f(); } finally { g.restore(); } };   // writing stays readable
 function spr(key, x, y, w, h, o) {
   let m = R.map[key]; if (!m || !R.atlas) return;
   const g = R.g;
@@ -259,7 +265,7 @@ function drawWorld(alpha) {
   const g = R.g;
   updateCamera(false);
   const s = R.s;
-  g.setTransform(1, 0, 0, 1, 0, 0); g.imageSmoothingEnabled = false;
+  if (mirSet()) g.setTransform(-1, 0, 0, 1, R.W, 0); else g.setTransform(1, 0, 0, 1, 0, 0); g.imageSmoothingEnabled = false;
   drawSky(g);
   markDone = false;
   if (W.far3) W.far3();
@@ -439,14 +445,14 @@ function drawPlayer(p, alpha) {
     g.beginPath(); g.moveTo(42 * s, 0); g.lineTo(28 * s, -9 * s); g.lineTo(28 * s, 9 * s); g.closePath(); g.fill(); g.restore(); g.globalAlpha = 1;
     if (G.settings.aimPath && p.human && !p.remote) { g.fillStyle = 'rgba(40,220,180,.85)'; simPearl(p, vx, vy, 120).forEach((q, i) => { if (i % 3 === 0) g.fillRect(SX(q[0]) - 1.5 * s, SY(q[1]) - 1.5 * s, 3 * s, 3 * s); }); }
   }
-  if (p.human) {
+  if (p.human) upright(SX(x), () => {
     const ch = maceCharge(p), it = SLOTS[p.slot];
     if (it === 'mace' && ch < 1) { g.fillStyle = 'rgba(0,0,0,.5)'; g.fillRect(SX(x) - 14 * s, sy - 8 * s, 28 * s, 4 * s); g.fillStyle = ch >= CFG.mace.burstCharge ? '#ffe066' : ch >= CFG.mace.minCharge ? '#bbb' : '#e05a4a'; g.fillRect(SX(x) - 14 * s, sy - 8 * s, 28 * s * ch, 4 * s); }
     if (G.settings.smashPreview && it === 'mace' && !p.axe && !p.grounded && p.vy < 0 && !p.glide) {
       const md = maceDamage(p, ch, null), t = p.slowFall > 0 ? 'SLOW FALLING' : md.smash ? 'SMASH ' + md.hearts.toFixed(1) : '';
       if (t) { g.font = hudFont(12 * s); g.textAlign = 'center'; g.fillStyle = 'rgba(0,0,0,.6)'; g.fillText(t, SX(x) + s, sy - 14 * s + s); g.fillStyle = p.slowFall > 0 ? '#f3cfb9' : '#ffd23f'; g.fillText(t, SX(x), sy - 14 * s); }
     }
-  }
+  });
 }
 // standing props (snow golems, signs with writing)
 function drawProps() {
@@ -463,7 +469,8 @@ function drawProps() {
   }
 }
 // Minecraft-style nametags (and a health bar for anyone hurt)
-function drawTag(p, alpha) {
+function drawTag(p, alpha) { if (G.mir) upright(SX(lerpPos(p, alpha)[0]), () => tagOf(p, alpha)); else tagOf(p, alpha); }
+function tagOf(p, alpha) {
   if (!p.alive || p.gone || !p.tag || (p.invis && !p.revealT) || p.human && !p.remote || p.sprite) return;
   const g = R.g, s = R.s, [x, y] = lerpPos(p, alpha);
   const top = SY(y - CFG.halfH + CFG.spriteH + (p.glide ? -20 : 0)) - 6 * s;
@@ -498,10 +505,10 @@ function drawBubbles(alpha) {
     const bx = SX(x) - bw / 2; let by = SY(y - CFG.halfH + CFG.spriteH) - 30 * s - bh;
     for (const q of placed) if (bx < q[0] + q[2] && bx + bw > q[0] && by < q[1] + q[3] && by + bh > q[1]) by = q[1] - bh - 9 * s;
     placed.push([bx, by, bw, bh]);
-    g.globalAlpha = clamp((b.life - b.t) / 20, 0, 1) * clamp(b.t / 6, 0, 1);
+    upright(SX(x), () => { g.globalAlpha = clamp((b.life - b.t) / 20, 0, 1) * clamp(b.t / 6, 0, 1);
     g.fillStyle = 'rgba(255,255,255,.94)'; g.fillRect(bx, by, bw, bh);
     g.beginPath(); g.moveTo(SX(x) - 5 * s, by + bh); g.lineTo(SX(x) + 5 * s, by + bh); g.lineTo(SX(x), by + bh + 7 * s); g.fill();
-    g.fillStyle = '#16121d'; lines.forEach((l, i) => g.fillText(l, SX(x), by + 4 * s + lh * (i + 0.78)));
+    g.fillStyle = '#16121d'; lines.forEach((l, i) => g.fillText(l, SX(x), by + 4 * s + lh * (i + 0.78))); });
     g.globalAlpha = 1;
   }
 }
@@ -511,7 +518,7 @@ function drawItems(alpha) {
     if (it.age > DROP.life - 120 && (it.age >> 3) % 2) continue;
     const x = SX(it.px + (it.x - it.px) * alpha), y = SY(it.py + (it.y - it.py) * alpha) - 4 * s * (1 + Math.sin(it.age * 0.08)), w = 16 * s;
     spr(it.kind === 'totem' ? 'i:totem_of_undying' : it.kind === 'food' ? 'i:bread' : 'i:golden_apple', x - w / 2, y - w / 2, w, w);
-    if (it.count > 1) { g.font = hudFont(10 * s); g.textAlign = 'center'; g.fillStyle = 'rgba(0,0,0,.6)'; g.fillText('x' + it.count, x + s, y - w / 2 - s); g.fillStyle = '#ffe680'; g.fillText('x' + it.count, x, y - w / 2 - 2 * s); }
+    if (it.count > 1) upright(x, () => { g.font = hudFont(10 * s); g.textAlign = 'center'; g.fillStyle = 'rgba(0,0,0,.6)'; g.fillText('x' + it.count, x + s, y - w / 2 - s); g.fillStyle = '#ffe680'; g.fillText('x' + it.count, x, y - w / 2 - 2 * s); });
   }
 }
 // warning markers: where orbital TNT and wither skulls will land
@@ -647,14 +654,14 @@ function drawParts(alpha) {
   g.globalAlpha = 1;
   if (G.settings.dmgNumbers) {
     g.textAlign = 'center';
-    for (const f of G.floats) {
+    for (const f of G.floats) upright(SX(f.x), () => {
       g.globalAlpha = clamp(1 - f.t / 36, 0, 1);
       g.font = hudFont((f.big ? 15 : f.crit ? 14 : 11) * s);
       const t = f.label || '-' + f.v.toFixed(1);
       g.fillStyle = 'rgba(0,0,0,.6)'; g.fillText(t, SX(f.x) + s, SY(f.y) + s);
       g.fillStyle = f.col || f.label ? f.col || '#ffe680' : f.crit ? '#ffd23f' : '#ff5a5a'; g.fillText(t, SX(f.x), SY(f.y));
       const w = 10 * s, tw = g.measureText(t).width; spr(f.icon || (f.label ? 'i:golden_apple' : 'h:full'), SX(f.x) + tw / 2 + s, SY(f.y) - w * 0.85, w, w);
-    }
+    });
     g.globalAlpha = 1;
   }
 }

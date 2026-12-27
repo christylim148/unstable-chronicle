@@ -37,6 +37,7 @@ function readInput(p) {
     // flights with a course of their own: the mouse or the stick works the same keys
     if (G.flyKeys) { let a = null; if (G.touch) a = j && j.on ? [j.x, j.y] : null; else if (G.mouse && G.tick - G.mouse.t < 1200) { const b = R.cv.getBoundingClientRect(), h = p; a = [((G.mouse.x - b.left) * R.W / b.width - SX(h.x)) / (120 * R.s), (SY(h.y) - (G.mouse.y - b.top) * R.H / b.height) / (120 * R.s)]; } if (a) { if (a[1] > 0.14) k.jump = true; if (G.flyKeys > 1) { if (a[0] > 0.3) k.right = true; if (a[0] < -0.3) k.left = true; } } }
   }
+  if (G.mir) { const l = k.left, r = k.right; delete k.left; delete k.right; if (r) k.left = true; if (l) k.right = true; }   // he looks at it the other way round
   if (p.no) vsNo(p, k); p.key = k;
 }
 function isGameKey(code) { return ACTIONS.some(a => G.keys[a] === code || KEYS_ALT[a] === code); }
@@ -515,7 +516,7 @@ async function boot() {
 }
 // test hooks
 window.__G = G;
-window.__T = { get NET() { return NET; }, vsPath, get VS() { return VS; }, netHost, netJoin, netEnd, netLost, vsLeave, vsView, drawWorld, get CAST() { return CAST; }, FUN, cartKit, CART, cartHearts, placeRail, railSpot, 
+window.__T = { duelGround, BIOMES, lieOf, get NET() { return NET; }, vsPath, get VS() { return VS; }, netHost, netJoin, netEnd, netLost, vsLeave, vsView, drawWorld, get CAST() { return CAST; }, FUN, cartKit, CART, cartHearts, placeRail, railSpot, 
   WORLDS, BL, pirate, addWither, addLoot, setGear, mend, dress, zombie, resetScene, W, PROGRESS, EPISODES, selectEpisode, epOpen, partComplete, WEB, placeWeb, putWeb, predictPos, websOn, startRestock, spawn, spawnHero, SwordAddon, SLOTS, SW_A, get CHAPTERS() { return CHAPTERS; }, partySize: () => G.players.filter(q => q.team === 0 && q.alive && !q.gone && !q.npc).length, mkBrain, makeBot, DUELS, spawnAlly, mafia, setB, clearWebs, hurt, killPlayer, dlgAdvance, placeFighter, groundTop, OPS, startPart, startDuel: quickDuel, customDuel: c => startDuel(Object.assign(normDuel(c), { test: true })), normDuel, duelList, startStrike: callOrbital, toMenu, XC, C, foes, CFG, R, SFX, DLG,
   rowY, tick, G, keyDown: c => { down.add(c); tapped.add(c); }, keyUp: c => down.delete(c),
   skip() { if (G.mode !== 'play' || !G.script) return; dlgClose(); G.script.done = true; G.cine = false; G.objective = ''; partComplete(); },

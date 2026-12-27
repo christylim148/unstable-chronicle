@@ -45,7 +45,7 @@ const DUEL_PRE = {
   foe: { 'Their own': { own: true }, Light: { own: false, totems: 1, gaps: 4, boxes: 0 }, Geared: { own: false, totems: 3, gaps: 8, boxes: 1 }, Stacked: { own: false, totems: 5, gaps: 16, boxes: 3 } },
   me: { Light: { totems: 1, gaps: 4, boxes: 0, webs: 0, rockets: 2, orbitals: 0 }, Geared: { totems: 3, gaps: 12, boxes: 2, webs: 32, rockets: 8, orbitals: 0 }, Stacked: { totems: 6, gaps: 24, boxes: 5, webs: 64, rockets: 16, orbitals: 3 } },
 };
-const DUEL_DEF = () => ({ foes: { NULL: 1 }, foe: Object.assign({ weapon: 'own', skill: 'own', webs: 'own', dmg: 1, speed: false }, DUEL_PRE.foe.Geared, { own: true }), me: Object.assign({ mace: true, axe: false, spear: true, wind: true, pearl: true, elytra: true, mat: 'netherite', speed: false }, DUEL_PRE.me.Geared), wear: true, turns: 0, rounds: 2 });
+const DUEL_DEF = () => ({ foes: { NULL: 1 }, foe: Object.assign({ weapon: 'own', skill: 'own', webs: 'own', dmg: 1, speed: false }, DUEL_PRE.foe.Geared, { own: true }), me: Object.assign({ mace: true, axe: false, spear: true, wind: true, pearl: true, elytra: true, mat: 'netherite', speed: false }, DUEL_PRE.me.Geared), wear: true, turns: 0, rounds: 2, field: 'mix', land: 'hills' });
 // a saved setup may come from another version: keep only values this one knows
 function normDuel(c) {
   const d = DUEL_DEF(); if (!c || typeof c !== 'object') return d;
@@ -57,7 +57,7 @@ function normDuel(c) {
   o.foe.speed = !!F.speed; o.foe.own = !!F.own;
   for (const k of ['totems', 'gaps', 'boxes', 'webs', 'rockets', 'orbitals']) o.me[k] = step(k, M[k], d.me[k]); for (const k of ['axe', 'spear', 'wind', 'pearl', 'elytra']) o.me[k] = k === 'axe' ? !!M[k] : M[k] !== false; o.me.mat = ['netherite', 'diamond', 'iron'].includes(M.mat) ? M.mat : 'netherite';
   o.wear = c.wear !== false; o.me.mace = M.mace !== false && !o.me.axe; o.me.speed = !!M.speed;
-  o.turns = seg('turns', c.turns, 0); o.rounds = seg('rounds', c.rounds, 2);
+  o.turns = seg('turns', c.turns, 0); o.rounds = seg('rounds', c.rounds, 2); o.field = fieldClean(c.field); o.land = landClean(c.land);
   return o;
 }
 const duelOpen = D => !!(D.open || G.save.duelAll || D.ch && D.ch.split(' ').some(c => G.save.done[c]));
@@ -83,7 +83,7 @@ function startDuel(cfg) {
   closeAllOverlays(); dlgClose(); document.getElementById('toast').style.display = 'none';
   resetScene(); G.script = null; G.dir = null;
   G.mode = 'duel'; G.lastKind = 'duel'; G.paused = false; tapped.clear(); down.clear();
-  G.match = { cfg: JSON.parse(JSON.stringify(c)), list: L, round: 1, score: [0, 0], phase: 'count', t: 0, need: c.rounds };
+  G.match = { cfg: JSON.parse(JSON.stringify(c)), list: L, round: 1, score: [0, 0], phase: 'count', t: 0, need: c.rounds, seed: c.test ? 7 : Math.random() * 1e9 | 0 };
   duelRound();
   MUSIC.play('boss'); setTouch(G.touch); paintTouchIcons();
   if (cheat) { SFX.play('levelup', { vol: 1 }); toast('Everything is unlocked: all episodes, chapters and fighters', 5000); }
@@ -91,14 +91,13 @@ function startDuel(cfg) {
 // one enemy, light gear, first to 3: what duels used to be (the tests use it)
 function quickDuel(i) {
   const D = DUELS[i];
-  startDuel({ test: true, foes: { [D.key]: 1 }, foe: { totems: 1, gaps: 4, boxes: 0, weapon: 'own', skill: 'own', webs: 'own', dmg: 1, speed: false }, me: { mace: !D.noMace, totems: 3, gaps: 4, boxes: 0, webs: D.noMace ? 16 : 0, rockets: 3, orbitals: 0, speed: false }, wear: false, turns: 0, rounds: 3 });
+  startDuel({ test: true, foes: { [D.key]: 1 }, foe: { totems: 1, gaps: 4, boxes: 0, weapon: 'own', skill: 'own', webs: 'own', dmg: 1, speed: false }, me: { mace: !D.noMace, totems: 3, gaps: 4, boxes: 0, webs: D.noMace ? 16 : 0, rockets: 3, orbitals: 0, speed: false }, wear: false, turns: 0, rounds: 3, field: 'plains' });
 }
 // where n enemies stand: a few in front of you, a crowd on both sides
 function duelSpots(n) { const S = []; for (let i = 0; i < n; i++) { const left = n > 4 && i % 2 === 1, k = n > 4 ? Math.floor(i / 2) : i; S.push(left ? 97 - k * 3 : 127 + k * 3); } return S; }
 function duelRound() {
   const m = G.match, c = m.cfg, F = c.foe, M = c.me;
-  WORLDS.arena();                                                          // orbital strikes leave craters: every round gets fresh ground
-  W.protect = (col, r) => r < 22;                                          // ...and they only go a few blocks deep, so nobody gets stuck
+  duelGround({ field: c.field, land: c.land, seed: m.seed, round: m.round });   // orbital strikes leave craters: every round gets fresh ground. They only go a few blocks deep, so nobody gets stuck
   G.players = []; G.proj = []; G.items = []; G.strikes = []; G.bubbles = []; G.webs = []; G.totemPop = null;
   G.restockOn = M.boxes > 0; G.orbitalOn = M.orbitals > 0; G.orbitalCd = 300; G.orbitalMsg = '';
   const h = spawnHero(112, { dir: 1, noMace: !M.mace, webs: M.webs, boxes: M.boxes, rockets: M.rockets, spd: M.speed ? 1.18 : 1 });

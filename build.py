@@ -119,6 +119,27 @@ js = tex('block/grass_block_side'); js.alpha_composite(tint(tex('block/grass_blo
 items['b:jungle_short_grass'] = tint(tex('block/short_grass'), JUNGLE)
 items['b:jungle_fern'] = tint(tex('block/fern'), JUNGLE)
 items['b:water'] = tint(tex('block/water_still').crop((0, 0, 16, 16)), (0x3F, 0x76, 0xE4))
+# the biomes of the duels, in the exact colours of the game (Minecraft Wiki, "Block colors"): grass from the side and from above, short and tall grass, ferns
+for _b, _c in dict(birch=0x88BB67, meadow=0x83BB6D, cherry=0xB6DB61, taiga=0x86B783, savanna=0xBFB755, pale=0x778272).items():
+    _c = (_c >> 16, _c >> 8 & 255, _c & 255); _s = tex('block/grass_block_side'); _s.alpha_composite(tint(tex('block/grass_block_side_overlay'), _c)); items['b:grass_%s_side' % _b] = _s
+    for _n, _f in (('grass_%s_top', 'grass_block_top'), ('sgrass_%s', 'short_grass'), ('tgrass_%s_bottom', 'tall_grass_bottom'), ('tgrass_%s_top', 'tall_grass_top'), ('bush_%s', 'bush')): items['b:' + _n % _b] = tint(tex('block/' + _f), _c)
+for _n in ('fern', 'large_fern_bottom', 'large_fern_top'): items['b:taiga_' + _n] = tint(tex('block/' + _n), (0x86, 0xB7, 0x83))
+items['b:acacia_savanna_leaves'] = tint(tex('block/acacia_leaves'), (0xAE, 0xA4, 0x2A))
+for _n in ('short_dry_grass', 'tall_dry_grass', 'cactus_side', 'cactus_flower', 'pale_hanging_moss', 'pale_hanging_moss_tip', 'closed_eyeblossom', 'open_eyeblossom', 'sweet_berry_bush_stage2', 'sweet_berry_bush_stage3', 'lily_of_the_valley', 'pale_moss_block', 'cherry_log', 'cherry_leaves', 'acacia_log', 'pale_oak_log', 'pale_oak_leaves', 'melon_side', 'birch_log', 'sandstone', 'red_sandstone', 'podzol_top', 'snow', 'cactus_top', 'sandstone_top'):
+    items.setdefault('b:' + _n, tex('block/' + _n).crop((0, 0, 16, 16)))
+# flowers that lie flat on their stems, seen from the side: three dots high, as in the model
+def _flat(name, spots):
+    im, src, st = Image.new('RGBA', (16, 16), (0, 0, 0, 0)), tex('block/' + name), (0x6F, 0xA0, 0x3E, 255)
+    for x, w, h, sy in spots:
+        im.putpixel((x + w // 2, 15), st)
+        if h > 1: im.putpixel((x + w // 2, 14), st)
+        row = [src.getpixel((q, sy)) for q in range(16)]; row = [q for q in row if q[3] > 0]
+        for i in range(w): im.putpixel((x + i, 15 - h), row[(i * 2 + x) % len(row)])
+    return im
+items['b:petals_side'] = _flat('pink_petals', [(0, 3, 2, 3), (3, 4, 1, 12), (7, 4, 2, 3), (10, 3, 1, 12), (12, 4, 2, 11)])
+items['b:wild_side'] = _flat('wildflowers', [(1, 3, 1, 4), (4, 3, 2, 12), (8, 3, 1, 6), (11, 4, 2, 12)])
+for _n, _f, _h in (('snow_layer', 'snow', 2), ('pale_carpet', 'pale_moss_block', 1)):
+    _s = Image.new('RGBA', (16, 16), (0, 0, 0, 0)); _s.paste(tex('block/' + _f).crop((0, 0, 16, _h)), (0, 16 - _h)); items['b:' + _n] = _s
 # bamboo: the model is a thin 2-3 px stalk, so a cell shows three stalks (with leaves in the leafy version)
 st = tex('block/bamboo_stalk'); bam = Image.new('RGBA', (16, 16), (0, 0, 0, 0))
 for x in (2, 8, 13): bam.paste(st.crop((0, 0, 2, 16)), (x, 0))

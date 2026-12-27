@@ -13,7 +13,7 @@ const VSKITS = [
   { id: 'all', name: 'Everything', icon: ['i:mace', 'b:tnt_side'], k: { rockets: 16, webs: 64, boxes: 2, orbitals: 3 } }];
 const vsKit = id => VSKITS.find(k => k.id === id) || VSKITS[0];
 // rules from the other side or from an older version of the game: only what this one knows
-const vsRules = r => { r = r && typeof r === 'object' ? r : {}; const old = r.a ? null : Object.assign({}, vsKit(r.kit).k, r.mat ? { mat: r.mat } : 0, r.totems ? { totems: +r.totems, gaps: +r.totems * 4 } : 0); return { a: normKit(r.a || old), b: r.b ? normKit(r.b) : null, rounds: [1, 2, 3, 5].includes(r.rounds) ? r.rounds : 2, wear: r.wear !== false, dmg: DUEL_SEG.dmg.some(q => q[0] === r.dmg) ? r.dmg : 1 }; };
+const vsRules = r => { r = r && typeof r === 'object' ? r : {}; const old = r.a ? null : Object.assign({}, vsKit(r.kit).k, r.mat ? { mat: r.mat } : 0, r.totems ? { totems: +r.totems, gaps: +r.totems * 4 } : 0); return { a: normKit(r.a || old), b: r.b ? normKit(r.b) : null, rounds: [1, 2, 3, 5].includes(r.rounds) ? r.rounds : 2, wear: r.wear !== false, dmg: DUEL_SEG.dmg.some(q => q[0] === r.dmg) ? r.dmg : 1, field: fieldClean(r.field), land: landClean(r.land) }; };
 const vsClean = c => { c = c || {}; const D = DUELS.find(d => d.key === c.who); return { name: String(c.name || '').replace(/[^\p{L}\p{N} _.\-]/gu, '').trim().slice(0, 16) || 'Player', who: D ? D.key : '@Wemmbu' }; };
 const VSFREE = ['@Wemmbu', 'FlameFrags'];   // these two are always open
 VS.me = vsClean(netSaved.me); VS.rules = vsRules(netSaved.rules);
@@ -25,12 +25,12 @@ function vsPlayer(c, i, r) {
   p.totems = K.totems; p.gaps = K.gaps; p.orbitals = K.orbitals; p.canWeb = p.webs > 0; p.axe = K.axe; p.no = kitNo(K); p.slot = K.mace || K.axe ? 0 : 1; p.kitMax = { totems: p.totems, gaps: p.gaps, webs: p.webs, rockets: p.rockets }; p.noHelm = !D.k; p.dmgDealt = r.dmg; if (K.speed) { p.spd = 1.18; p.speedT = 1e6; } if (!fix) p.dressKey = base; setGear(p, K.mat); if (r.wear) p.wearRate = DUEL_WEAR; else p.wearsDown = false; p.vs = i; return p;
 }
 function vsField() {
-  WORLDS.arena(); W.protect = (c, r) => r < 22; G.players = []; G.proj = []; G.items = []; G.strikes = []; G.bubbles = []; G.webs = []; G.icarts = []; G.parts = []; G.floats = []; G.totemPop = null; const C = VS.cfg, me0 = vsHost() ? 0 : 1, KK = [C.r.a, C.r.b || C.r.a], some = q => vsHost() ? KK.some(k => k[q] > 0) : KK[me0][q] > 0; G.restockOn = some('boxes'); G.orbitalOn = some('orbitals'); G.orbitalCd = 300; G.orbitalMsg = '';
+  duelGround({ field: VS.cfg.r.field, land: VS.cfg.r.land, seed: VS.cfg.s, round: G.match.round }); G.players = []; G.proj = []; G.items = []; G.strikes = []; G.bubbles = []; G.webs = []; G.icarts = []; G.parts = []; G.floats = []; G.totemPop = null; const C = VS.cfg, me0 = vsHost() ? 0 : 1, KK = [C.r.a, C.r.b || C.r.a], some = q => vsHost() ? KK.some(k => k[q] > 0) : KK[me0][q] > 0; G.restockOn = some('boxes'); G.orbitalOn = some('orbitals'); G.orbitalCd = 300; G.orbitalMsg = '';
   const P = C.p.map((c, i) => vsPlayer(c, i, C.r)), me = vsHost() ? 0 : 1; P[1 - me].remote = true; G.hero = P[me]; if (me) { P[0].team = 1; P[1].team = 0; } VS.P = P; G.cam.init = false; paintTouchIcons();
 }
 function vsStart(cfg) {
   VS.cfg = cfg; VS.live = true; VS.pause = null; VS.ready = [false, false]; if (LIB.on) libHide(); closeAllOverlays(); dlgClose(); document.getElementById('toast').style.display = 'none'; resetScene(); G.script = null; G.dir = null; G.mode = 'duel'; G.lastKind = 'duel'; G.paused = false; tapped.clear(); down.clear();
-  G.match = { net: true, cfg: { turns: 0 }, list: [], round: 1, score: [0, 0], phase: 'count', t: 0, need: cfg.r.rounds, total: 1 }; vsWire(); vsField(); MUSIC.play('boss'); setTouch(G.touch); paintTouchIcons();
+  G.match = { net: true, cfg: { turns: 0 }, list: [], round: 1, score: [0, 0], phase: 'count', t: 0, need: cfg.r.rounds, total: 1, mir: !vsHost() }; mirSet(); vsWire(); vsField(); MUSIC.play('boss'); setTouch(G.touch); paintTouchIcons();
 }
 function vsWire() { Object.assign(VS, { tk: 0, inQ: [], inSeq: -1, inKeep: 0, inAim: null, inMask: 0, sent: [{}, {}], grid: null, out: [], snaps: [], off: null, jit: 0, my: 0, hist: [], evt: 0, m: '', past: [], pid: 0, sn: 0, bank: 12, idle: 0, inView: 0, raw: [], credit: {}, odd: [], T: 0 }); vsGhostReset(); }
 function vsGhostReset() { VS.gh = VS.auth = null; VS.authT = 0; VS.ex = VS.ey = 0; VS.foe = { invuln: 0, invHit: false, sw: null }; VS.mine = []; VS.pj = new Map(); VS.fg = null; VS.shownN = 0; VS.gs = []; VS.gc = { off: null, jit: 4, D: 30 }; VS.sc = { off: null, jit: 4, D: 34 }; VS.gx = null; vsCheckReset(); }
@@ -82,7 +82,7 @@ function vsShow(now) {
 // a hint for one of the two: shown to the one it is meant for
 function toastFor(p, t, ms) { if (VS.live && p && p.remote) { if (vsHost()) VS.out.push(['t', t, ms]); } else toast(t, ms); }
 // ---------- rounds ----------
-function vsTick() { const m = G.match; if (m.phase === 'end' && m.t >= 130) { if (m.score[0] >= m.need || m.score[1] >= m.need) { m.phase = 'over'; vsSpeak(); vsOver(); } else { m.round++; vsField(); VS.sent = [{}, {}]; VS.grid = null; m.phase = 'count'; m.t = 0; netSend({ k: 'round' }); } } }
+function vsTick() { const m = G.match; if (m.phase === 'end' && m.t >= 130) { if (m.score[0] >= m.need || m.score[1] >= m.need) { m.phase = 'over'; vsSpeak(); vsOver(); } else { m.round++; vsField(); VS.sent = [{}, {}]; VS.grid = null; m.phase = 'count'; m.t = 0; netSend({ k: 'round', n: m.round }); } } }
 function vsDeath(p) { const m = G.match; if (m.phase !== 'fight') return; m.phase = 'end'; m.t = 0; m.score[p.vs ? 0 : 1]++; SFX.play(vsMine(p) ? 'lose' : 'win', { vol: 0.6 }); }
 function vsOver() { const m = G.match, won = m.score[0] > m.score[1]; VS.live = false; VS.last = { won, score: m.score.slice() }; const r = netSaved.rec || (netSaved.rec = { w: 0, l: 0 }); if (won) r.w++; else r.l++; netStore(); G.mode = 'result'; SFX.hush(0.3); updateTouchVis(); vsView('lobby'); }
 function vsPause(on, who) { if (!VS.live) return; if (on) { VS.pause = who; G.paused = true; SFX.hush(0.15); down.clear(); G.mouseHeld = false; for (const k in touchKeys) touchKeys[k] = false; if (G.joy) G.joy.on = false; updateTouchVis(); vsView('pause'); } else { VS.pause = null; VS.snaps = []; vsGhostReset(); closeAllOverlays(); G.paused = false; updateTouchVis(); } }
@@ -93,11 +93,11 @@ const vsHello = () => netSend({ k: 'me', c: VS.me, r: VS.ready[0] });
 function vsMsg(m) {
   if (m.k === 's' || m.k === 'd') { if (VS.live && !vsHost()) vsHear(m); return; } if (m.k === 'i') { if (VS.live && vsHost()) vsTakeKeys(m.q || []); return; }
   if (m.k === 'me') { VS.you = vsClean(m.c); VS.ready[1] = !!m.r; vsMaybe(); vsDraw(); } else if (m.k === 'rules' && !vsHost()) { VS.rules = vsRules(m.r); VS.ready = [false, VS.ready[1]]; vsHello(); vsDraw(); }
-  else if (m.k === 'go' && !vsHost()) vsStart({ p: m.c.p.map(vsClean), r: vsRules(m.c.r) }); else if (m.k === 'round' && !vsHost() && VS.live) { vsField(); VS.snaps = []; VS.zt = 0; vsGhostReset(); }
+  else if (m.k === 'go' && !vsHost()) vsStart({ p: m.c.p.map(vsClean), r: vsRules(m.c.r), s: (+m.c.s || 1) >>> 0 }); else if (m.k === 'round' && !vsHost() && VS.live) { G.match.round = clamp(Math.floor(+m.n) || 1, 1, 99); vsField(); VS.snaps = []; VS.zt = 0; vsGhostReset(); }
   else if (m.k === 'void') vsVoid(m.w);
   else if (m.k === 'pause') vsPause(true, 'you'); else if (m.k === 'resume') vsPause(false); else if (m.k === 'bye') { const n = VS.you ? VS.you.name : 'Your friend'; netEnd(true); vsGone(n + ' has left.'); }
 }
-function vsMaybe() { if (vsHost() && !VS.live && VS.ready[0] && VS.ready[1] && VS.you && NET.open) { const c = { p: [VS.me, VS.you], r: VS.rules }; netSend({ k: 'go', c }); vsStart(c); } }
+function vsMaybe() { if (vsHost() && !VS.live && VS.ready[0] && VS.ready[1] && VS.you && NET.open) { const c = { p: [VS.me, VS.you], r: VS.rules, s: 1 + Math.random() * 4e9 >>> 0 }; netSend({ k: 'go', c }); vsStart(c); } }
 function vsGone(t) { VS.live = false; VS.pause = null; VS.you = null; VS.ready = [false, false]; VS.err = t; G.paused = true; SFX.hush(0.2); updateTouchVis(); vsView('home'); }
 NET.on_ = {
   msg: vsMsg, link(on = true, again) { VS.note = on ? 'Found each other. Connecting\u2026' : ''; if (on && vsHost()) VS.tryN = again ? 2 : 1; vsDraw(); }, trouble(e) { VS.err = e.message; VS.errK = e.k; VS.note = ''; vsDraw(); }, again(n) { VS.tryN = n; VS.note = 'No line yet. Trying once more, ' + n + ' of ' + NETT.length + '\u2026'; vsDraw(); }, over(e) { vsGone(e.message); },
