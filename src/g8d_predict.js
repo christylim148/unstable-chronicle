@@ -61,7 +61,7 @@ function vsPredict() {
   if (m && m.t > VS.authT) {
     VS.authT = m.t; const ox = g ? g.x + VS.ex : h.x, oy = g ? g.y + VS.ey : h.y; g = vsOwnIn(m); for (const e of L) if (e[0] > m.n && e !== now) vsStep(g, e, false);
     // a small difference melts away over a few pictures, a big one (a pearl, a new round) is a jump
-    VS.ex = ox - g.x; VS.ey = oy - g.y; VS.err = Math.hypot(VS.ex, VS.ey); if (VS.err > 110) { VS.ex = VS.ey = 0; h.x = g.x; h.y = g.y; }
+    VS.ex = ox - g.x; VS.ey = oy - g.y; VS.gap = Math.hypot(VS.ex, VS.ey); if (VS.gap > 110) { VS.ex = VS.ey = 0; h.x = g.x; h.y = g.y; }
   }
   if (!g) return; VS.gh = g; vsStep(g, now, true); VS.ex *= 0.82; VS.ey *= 0.82; if (Math.abs(VS.ex) < 0.05) VS.ex = 0; if (Math.abs(VS.ey) < 0.05) VS.ey = 0;
   const sl = h.slot, px = h.x, py = h.y; for (const a of VSMIR) h[a] = g[a]; for (const c in g.cd) h.cd[c] = g.cd[c]; h.x = g.x + VS.ex; h.y = g.y + VS.ey; h.px = Math.abs(px - h.x) > 90 ? h.x : px; h.py = Math.abs(py - h.y) > 90 ? h.y : py; if (h.slot !== sl) paintTouchIcons();
