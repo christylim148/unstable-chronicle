@@ -222,6 +222,7 @@ input[type=range]:focus-visible{outline:var(--u) solid #fff}
 /* duel setup */
 #duels .panel{padding-bottom:0}
 .fighters{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,266px),1fr));gap:7px}
+.crtop{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0}.crtop a{display:block;padding:12px 14px;background:var(--pbg2);border:2px solid var(--line);color:var(--ink);text-decoration:none}.crtop b{display:block;font-size:19px}.crtop a:hover,.crtop a:focus-visible{border-color:var(--ac)}.crlist{columns:3 170px;column-gap:18px;list-style:none;margin:8px 0;padding:0}.crlist li{break-inside:avoid;margin:0}.crlist a{display:block;padding:5px 0;min-height:30px}#credits a,#ending a,#chapters a{color:var(--ac)}@media (max-width:520px){.crtop{grid-template-columns:1fr}}
 .mpin{font:17px var(--txt);min-height:46px;padding:8px 12px;background:var(--pbg2);color:var(--ink);border:var(--u) solid var(--line);min-width:0;width:100%;user-select:text;-webkit-user-select:text}.mpin.code{letter-spacing:.14em;text-transform:uppercase;flex:1 1 130px;max-width:200px}
 .mpf{display:block;font-weight:500;font-size:15.5px}.mpf>.mpin{display:block;max-width:340px;margin-top:6px}#mpBox .row{margin:6px 0 0;gap:10px;align-items:center;flex-wrap:wrap}#mpBox{margin-top:16px}#mpBox h3{margin:0 0 6px}#mpBox>h3{margin-top:22px}
 .mptwo{display:grid;grid-template-columns:1fr 1fr;gap:26px 34px;margin:26px 0 20px}.mpfoot{display:flex;justify-content:space-between;align-items:center;gap:12px 20px;margin-top:20px;flex-wrap:wrap}.mpfoot p{margin:0;flex:1 1 200px}
@@ -323,7 +324,7 @@ try{if(!/[?&]menu=old/.test(location.search)&&typeof DecompressionStream!=='unde
     <button class="btn" data-act="how">How to play</button>
     <button class="btn" data-act="settings">Settings</button>
     <button class="btn" data-act="keys">Keybinds</button>
-    <button class="btn" data-act="credits">About</button>
+    <button class="btn" data-act="credits">Credits</button>
   </div>
   <div class="spring"></div>
   <div class="epwrap"><button class="epgo l" id="epL" aria-label="Earlier episodes">&lt;</button><div class="eps" role="group" aria-label="Episode" id="epPick"></div><button class="epgo r" id="epR" aria-label="Later episodes">&gt;</button></div>
@@ -337,6 +338,7 @@ try{if(!/[?&]menu=old/.test(location.search)&&typeof DecompressionStream!=='unde
     <div class="path" id="chapList"></div>
     <div class="chinfo" id="chapInfo" aria-live="polite"></div>
   </div>
+  <p class="sub" id="chapCredit" style="margin:10px 0 0"></p>
   <div class="diff"><b class="nm" style="font-size:16px">Difficulty</b><div class="seg" id="diffSeg"></div><span class="sub" id="diffHint"></span></div>
   <div class="row end"><button class="btn" data-act="back">Back</button></div>
 </div></div>
@@ -400,7 +402,15 @@ try{if(!/[?&]menu=old/.test(location.search)&&typeof DecompressionStream!=='unde
 </div></div>
 
 <div class="ov dim" id="credits"><div class="panel howto">
-  <h2>About</h2>
+  <h2>Credits</h2>
+  <p>This game retells 91 videos. The stories, the characters and the words belong to the people who made them. If you like an episode, watch the real one.</p>
+  <div class="crtop" id="crTop"></div>
+  <h3>Creators of the Unstable Universe</h3>
+  <ul class="crlist" id="crList"></ul>
+  <h3>Also in these stories</h3>
+  <p class="sub" id="crRest"></p>
+  <p>Facts, plots, banners and reference pictures: the <a href="https://unstable-universe.fandom.com/" target="_blank" rel="noopener">Unstable Universe wiki</a> and the people who write it (CC BY-SA). Textures and sounds: Minecraft, by Mojang. This is a free fan game, not made or approved by any of them.</p>
+  <h2>About the game</h2>
   <p>The big builds in the distance (Capitol City, Highwater, the City of Gods and about forty more) are laid out block by block after pictures on the Unstable Universe wiki.</p>
   <p><b>Music in the library:</b> J. S. Bach, Goldberg Variations (Aria, Variation 13, Aria da capo), played by Kimiko Ishizaka, from The Open Goldberg Variations; F. Chopin, Prelude op. 28 no. 13, from Musopen’s Chopin collection. All released as CC0.</p>
   <p><b>Combos</b> are the game’s own idea. They are not in the videos.</p>
@@ -997,6 +1007,7 @@ try{if(!/[?&]menu=old/.test(location.search)&&typeof DecompressionStream!=='unde
 
 <div class="ov dim" id="ending"><div class="panel">
   <h2>To be continued</h2>
+  <p id="endCredit"></p>
   <div data-ep="ep3">
   <p>Wemmbu is the first player to break into Spoke's vault, and the first to break out of his prison. Tyrad is the first player to die on the server.</p>
   <p>Spoke got away through an ender pearl stasis chamber. He is wearing what is left of the glitched armor: <b>Alt</b> and <b>Delete</b>.</p>
@@ -1333,7 +1344,7 @@ try{if(!/[?&]menu=old/.test(location.search)&&typeof DecompressionStream!=='unde
   <p>Behind them: the Orbital Strike Cannons were destroyed. MinuteTech stayed behind at the entrance of the Far Lands, and Spoke says he is dead. Serpentbound333 logged off rather than be captured. Theondale was razed and Emma presumably captured. Firestar2008 held off NULL at the maze. And <b>Jaden_MAN</b> was smashed by Nitenly. His last words were <i>"Yo, they're here, run. Wemmbu, fly away, I'll catch up."</i></p>
   <p>The story continues in Wemmbu's <b>"I Explored Beyond the Minecraft Nether"</b> (Episode 50).</p>
   </div>
-  <div class="row end"><button class="btn" data-act="credits">About</button><button class="btn" data-act="menu">Main menu</button><button class="btn primary" id="endNext" data-act="nextep">Next episode</button></div>
+  <div class="row end"><button class="btn" data-act="credits">Credits</button><button class="btn" data-act="menu">Main menu</button><button class="btn primary" id="endNext" data-act="nextep">Next episode</button></div>
 </div></div>
 
 <div id="touch">

@@ -69,7 +69,7 @@ export function createPanels(api) {
   // ---------- help
   {
     const p = sheet('help', 'Help', true); let g = box(p.b); const d = el('dl', 'lib-keys'); for (const [k, t] of api.help || [['Look around', 'Drag with the mouse or a finger'], ['Take a book', 'Click or tap it'], ['Turn pages', 'Click the edge of a page, swipe, or use the arrow keys'], ['Put it back', 'Click beside the book, or press Esc'], ['By keyboard', 'Tab goes through everything that is printed on the open pages']]) d.append(el('dt', '', k), el('dd', '', t)); g.append(d);
-    g = box(p.b); for (const [id, t] of [['how', 'How to play'], ['keys', 'Keybinds'], ['credits', 'About this game']]) { const b = el('button', 'lib-link'); b.type = 'button'; b.style.display = 'block'; b.append(el('span', '', t)); b.onclick = () => { soft(); close(); if (api.open) api.open(id); }; g.append(b); }
+    g = box(p.b); for (const [id, t] of [['how', 'How to play'], ['keys', 'Keybinds'], ['credits', 'Credits and about']]) { const b = el('button', 'lib-link'); b.type = 'button'; b.style.display = 'block'; b.append(el('span', '', t)); b.onclick = () => { soft(); close(); if (api.open) api.open(id); }; g.append(b); }
   }
 
   // ---------- opening and closing. Only a click or a key does it

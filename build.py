@@ -380,7 +380,9 @@ def banner(base, *layers):
             for x in range(20): r, g, b, al = q[x, y]; q[x, y] = (r * col[0] // 255, g * col[1] // 255, b * col[2] // 255, al)
         im.alpha_composite(t)
     return im
-items['x:flamebanner'] = banner((160, 38, 34), ('mojang', (249, 128, 29)), ('gradient', (120, 24, 24)), ('triangles_bottom', (254, 216, 61)), ('triangle_bottom', (254, 216, 61)))
+# FlameFrags' own banner. Taken from frame 1 of video 2, straightened, and every vanilla pattern with every dye tried on it: these five layers fit it pixel by pixel
+FLAMEB = (('mojang', (254, 216, 61)), ('triangle_bottom', (254, 216, 61)), ('rhombus', (29, 29, 33)), ('gradient', (176, 46, 38)), ('triangles_bottom', (254, 216, 61)))
+items['x:flamebanner'] = banner((29, 29, 33), *FLAMEB)
 # FlameFrags video 2: Ashen (a pale tame wolf, then with red armor), the toxic team's black banner, the wall map
 wa2 = tex('entity/wolf/wolf_ashen_tame') if False else tex('entity/wolf/wolf_tame'); wc = tex('entity/wolf/wolf_collar'); w5b = items['x:wolf'].copy()
 for (bx, px, rot) in (((21, 7, 28, 13), (4, 3), 0),):
@@ -395,7 +397,7 @@ def redf(im):
         for xx in range(q.width): r, g, b, al = z[xx, yy]; k = (r + g + b) / 3 / 150; z[xx, yy] = (min(255, int(158 * k)), int(28 * k), int(34 * k), al)
     return q
 w7.alpha_composite(redf(war.crop((18, 20, 24, 29)).rotate(90, expand=True)), (10, 3)); w7.alpha_composite(redf(war.crop((21, 7, 28, 13))), (4, 3)); items['x:ashenr'] = w7
-items['x:bluebanner'] = banner((40, 44, 132), ('skull', (232, 232, 238))); items['x:skullbanner'] = banner((29, 29, 33), ('skull', (150, 26, 30))); fb = items['x:flamebanner']; sf = Image.new('RGBA', (12, 22), (150, 150, 156, 255)); sf.paste(fb.resize((10, 20), Image.NEAREST), (1, 1)); items['x:shieldff'] = sf
+items['x:bluebanner'] = banner((40, 44, 132), ('skull', (232, 232, 238))); items['x:skullbanner'] = banner((29, 29, 33), ('skull', (150, 26, 30))); pass
 items['x:limebanner'] = banner((24, 25, 28), ('skull', (128, 199, 31))); ls = Image.new('RGBA', (12, 22), (120, 120, 126, 255)); ls.paste(items['x:limebanner'].resize((10, 20), Image.NEAREST), (1, 1)); items['x:shield03'] = ls
 items['x:purplebanner'] = banner((24, 23, 30), ('skull', (150, 60, 200))); ls = Image.new('RGBA', (12, 22), (120, 120, 126, 255)); ls.paste(items['x:purplebanner'].resize((10, 20), Image.NEAREST), (1, 1)); items['x:shield04'] = ls
 items['x:lawbanner'] = banner((236, 236, 232), ('stripe_center', (240, 196, 60)), ('triangles_bottom', (240, 196, 60)), ('circle', (240, 196, 60)))
@@ -431,6 +433,11 @@ items['x:chest'] = chest('normal'); items['x:ender_chest'] = chest('ender')
 def shield(base, mark):
     im = tex('entity/shield/shield_base').crop((1, 1, 13, 23)); im.alpha_composite(tint(tex('entity/shield/base'), base).crop((1, 1, 13, 23)))
     im.alpha_composite(tint(tex('entity/shield/skull'), mark).crop((1, 1, 13, 23))); return im
+def shield_of(base, layers):   # a vanilla shield with a banner on it, made of the game's own patterns
+    im = tex('entity/shield/shield_base').crop((1, 1, 13, 23)); im.alpha_composite(tint(tex('entity/shield/base'), base).crop((1, 1, 13, 23)))
+    for n, col in layers: im.alpha_composite(tint(tex('entity/shield/' + n), col).crop((1, 1, 13, 23)))
+    return im
+items['x:shieldff'] = shield_of((29, 29, 33), FLAMEB)
 items['x:pirate_shield'] = shield((0x3C, 0x44, 0xAA), (0xF9, 0xFF, 0xFE))
 items['x:shield'] = tex('entity/shield/shield_base_nopattern').crop((1, 1, 13, 23))
 # episode 49: conexion's shield, red with a black figure
@@ -560,6 +567,39 @@ for y in range(z.height):
     for x in range(z.width):
         r, g_, b_, al = q[x, y]; e = x in (0, z.width - 1) or y in (0, z.height - 1); m = (r + g_ + b_) / 420; k = x / 11; c = (246, 206, 92) if (x, y) in FL and x > 4 else (232, 112, 50) if (x, y) in FL else (150, 110, 190) if e else (60 + 70 * k, 26 + 8 * k, 92 - 30 * k); q[x, y] = tuple(min(255, int(v * (0.7 + m * 0.4))) for v in c) + (al,)
 items['x:shield136'] = z
+# ---------- the real banners ----------
+# The layers of every banner of the server, as the wiki's page "Banner Patterns" lists them (checked against its pictures with every vanilla pattern and dye).
+DYE = dict(white=(249, 255, 254), orange=(249, 128, 29), light_blue=(58, 179, 218), yellow=(254, 216, 61), gray=(71, 79, 82), light_gray=(157, 157, 151), cyan=(22, 156, 156), purple=(137, 50, 184), brown=(131, 84, 50), red=(176, 46, 38), black=(29, 29, 33))
+BANNERS = {
+    'ff': 'black mojang:yellow triangle_bottom:yellow rhombus:black gradient:red triangles_bottom:yellow',                    # FlameFrags
+    'wem': 'purple piglin:black half_horizontal:purple',                                                                       # Wemmbu
+    'map': 'red gradient:yellow bricks:black curly_border:black square_top_left:black square_bottom_right:black border:black',   # Mapicc
+    'man': 'white curly_border:orange small_stripes:orange square_bottom_left:orange square_top_right:orange',                 # ManePear
+    'clp': 'black half_horizontal:white half_horizontal_bottom:white rhombus:black stripe_center:white',                       # ClownPierce, the first one
+    'cl': 'white skull:black rhombus:black stripe_center:white gradient_up:white',                                             # ClownPierce, the later one, and his guards
+    'min': 'black circle:red triangles_bottom:red stripe_center:black triangle_top:red',                                       # MinuteTech
+    'god': 'yellow small_stripes:black half_horizontal:black border:black circle:yellow triangle_top:red curly_border:black',  # TheG0DofWar
+    'arr': 'black straight_cross:red stripe_bottom:black stripe_top:black cross:red flow:red',                                 # arachn1d_
+    'zam': 'yellow border:black triangle_top:black rhombus:yellow half_horizontal_bottom:black',                               # the Zam Empire
+    'ice': 'light_blue flower:white',                                                                                          # the Ice Mountain
+    'law': 'white flower:yellow',                                                                                              # the LAW
+    'com': 'black flower:purple',                                                                                              # its commanders
+    'cap': 'black cross:white stripe_top:brown triangle_top:black triangle_bottom:black border:black straight_cross:gray',     # the police of the Capitol City
+    'van': 'red flower:yellow circle:red triangle_bottom:red triangle_top:red straight_cross:yellow',                          # the Vanguard of the Merchant City
+    'mis': 'white guster:light_blue', 'mit': 'black guster:light_blue',                                                        # the Mist, and Mistrul
+    'cin': 'black flower:orange triangle_top:black circle:black gradient_up:red triangle_bottom:yellow triangles_bottom:red',  # Cindercrest
+    'scu': 'black small_stripes:cyan triangle_top:black flower:gray curly_border:black creeper:black',                         # the Sculk Kingdom
+    'ara': 'black cross:white straight_cross:white triangle_bottom:black triangle_top:black flow:white',                       # the Kingdom of the Caves
+    'arq': 'black cross:white straight_cross:purple triangle_bottom:black triangle_top:black flow:white',                      # its royalty
+    'nul': 'white small_stripes:black bricks:light_gray stripe_downright:black gradient:black gradient_up:black rhombus:black square_bottom_right:black square_top_left:black curly_border:black border:black circle:white',   # NULL
+    'sno': 'light_blue stripe_center:white cross:white border:light_blue flower:white',                                        # the SnowLicker Clan
+    'pur': 'purple', 'red': 'red', 'yun': 'black skull:white', 'tox': 'black skull:lime', 'ven': 'black skull:purple2', 'boo': 'purple flow:orange', 'div': 'purple flow:light_blue'}
+DYE['lime'] = (128, 199, 31); DYE['purple2'] = (150, 60, 200)
+def layers_of(k): b, *L = BANNERS[k].split(); return DYE[b], [(q.split(':')[0], DYE[q.split(':')[1]]) for q in L]
+for k in BANNERS: b, L = layers_of(k); items['x:ban' + k] = banner(b, *L); items['x:shield' + k] = shield_of(b, L)
+for old, k in (('49x', None), ('90', 'law'), ('136', 'cin'), ('134', 'arq'), ('70', 'pur'), ('70b', 'boo'), ('war', 'pur'), ('res', 'red'), ('03', 'tox'), ('04', 'ven')):
+    if k: items['x:shield' + old] = items['x:shield' + k]
+items['x:flamebanner'] = items['x:banff']
 # the Wither, front view of its model: three heads, shoulders, spine, ribs, tail
 def wither(inv):
     t = tex('entity/wither/wither_invulnerable' if inv else 'entity/wither/wither'); im = Image.new('RGBA', (26, 30), (0, 0, 0, 0)); P = lambda b, x, y: im.alpha_composite(t.crop(b), (x, y))

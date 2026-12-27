@@ -89,4 +89,4 @@ const CHAPTERS_F01 = [
   { id: 'fa10', title: 'Both Sets', desc: 'Eight against one, for a pair of leggings.', parts: [fa10a] },
 ];
 EPISODES.push({ id: 'ff1', ff: 1, short: 'FlameFrags 1', tab: 'FlameFrags 1', title: 'I Became Immortal on a Hardcore Minecraft SMP', list: CHAPTERS_F01,
-  menu() { WORLDS.home01({ wall: 1, wolf: 1 }); G.ep8 = true; const h = spawn(F_, 120, { team: 2, npc: true, dir: 1, skin: dress('FlameFrags', 'ffn') }); popIn(h, 122); giveShield(h, 'x:shield'); G.menuCam = [110, 130, 32]; G.cam.zoom = 0.8; } });
+  menu() { WORLDS.home01({ wall: 1, wolf: 1 }); G.ep8 = true; const h = spawn(F_, 120, { team: 2, npc: true, dir: 1, skin: dress('FlameFrags', 'ffn') }); popIn(h, 122); giveShield(h, 'x:shieldff'); G.menuCam = [110, 130, 32]; G.cam.zoom = 0.8; } });

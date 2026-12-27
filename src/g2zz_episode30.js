@@ -75,7 +75,14 @@ function drawGear(p, x, y, h) {
 
 // ---------- pirate shields ----------
 // Held up, a shield stops every hit from the front. A mace smash stuns it for five seconds; you can also get behind it.
-function giveShield(p, tex) { p.shield = { tex: tex || 'x:pirate_shield', up: false, stun: 0, t: randInt(20, 90), shake: 0 }; }
+// Everybody carries the shield with their own banner. A plain one, or somebody else's, stays when the story says so (OWN_NOT)
+const OWN_SHIELD = { FlameFrags: 'ff', Wemmbu: 'wem', ManePear: 'man', Mapicc: 'map', MinuteTech: 'min', ClownPierce: 'cl', TheG0DofWar: 'god', arachn1d_: 'arr' }, OWN_FOR = { FlameFrags: ['x:shield49'], Wemmbu: ['x:shield70', 'x:shieldpur'], ManePear: ['x:shield'], Mapicc: ['x:shield'], MinuteTech: ['x:shield', 'x:shield49'], ClownPierce: ['x:shield'], TheG0DofWar: ['x:shield', 'x:shieldwar'], arachn1d_: ['x:shieldara', 'x:shield134'] };
+const PIRATE_EPS = ['ep30', 'ep33', 'ep65'];
+function shieldTex(p, tex) {
+  const own = OWN_SHIELD[p.name]; if (own && (!tex || OWN_FOR[p.name].includes(tex)) && !p.ghost) return 'x:shield' + own;
+  return tex || (p.name === 'Jaden_MAN' || PIRATE_EPS.includes(G.save.ep) ? 'x:pirate_shield' : 'x:shield');
+}
+function giveShield(p, tex) { p.shield = { tex: shieldTex(p, tex), up: false, stun: 0, t: randInt(20, 90), shake: 0 }; }
 function shieldBlocks(v, a, o) {
   const s = v.shield; if (!s || !s.up || !a || o.pierce && !o.crit) return false;
   if (((o.from != null ? o.from : a.x) - v.x) * facingS(v) < -8) return false;                            // from behind

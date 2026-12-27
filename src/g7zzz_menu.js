@@ -311,7 +311,7 @@ function shelfEdges() { const s = document.getElementById('epPick'), side = s.sc
 { const s = document.getElementById('epPick'); s.addEventListener('scroll', shelfEdges, { passive: true }); window.addEventListener('resize', shelfEdges); s.addEventListener('wheel', e => { if (s.scrollWidth <= s.clientWidth + 4 || Math.abs(e.deltaX) > Math.abs(e.deltaY)) return; const b = s.scrollLeft; s.scrollLeft += e.deltaY; if (s.scrollLeft !== b) e.preventDefault(); }, { passive: false });
   for (const [id, k] of [['epL', -1], ['epR', 1]]) document.getElementById(id).onclick = () => { s.scrollBy({ left: k * s.clientWidth * 0.75, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); SFX.play('click', { vol: 0.5 }); }; }
 function showEpisodeText() {
-  const E = EP(); document.documentElement.setAttribute('data-ep', E.id);
+  const E = EP(); document.documentElement.setAttribute('data-ep', E.id); drawCredits();
   const shelf = document.getElementById('epPick'); shelf.innerHTML = '';
   for (const e of EPISODES) {
     const b = document.createElement('button'), n = epDone(e), I = EP_INFO[e.id]; const lk = !epOpen(e); b.className = 'ep' + (e === E ? ' on' : '') + (lk ? ' lk' : ''); if (lk) b.setAttribute('aria-disabled', 'true'); b.dataset.act = 'episode'; b.dataset.ep = e.id; b.setAttribute('aria-pressed', e === E);
