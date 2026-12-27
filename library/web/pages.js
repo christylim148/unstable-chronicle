@@ -387,7 +387,7 @@ export function createLibraryContent(api) {
   function duelIndex(sh, b) {
     const x = sh.x0, r = sh.x1, F = fighters(); sh.text('Opponents', x, 206, D(96), sh.ac); sh.rule(x, 246, sh.w, 2); let y = 292;
     for (let lv = 5; lv; lv--) { const L = F.filter(d => d.lv === lv), o = L.filter(d => d.open).length, Y = y; sh.region({ x: x - 14, y: Y, w: sh.w + 28, h: 172, act: 'goto', data: { index: b.at['lv' + lv] }, label: `${LEVELS[lv][0]}, ${o} of ${L.length} unlocked` }, () => { sh.add(x, Y + 20, 110, 90, g => climb(g, x + 2, Y + 96, 92, 42, lv, BLACK)); sh.text(LEVELS[lv][0], x + 140, Y + 76, D(58), sh.ac, { ul: 'hover' }); sh.text(o === L.length ? String(o) : `${o} of ${L.length}`, r, Y + 76, T(42), BLACK, { al: 'r' }); sh.text(LEVELS[lv][1], x + 140, Y + 126, Ti(33), SOFT); }); y += 188; }
-    y += 30; linkTo(sh, 'Play with a friend', x, y + 30, {}, 'friend'); y += 78; linkTo(sh, 'Choose somebody for me', x, y + 30, { random: true }, 'duel'); y += 86; const n = F.filter(d => !d.open).length;
+    y += 30; linkTo(sh, 'Play with a friend', x, y + 30, {}, 'friend'); y += 78; linkTo(sh, 'Pack in the kit book', x, y + 30, {}, 'kitbook'); y += 78; linkTo(sh, 'Choose somebody for me', x, y + 30, { random: true }, 'duel'); y += 86; const n = F.filter(d => !d.open).length;
     if (n) { y = sh.para(`${Word(n)} more unlock as you play the chapters they appear in.`, x, y + 20, sh.w, Ti(35), 48, SOFT) + 76; if (A.duelUnlock) linkTo(sh, 'Unlock everybody now', x, y, { unlock: true }, 'duel'); } sh.foot(folio(sh.i), 'Duels');
   }
   function foeRow(sh, d, y) {
@@ -417,7 +417,7 @@ export function createLibraryContent(api) {
     opts.forEach(([v, t], i) => { const on = cur === v, X = cx; sh.region({ x: X, y: Y - 52, w: ws[i], h: 78, act: 'duel', data: Object.assign({ v }, d), label: `${label}: ${t}${on ? ', chosen' : ''}`, kind: 'choice', pressed: on }, () => { if (on) sh.add(X, Y - 52, ws[i], 78, g => { g.strokeStyle = sh.ac; g.lineWidth = 3; rr(g, X + 2, Y - 45, ws[i] - 4, 64, 7); g.stroke(); }); sh.text(t, X + 22, Y, f(v), on ? sh.ac : BLACK, { ul: 'hover' }); }); cx += ws[i] + 6; }); return one ? y : Y;
   }
   function gearPage(sh, who) {
-    const c = duelCfg(), o = c[who], me = who === 'me', x = sh.x0; sh.text(me ? 'What you carry' : 'What they carry', x, 206, D(76), sh.ac); sh.rule(x, 246, sh.w, 2);
+    const c = duelCfg(), o = c[who], me = who === 'me', x = sh.x0; sh.text(me ? 'What you carry' : 'What they carry', x, 206, D(76), sh.ac); sh.rule(x, 246, sh.w, 2); linkTo(sh, 'Kit book', sh.x1 - Math.ceil(wid('Kit book', T(37))), 200, {}, 'kitbook');
     let y = choice(sh, 324, 'In short', Object.keys(PRE[who]).map(k => [k, k]), Object.keys(PRE[who]).find(k => Object.keys(PRE[who][k]).every(q => o[q] === PRE[who][k][q])), { who, preset: true }) + 104;
     const st = (k, l) => { const V = STEPS[k], i = V.indexOf(o[k]); sh.text(l, x, y, T(38), BLACK); stepper(sh, y, !me && o.own ? 'own' : o[k], i > 0, i < V.length - 1, l, { who, key: k }); y += 96; };
     st('totems', 'Totems of undying'); st('gaps', 'Golden apples'); st('boxes', 'Restocks'); y = sh.para(me ? 'A restock refills everything and repairs your armor. Any hit stops it.' : 'A restock refills their totems and apples and repairs their armor. Hit them to stop it.', x, y - 38, sh.w - 220, Ti(32), 42, SOFT) + 92;
@@ -445,7 +445,7 @@ export function createLibraryContent(api) {
     const c = duelCfg(); if (d.reset) { own = null; const f = { foes: { NULL: 1 }, foe: Object.assign({ weapon: 'own', skill: 'own', webs: 'own', dmg: 1, speed: false }, PRE.foe.Geared, { own: true }), me: Object.assign({ mace: true, speed: false }, PRE.me.Geared), wear: true, turns: 0, rounds: 2 }; Object.assign(c, f); }
     else if (d.unlock) { if (A.duelUnlock) A.duelUnlock(); return { redraw: Array.from({ length: 90 }, (_, i) => i) }; } else if (d.random) { const L = fighters().filter(q => q.open), q = L[Math.floor(Math.random() * L.length)]; if (q) c.foes = { [q.key]: 1 }; }
     else if (d.foe) { const q = c.foes[d.foe] || 0, v = d.toggle ? (q ? 0 : 1) : q + d.step; if (v > q && chosenN() >= DMAX) return null; if (v > 0) c.foes[d.foe] = v; else delete c.foes[d.foe]; }
-    else { const o = d.who ? c[d.who] : c; if (d.preset) Object.assign(o, PRE[d.who][d.v]); else if (d.step) { const V = STEPS[d.key], i = clamp(V.indexOf(o[d.key]) + d.step, 0, V.length - 1); o[d.key] = V[i]; if (d.who === 'foe') o.own = false; } else o[d.key] = d.v; }
+    else { const o = d.who ? c[d.who] : c; if (d.preset) Object.assign(o, PRE[d.who][d.v]); else if (d.step) { const V = STEPS[d.key], i = clamp(V.indexOf(o[d.key]) + d.step, 0, V.length - 1); o[d.key] = V[i]; if (d.who === 'foe') o.own = false; } else { o[d.key] = d.v; if (d.key === 'mace' && d.v) o.axe = false; } }
     if (A.setDuelCfg) A.setDuelCfg(c); const l = page % 2 ? page : page - 1; return { redraw: [l, l + 1] };
   }
 
@@ -555,7 +555,7 @@ export function createLibraryContent(api) {
   function act(r) {
     if (!r || r.enabled === false) return null; const d = r.data || {};
     if (r.act === 'goto') return { goto: d.index }; if (r.act === 'play') return { play: { episode: d.episode, chapter: d.chapter, part: d.part || 0 } }; if (r.act === 'link') return { link: d.url };
-    if (r.act === 'difficulty') { A.setDifficulty(d.k); return { redraw: [r.page] }; } if (r.act === 'duel') return duelAct(d, r.page); if (r.act === 'friend') return { dialog: 'mp' }; if (r.act === 'fight') return { duel: JSON.parse(JSON.stringify(duelCfg())) };
+    if (r.act === 'difficulty') { A.setDifficulty(d.k); return { redraw: [r.page] }; } if (r.act === 'duel') return duelAct(d, r.page); if (r.act === 'friend') return { dialog: 'mp' }; if (r.act === 'kitbook') return { dialog: 'duels' }; if (r.act === 'fight') return { duel: JSON.parse(JSON.stringify(duelCfg())) };
     if (r.act === 'turn') { turns[d.k] = ((turns[d.k] || 0) + 1) % 8; return { redraw: [r.page] }; }
     if (r.act === 'open') return { open: d.volume }; if (r.act === 'openEpisode') return { openEpisode: d.id }; return null;
   }

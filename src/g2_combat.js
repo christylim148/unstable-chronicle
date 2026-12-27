@@ -16,7 +16,7 @@ function hurt(v, hearts, attacker, o) {
   if (!v.alive || v.gone || v.npc || v.captured || hearts <= 0) return false;
   const over = v.invuln > 0 && v.invHit && o.smash && G.mode === 'duel';   // a smash goes through the short protection a smaller hit has left behind (never through a totem's)
   if (VS.sim) {   // the guest foresees his own hit: what it looks and feels like, and that it throws the other one back
-    if (!attacker || v.invuln > 0 && !o.pierce && !over) return false; if (o.sound !== 'none') SFX.play(o.sound || 'hit', { x: v.x, vol: 0.8 }); SFX.play('hurt', { x: v.x, vol: 0.5 }); if (G.settings.dmgNumbers) addFloat(v.x, v.y + 44, Math.round(hearts * 10) / 10, o.crit);
+    if (!attacker || v.invuln > 0 && !o.pierce && !over) return false; if (o.sound !== 'none') SFX.play(o.sound || 'hit', { x: v.x, vol: 0.8 }); SFX.play('hurt', { x: v.x, vol: 0.5 }); if (G.settings.dmgNumbers) addFloat(v.x, v.y + 44, Math.round(hearts * attacker.dmgDealt * 10) / 10, o.crit);
     if (!o.noIframes) { v.invuln = hitIv(); v.invHit = true; } v.struck = true; if (o.dir) { v.kvx = o.dir * CFG.kb.x * (o.burst ? CFG.kb.burstX : 1) * (o.kb || 1); v.vy = CFG.kb.y * (o.burst ? CFG.kb.burstY : 1) * (o.kb || 1); v.grounded = false; v.fallH = v.y; } return true;
   }
   if (v.invuln > 0 && !o.pierce && !over) return false;
