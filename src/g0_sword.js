@@ -69,8 +69,8 @@ const SwordAddon = {
   // attackEntityFrom's hurt time: returns hearts to deal (0 = immune) and whether it is a fresh hit
   cooldown(v, hearts) {
     const s = v.sw || this.init(v);
-    if (s.cdT > 10 * this.C.k) { if (hearts <= s.lastHurt) return { hearts: 0, fresh: false }; const d = hearts - s.lastHurt; s.lastHurt = hearts; return { hearts: d, fresh: false }; }
-    s.lastHurt = hearts; s.cdT = 20 * this.C.k;
+    if (s.cdT > 10 * this.C.k) { if (hearts <= s.lastHurt || this.immuneTicks && this.immuneTicks()) return { hearts: 0, fresh: false }; const d = hearts - s.lastHurt; s.lastHurt = hearts; return { hearts: d, fresh: false }; }
+    s.lastHurt = hearts; s.cdT = this.immuneTicks && this.immuneTicks() ? 10 * this.C.k + this.immuneTicks() : 20 * this.C.k;
     return { hearts, fresh: true };
   },
   // an attack click. A: x y vx vy setV grounded facing alive slow? hurt(v, hearts, a, info)

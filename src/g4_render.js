@@ -532,7 +532,7 @@ function drawMarkers() {
 function drawProj(alpha) {
   const g = R.g, s = R.s;
   for (const q of G.proj) {
-    const x = SX(q.px + (q.x - q.px) * alpha), y = SY(q.py + (q.y - q.py) * alpha);
+    const z = VS.live && vsPath(q); if (z === null) continue; const x = SX(z ? z[0] : q.px + (q.x - q.px) * alpha), y = SY(z ? z[1] : q.py + (q.y - q.py) * alpha);
     if (q.k === 'wc') { const w = 18 * s; spr('i:wind_charge', x - w / 2, y - w / 2, w, w, { rot: G.tick * 0.25 }); }
     else if (q.k === 'arrow') { const w = 18 * s; spr(q.slow ? 'i:slow_arrow' : 'i:arrow', x - w / 2, y - w / 2, w, w, { rot: -Math.atan2(q.vy, q.vx) + Math.PI / 4 }); }
     else if (q.k === 'tnt') { const w = T32 * s, flash = (q.age >> 3) % 2; spr('b:tnt_side', x - w / 2, y - w / 2, w, w); if (flash) { g.fillStyle = 'rgba(255,255,255,.45)'; g.fillRect(x - w / 2, y - w / 2, w, w); } }
@@ -605,7 +605,7 @@ function fxLightning(x) {
   pts.push([x, gy]);
   G.bolts.push({ pts, t: 0 });
 }
-function addFloat(x, y, hearts, crit) { if (hearts < 0.05) return; G.floats.push({ x: x + (rnd() - 0.5) * 10, y, v: hearts, crit, t: 0 }); }
+function addFloat(x, y, hearts, crit) { if (hearts < 0.05 || VS.sim === 2) return; const q = { x: x + (rnd() - 0.5) * 10, y, v: hearts, crit, t: 0 }; if (VS.sim) vsOwe('f'); else if (VS.by) q.by = 1; G.floats.push(q); }
 function shake(n) { if (VS.sim === 2) return; G.shake = Math.max(G.shake, n); }
 const tintCache = {};
 function tinted(key, col) {

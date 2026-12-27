@@ -8,11 +8,18 @@ function armorHearts(raw, v) {
   const epf = v && v.armorMat === 'none' ? 0 : CFG.armor.epf * (v ? v.armor : 1);
   return raw * (1 - f / 25) * (1 - Math.min(20, epf) / 25) / 2;
 }
+// how long a hit protects from the next one: in duels 0.2 s (five hits a second), in the story as before
+const hitIv = () => G.mode === 'duel' ? 12 : CFG.iframes;
+SwordAddon.immuneTicks = () => G.mode === 'duel' ? 12 : 0;
 function hurt(v, hearts, attacker, o) {
   o = o || {};
   if (!v.alive || v.gone || v.npc || v.captured || hearts <= 0) return false;
-  if (VS.sim) { if (!attacker || v.invuln > 0 && !o.pierce) return false; if (o.sound !== 'none') SFX.play(o.sound || 'hit', { x: v.x, vol: 0.8 }); SFX.play('hurt', { x: v.x, vol: 0.5 }); return true; }   // the guest foresees his own hit: only what it looks and feels like
-  if (v.invuln > 0 && !o.pierce) return false;
+  const over = v.invuln > 0 && v.invHit && o.smash && G.mode === 'duel';   // a smash goes through the short protection a smaller hit has left behind (never through a totem's)
+  if (VS.sim) {   // the guest foresees his own hit: what it looks and feels like, and that it throws the other one back
+    if (!attacker || v.invuln > 0 && !o.pierce && !over) return false; if (o.sound !== 'none') SFX.play(o.sound || 'hit', { x: v.x, vol: 0.8 }); SFX.play('hurt', { x: v.x, vol: 0.5 }); if (G.settings.dmgNumbers) addFloat(v.x, v.y + 44, Math.round(hearts * 10) / 10, o.crit);
+    if (!o.noIframes) { v.invuln = hitIv(); v.invHit = true; } v.struck = true; if (o.dir) { v.kvx = o.dir * CFG.kb.x * (o.burst ? CFG.kb.burstX : 1) * (o.kb || 1); v.vy = CFG.kb.y * (o.burst ? CFG.kb.burstY : 1) * (o.kb || 1); v.grounded = false; v.fallH = v.y; } return true;
+  }
+  if (v.invuln > 0 && !o.pierce && !over) return false;
   if (v.shield && shieldBlocks(v, attacker, o)) return false;
   if (G.mode !== 'play' && G.mode !== 'duel') return false;
   hearts *= v.dmgTaken * (attacker ? attacker.dmgDealt : 1);
@@ -21,7 +28,7 @@ function hurt(v, hearts, attacker, o) {
   if (v.human && G.mode === 'play' && G.dir) { if (attacker && attacker.team === 1) hearts = Math.round(hearts * G.dir.mult * 10) / 10; G.dir.I += hearts; }
   const soak = Math.min(v.abs, hearts);
   v.abs -= soak; v.health -= hearts - soak;
-  if (!o.noIframes) v.invuln = CFG.iframes;
+  if (!o.noIframes) { v.invuln = hitIv(); v.invHit = true; }
   v.hurtT = 0; v.natT = 0;
   if (attacker) { attacker.stats.dealt += hearts; v.lastHitBy = attacker; } funHurt(v, attacker, hearts, o);
   if (v.invis) v.revealT = 30;
@@ -63,7 +70,7 @@ function regear(v) {
   fxSparkle(v.x, v.y, [200, 160, 255], 18);
 }
 function popTotem(p) {
-  p.popTk = G.tick; p.totems--; p.health = CFG.totem.health; p.abs = CFG.totem.abs; p.invuln = CFG.totem.invuln;
+  p.popTk = G.tick; p.totems--; p.health = CFG.totem.health; p.abs = CFG.totem.abs; p.invuln = CFG.totem.invuln; p.invHit = false;
   p.regenN = CFG.apple.regenPulses; p.regenT = CFG.apple.regenEvery; p.eat = -1; p.stats.pops++;
   if (p.invis) { p.invis = false; }   // a popped totem breaks invisibility
   SFX.play('totem', { x: p.x, vol: 1 }); fxTotem(p);
@@ -229,7 +236,7 @@ function swingMace(p) {
   const md0 = maceDamage(p, charge, null);
   p.swingSmash = md0.smash;
   if (borrow) p.swapT = 0;
-  const burst = md0.smash && charge >= CFG.mace.burstCharge;
+  const burst = md0.smash && (G.mode === 'duel' || charge >= CFG.mace.burstCharge);   // duels: every smash that lands launches you, as in Minecraft
   const big = md0.fb >= 5;
   let any = false;
   if (!md0.smash) SFX.play('sweep', { x: p.x, vol: 0.35 });
@@ -237,7 +244,7 @@ function swingMace(p) {
     if (!maceReach(p, t, borrow)) continue;
     const md = maceDamage(p, charge, t);
     const dir = Math.sign(t.x - p.x) || facingS(p);
-    if (!hurt(t, md.hearts, p, { dir, burst, crit: md.smash, wear: md.smash ? 2 : 1, stun: md.smash, sound: md.smash ? (big ? 'smashheavy' : t.grounded ? 'smash' : 'smashair') : 'hit' })) continue;
+    if (!hurt(t, md.hearts, p, { dir, burst, smash: md.smash, crit: md.smash, wear: md.smash ? 2 : 1, stun: md.smash, sound: md.smash ? (big ? 'smashheavy' : t.grounded ? 'smash' : 'smashair') : 'hit' })) continue;
     any = true; p.stats.maceHits++; if (p.fireAspect && !t.fireRes) t.burnT = 200;
     if (md.smash) { p.stats.smashes++; p.lastFb = md.fb; p.stats.best = Math.max(p.stats.best, md.hearts); fxSmash(t, md.fb); shake(Math.min(12, 3 + md.fb)); }
     else { fxHit(t, false); shake(2); }
@@ -460,9 +467,10 @@ function witherStrike(tx, o) {
 // the shulker tracker's bullets: purely visual, they fly off toward a far point
 function fireBullet(x, y, tx, ty) { G.proj.push({ k: 'bullet', o: null, x, y, px: x, py: y, vx: 0, vy: 0, g: 0, age: 0, tx, ty }); SFX.play('shulker', { x, vol: 0.7 }); }
 
-function updateProj() {
+// guest: only what the guest of a friend duel has thrown (true), only the rest (false), or everything
+function updateProj(guest) {
   for (const q of G.proj) {
-    if (q.dead) continue;
+    if (q.dead || guest != null && (!!q.o && q.o.vs === 1) !== guest) continue;
     q.age++; q.px = q.x; q.py = q.y;
     if (q.k === 'bullet') {
       const dx = q.tx - q.x, dy = q.ty - q.y, d = Math.hypot(dx, dy);

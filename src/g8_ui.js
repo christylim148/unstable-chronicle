@@ -258,15 +258,17 @@ function tick() {
   G.tick++;
   if (G.mode === 'play') { scriptTick(); dlgTick(); if (G.objTimer != null && !G.cine && G.objTimer > 0) G.objTimer--; if (!G.cine) directorTick(); }
   VS.inTick = VS.live; if (G.mode === 'duel') duelTick();
-  for (const p of G.players) { if (p.gone) continue; if (p.remote) { vsRemoteKeys(p); continue; } if (p.human && !(window.__AUTO && p.bot)) readInput(p); else botTick(p); if (p.human && window.__AUTO && G.cine) p.key = {}; if (p.human && window.__KEYS && !G.cine) p.key = window.__KEYS(p); }
+  if (VS.live) vsHostTick(); else {
+  for (const p of G.players) { if (p.gone) continue; if (p.human && !(window.__AUTO && p.bot)) readInput(p); else botTick(p); if (p.human && window.__AUTO && G.cine) p.key = {}; if (p.human && window.__KEYS && !G.cine) p.key = window.__KEYS(p); }
   G.clickUse = false; tapped.clear();
   if (!fightOn()) for (const p of G.players) p.key = {};
   for (const p of G.players) if (!p.gone) physics(p);
   separate();
-  for (const p of G.players) if (!p.gone) { if (VS.live && p.remote) vsAct(p); else actions(p); }
+  for (const p of G.players) if (!p.gone) { actions(p); }
   updateProj(); if (G.icarts.length) cartsTick(); updateItems(); updateStrikes(); updateWebs(); ep30Tick(); ep3Tick();
-  for (const sh of G.ships || []) { if (sh.follow && G.hero) sh.tx = G.hero.x + sh.off; if (sh.tx != null) sh.x += clamp(sh.tx - sh.x, -sh.sp, sh.sp); if (sh.glow > 0) sh.glow--; }
   for (const p of G.players) { if (!p.gone) { voidCheck(p); timers(p); } p.prev = p.key; if (p.hitFlash > 0) p.hitFlash--; }
+  }
+  for (const sh of G.ships || []) { if (sh.follow && G.hero) sh.tx = G.hero.x + sh.off; if (sh.tx != null) sh.x += clamp(sh.tx - sh.x, -sh.sp, sh.sp); if (sh.glow > 0) sh.glow--; }
   G.players = G.players.filter(p => p.alive || p.human || p.deadT < 90 || (G.boss && G.boss.p === p));
   funTick(); funTalk(); feelTick();
   if (VS.live) { VS.inTick = false; vsSpeak(); }
@@ -296,7 +298,7 @@ function frame(t) {
   MUSIC.update(); SFX.update();
   if (LIB.on) return;
   updateTouchVis();
-  if (G.mode !== 'boot' && G.players.length && !(G.lagT > 0 && G.tick % 17 > 1)) { if (VS.live && !vsHost()) vsShow(); drawWorld(G.paused ? 1 : acc / STEP); }
+  if (G.mode !== 'boot' && G.players.length && !(G.lagT > 0 && G.tick % 17 > 1)) { const net = VS.live && (vsHost() ? vsShowGuest(last * 1000) : (vsShow(last * 1000), null)); drawWorld(G.paused ? 1 : acc / STEP); if (net) net(); }
   fpsN++; fpsT += dt;
   if (fpsT >= 0.5) { const el = document.getElementById('fps'); el.style.display = G.settings.fps ? 'block' : 'none'; if (G.settings.fps) el.textContent = Math.round(fpsN / fpsT) + ' fps'; fpsT = 0; fpsN = 0; }
 }
@@ -513,7 +515,7 @@ async function boot() {
 }
 // test hooks
 window.__G = G;
-window.__T = { get NET() { return NET; }, get VS() { return VS; }, netHost, netJoin, netEnd, netLost, vsLeave, vsView, drawWorld, get CAST() { return CAST; }, FUN, cartKit, CART, cartHearts, placeRail, railSpot, 
+window.__T = { get NET() { return NET; }, vsPath, get VS() { return VS; }, netHost, netJoin, netEnd, netLost, vsLeave, vsView, drawWorld, get CAST() { return CAST; }, FUN, cartKit, CART, cartHearts, placeRail, railSpot, 
   WORLDS, BL, pirate, addWither, addLoot, setGear, mend, dress, zombie, resetScene, W, PROGRESS, EPISODES, selectEpisode, epOpen, partComplete, WEB, placeWeb, putWeb, predictPos, websOn, startRestock, spawn, spawnHero, SwordAddon, SLOTS, SW_A, get CHAPTERS() { return CHAPTERS; }, partySize: () => G.players.filter(q => q.team === 0 && q.alive && !q.gone && !q.npc).length, mkBrain, makeBot, DUELS, spawnAlly, mafia, setB, clearWebs, hurt, killPlayer, dlgAdvance, placeFighter, groundTop, OPS, startPart, startDuel: quickDuel, customDuel: c => startDuel(Object.assign(normDuel(c), { test: true })), normDuel, duelList, startStrike: callOrbital, toMenu, XC, C, foes, CFG, R, SFX, DLG,
   rowY, tick, G, keyDown: c => { down.add(c); tapped.add(c); }, keyUp: c => down.delete(c),
   skip() { if (G.mode !== 'play' || !G.script) return; dlgClose(); G.script.done = true; G.cine = false; G.objective = ''; partComplete(); },
