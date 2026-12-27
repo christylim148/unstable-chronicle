@@ -378,7 +378,7 @@ window.needPart=(function(){
   function pool(L,f){var i=0;function one(){if(i>=L.length)return Promise.resolve();var x=L[i++];return f(x).then(one)}var W=[];for(var n=0;n<6;n++)W.push(one());return Promise.all(W)}
   var how={
     core:function(){return Promise.all([again('core',F.core.a).then(json).then(function(j){window.__A=j}),again('core',F.core.js)]).then(function(r){return code(r[1])})},
-    snd:function(){return again('snd',F.snd).then(json).then(function(j){window.__A.snd=j})},
+    snd:function(){return Promise.all([again('snd',F.snd).then(json),window.needPart('core')]).then(function(r){window.__A.snd=r[0]})},   // the sounds are part of the game's data: they wait for it
     books:function(){return again('books',F.books).then(json).then(function(j){window.__BK=j})},
     lib:function(){var M={},js;return pool([['',F.lib.js]].concat(F.lib.a),function(x){return again('lib',x[1]).then(function(b){if(x[0])M[x[0]]=URL.createObjectURL(b);else js=b})}).then(function(){window.__L=M;return code(js)})}};
   function sum(f){return typeof f[1]==='number'?f[1]:Object.keys(f).reduce(function(a,k){return a+(k==='a'&&Array.isArray(f.a[0])?f.a.reduce(function(q,z){return q+z[1][1]},0):sum(f[k]))},0)}

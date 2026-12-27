@@ -1117,7 +1117,7 @@ if os.path.exists(os.path.join(ROOT, 'library', 'dist', 'library.js')) and not o
     LD = os.path.join(ROOT, 'library', 'dist', 'a') + '/'; L = {}
     for f in sorted(os.listdir(LD)):
         b = open(LD + f, 'rb').read(); m = 'image/webp' if f.endswith('.webp') else 'application/json' if f.endswith('.json') else 'application/octet-stream'
-        if f.endswith('.bin'): b = gzip.compress(b, 9, mtime=0)
+        if f == 'room.bin': PG = {}; exec(open(os.path.join(ROOT, 'library', 'packgeo.py'), encoding='utf-8').read(), PG); b = PG['pack'](b, json.load(open(LD + 'room.json')))   # to half the size, and back to the same bytes
         L[f] = 'data:' + m + ';base64,' + base64.b64encode(b).decode()
     LA = '<script>window.__L={}</script>\n'; LP2 = []
     for f, u in sorted(L.items(), key=lambda x: len(x[1])): LP2.append('<script>__L[%s]="%s"</script>' % (json.dumps(f), u))

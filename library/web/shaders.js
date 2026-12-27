@@ -1,7 +1,7 @@
 // GLSL shared by everything in the room. The light: sky, bounced sun and three groups of lamps come from light maps (Cycles); the sun itself is computed live, with leaves moving in front of it.
 export const COMMON = /* glsl */`
 #define HAVE_LIB
-uniform sampler2D tSun, tLeaf; uniform mat4 sunMat; uniform vec3 sunDir, sunCol; uniform float time, sunSoft, leafAmt, wind; uniform vec3 uSky, uBounce, uLampA, uLampB, uLampC; uniform vec4 envBox; uniform vec3 envPos;
+uniform sampler2D tSun, tLeaf, tSunMM; uniform mat4 sunMat; uniform vec3 sunDir, sunCol; uniform float time, sunSoft, leafAmt, wind; uniform vec3 uSky, uBounce, uLampA, uLampB, uLampC; uniform vec4 envBox; uniform vec3 envPos;
 float h12(vec2 p){ vec3 q = fract(vec3(p.xyx) * .1031); q += dot(q, q.yzx + 33.33); return fract((q.x + q.y) * q.z); }
 float vn(vec2 p){ vec2 i = floor(p), f = fract(p); f = f*f*(3.-2.*f); return mix(mix(h12(i), h12(i+vec2(1,0)), f.x), mix(h12(i+vec2(0,1)), h12(i+vec2(1,1)), f.x), f.y); }
 float fbm(vec2 p){ return vn(p)*.5 + vn(p*2.03+7.1)*.25 + vn(p*4.1+3.7)*.125 + vn(p*8.3+1.3)*.0625; }
@@ -15,6 +15,8 @@ float leaves(vec3 p){
 float sunTap(vec2 uv, float z){ return step(z, texture2D(tSun, uv).r); }
 float sunVis(vec3 p, vec3 n, float seed){
   vec4 q = sunMat * vec4(p + n*.010 + sunDir*.006, 1.); vec3 c = q.xyz*.5 + .5; if (c.x < 0. || c.x > 1. || c.y < 0. || c.y > 1.) return 0.; if (c.z > 1.) return 1.;
+  // the overview of the sun's picture: nearest and farthest thing within reach of all the samples below. Nothing in front: all of them would say light. Everything in front: all would say dark
+  vec2 mm = textureLod(tSunMM, c.xy, 0.).rg; if (c.z <= mm.x) return 1.; if (mm.y < c.z - .00083) return 0.;
   float a0 = seed*6.2831, bl = 0., nb = 0.;
   for (int i = 0; i < 6; i++) { float r = sqrt((float(i)+.5)/6.)*.0085, a = a0 + float(i)*2.39996; float d = texture2D(tSun, c.xy + vec2(cos(a), sin(a))*r).r; if (d < c.z) { bl += d; nb += 1.; } }
   if (nb < .5) return 1.; float w = clamp((c.z - bl/nb) * sunSoft, .00055, .0082); float v = 0.;
@@ -25,6 +27,7 @@ float sunVis(vec3 p, vec3 n, float seed){
 vec3 boxed(vec3 d, vec3 p){ vec3 lo = vec3(0., 0., -envBox.z), hi = vec3(envBox.x, envBox.y, 0.); p = clamp(p, lo + .02, hi - .02); vec3 t = max((hi - p)/d, (lo - p)/d); float k = min(min(t.x, t.y), t.z); return p + d*k - envPos; }
 `;
 export const ROOM_VERT_PARS = /* glsl */`
+invariant gl_Position;
 varying vec3 vWP; varying vec3 vGN; varying vec2 vLm; varying vec3 vTint;
 #ifdef HAS_LM
 attribute vec2 uv1a;
@@ -95,7 +98,7 @@ export const ROOM_LIGHT = /* glsl */`
   float rel = clamp((1. + .55*dot(wN, vec3(-.86,.35,.2))) / (1. + .55*dot(gN, vec3(-.86,.35,.2))), .6, 1.5); vec3 E = (day*rel + lampI*mix(1., rel, .4)) * PI * lmBoost; irradiance += E;
   float nl = dot(gN, sunDir), sd = fract(52.9829189*fract(dot(gl_FragCoord.xy, vec2(.06711056,.00583715)))); 
   #ifdef CLOTH_THROUGH
-  float back = max(0., -dot(wN, sunDir)); if (sunCol.r > .001) { float v = sunVis(vWP, gN * sign(nl), sd) * leaves(vWP); irradiance += sunCol * v * back * .42 * vec3(1.,.90,.72); }
+  float back = max(0., -dot(wN, sunDir)); if (sunCol.r > .001) { float v = sunVis(vWP, gN * sign(nl), sd); if (v > 0.) v *= leaves(vWP); irradiance += sunCol * v * back * .42 * vec3(1.,.90,.72); }
   #endif
   if (nl > .0 && sunCol.r > .001) { float v = sunVis(vWP, gN, sd); if (v > .002) { v *= leaves(vWP) * smoothstep(0., .06, nl); IncidentLight dl; dl.color = sunCol * v; dl.direction = normalize((viewMatrix * vec4(sunDir, 0.)).xyz); dl.visible = true; RE_Direct(dl, geometryPosition, geometryNormal, geometryViewDir, geometryClearcoatNormal, material, reflectedLight); } }
   float lum = dot(E, vec3(.3,.5,.2)); specOcc = clamp(lum * specBoost, .04, 1.25);

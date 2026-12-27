@@ -373,7 +373,7 @@ export function createLibraryContent(api) {
   const chosenN = () => chosen().reduce((a, q) => a + q[1], 0);
   const against = () => { const a = chosen().map(([d, n]) => (n > 1 ? word(n) + ' \u00d7 ' : d.k ? (/^[AEIOU]/.test(d.name) ? 'an ' : 'a ') : '') + d.name); return listing(a); };
   // the fighters by class: five levels, inside each by armor. A level begins on a left page and fills as many as it needs
-  const LEVELS = [null, ['Beginners', 'No totem and two golden apples'], ['Easy', 'One totem, four golden apples'], ['Medium', 'Two totems, eight golden apples'], ['Hard', 'Four totems, twelve golden apples, a restock'], ['Masters', 'Six totems, sixteen golden apples, two restocks']], GEARH = { netherite: 'In netherite', diamond: 'In diamond', iron: 'In iron', none: 'Without real armor' }, DROW = 100, DHEAD = 84;
+  const CLASSES = [null, ['Beginners', 'No totem and two golden apples'], ['Easy', 'One totem, four golden apples'], ['Medium', 'Two totems, eight golden apples'], ['Hard', 'Four totems, twelve golden apples, a restock'], ['Masters', 'Six totems, sixteen golden apples, two restocks']], GEARH = { netherite: 'In netherite', diamond: 'In diamond', iron: 'In iron', none: 'Without real armor' }, DROW = 100, DHEAD = 84;
   function duelBook(V) {
     const b = { V, eps: [], made: [], at: {}, P: [duelTitle] }, F = fighters(); b.P.push(sh => duelIndex(sh, b), sh => chosenPage(sh, b));
     for (let lv = 5; lv; lv--) {
@@ -386,7 +386,7 @@ export function createLibraryContent(api) {
   const linkTo = (sh, t, x, y, d, act) => sh.region({ x: x - 14, y: y - 50, w: Math.ceil(wid(t, T(37))) + 28, h: 76, act: act || 'goto', data: d, label: t, kind: 'link' }, () => sh.text(t, x, y, T(37), sh.ac, { ul: 'link' }));
   function duelIndex(sh, b) {
     const x = sh.x0, r = sh.x1, F = fighters(); sh.text('Opponents', x, 206, D(96), sh.ac); sh.rule(x, 246, sh.w, 2); let y = 292;
-    for (let lv = 5; lv; lv--) { const L = F.filter(d => d.lv === lv), o = L.filter(d => d.open).length, Y = y; sh.region({ x: x - 14, y: Y, w: sh.w + 28, h: 172, act: 'goto', data: { index: b.at['lv' + lv] }, label: `${LEVELS[lv][0]}, ${o} of ${L.length} unlocked` }, () => { sh.add(x, Y + 20, 110, 90, g => climb(g, x + 2, Y + 96, 92, 42, lv, BLACK)); sh.text(LEVELS[lv][0], x + 140, Y + 76, D(58), sh.ac, { ul: 'hover' }); sh.text(o === L.length ? String(o) : `${o} of ${L.length}`, r, Y + 76, T(42), BLACK, { al: 'r' }); sh.text(LEVELS[lv][1], x + 140, Y + 126, Ti(33), SOFT); }); y += 188; }
+    for (let lv = 5; lv; lv--) { const L = F.filter(d => d.lv === lv), o = L.filter(d => d.open).length, Y = y; sh.region({ x: x - 14, y: Y, w: sh.w + 28, h: 172, act: 'goto', data: { index: b.at['lv' + lv] }, label: `${CLASSES[lv][0]}, ${o} of ${L.length} unlocked` }, () => { sh.add(x, Y + 20, 110, 90, g => climb(g, x + 2, Y + 96, 92, 42, lv, BLACK)); sh.text(CLASSES[lv][0], x + 140, Y + 76, D(58), sh.ac, { ul: 'hover' }); sh.text(o === L.length ? String(o) : `${o} of ${L.length}`, r, Y + 76, T(42), BLACK, { al: 'r' }); sh.text(CLASSES[lv][1], x + 140, Y + 126, Ti(33), SOFT); }); y += 188; }
     y += 30; linkTo(sh, 'Play with a friend', x, y + 30, {}, 'friend'); y += 78; linkTo(sh, 'Pack in the kit book', x, y + 30, {}, 'kitbook'); y += 78; linkTo(sh, 'Choose somebody for me', x, y + 30, { random: true }, 'duel'); y += 86; const n = F.filter(d => !d.open).length;
     if (n) { y = sh.para(`${Word(n)} more unlock as you play the chapters they appear in.`, x, y + 20, sh.w, Ti(35), 48, SOFT) + 76; if (A.duelUnlock) linkTo(sh, 'Unlock everybody now', x, y, { unlock: true }, 'duel'); } sh.foot(folio(sh.i), 'Duels');
   }
@@ -403,7 +403,7 @@ export function createLibraryContent(api) {
   }
   function beginButton(sh, y) { if (chosenN()) sh.button(sh.x0, y, sh.w, 128, 'Begin the duel', clip('You against ' + against(), Ti(34), sh.w - 88), { act: 'fight', label: 'Begin the duel against ' + against() }); }
   function foesPage(sh, b, lv, L, k) {
-    const x = sh.x0, F = fighters(), left = k % 2 === 0; if (left) { sh.text(LEVELS[lv][0], x, 206, D(k ? 60 : 88), sh.ac); linkTo(sh, 'All classes', sh.x1 - Math.ceil(wid('All classes', T(37))), 200, { index: 1 }); } else { const n = chosenN(); sh.text(n ? `${Word(n)} chosen` : LEVELS[lv][1], x, 206, n ? D(52) : Ti(37), n ? BLACK : SOFT); } sh.rule(x, 246, sh.w, 2);
+    const x = sh.x0, F = fighters(), left = k % 2 === 0; if (left) { sh.text(CLASSES[lv][0], x, 206, D(k ? 60 : 88), sh.ac); linkTo(sh, 'All classes', sh.x1 - Math.ceil(wid('All classes', T(37))), 200, { index: 1 }); } else { const n = chosenN(); sh.text(n ? `${Word(n)} chosen` : CLASSES[lv][1], x, 206, n ? D(52) : Ti(37), n ? BLACK : SOFT); } sh.rule(x, 246, sh.w, 2);
     for (const q of L) { if (q.head) sh.text(q.head, x, q.y + 58, D(42), sh.ac); else { const d = F.find(z => z.key === q.d); if (d) foeRow(sh, d, q.y); } } if (!left) beginButton(sh, 1560); sh.foot(folio(sh.i), left ? 'Duels' : '');
   }
   function duelTitle(sh) { const x = sh.x0; sh.text('Duels', x - 7, 640, D(230), sh.ac); sh.para('Choose who you fight, settle what each side carries, and see how it ends', x, 768, 900, Di(62), 78, BLACK, { bal: true }); sh.rule(x, 1560, 150, 3, sh.ac); sh.text('Unstable: the story mode fan game', x, 1640, T(38), BLACK); }
