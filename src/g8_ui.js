@@ -126,6 +126,9 @@ function setTouch(on) {
   if (!on) for (const k in touchKeys) touchKeys[k] = false;
   updateTouchVis(true);
 }
+// the lower edge of the pause button (it sits at the top centre on touch devices, under the notch if there is one), in picture pixels: what the game writes at the top centre starts below it
+let pauseB = 58, pauseK = '';
+function pauseLow() { if (!G.touch) return 0; const k = window.innerWidth + 'x' + window.innerHeight; if (pauseK !== k) { const r = document.getElementById('tPause').getBoundingClientRect(); if (r.height) { pauseB = r.bottom; pauseK = k; } } return pauseB * R.dpr; }
 function updateTouchVis(force) {
   const show = !!(G.touch && playing());
   if (force || show !== touchShown) { document.getElementById('touch').classList.toggle('show', show); touchShown = show; }

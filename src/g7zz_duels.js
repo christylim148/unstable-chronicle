@@ -179,9 +179,10 @@ function drawDuelHUD() {
     ey += rh;
   }
   if (!one && alive.length > room) { g.textAlign = 'right'; g.font = hudFont(6.2 * h); hudText('and ' + (alive.length - room) + ' more', rx, ey + 6 * h, '#ddd'); }
-  const ty = pad + (G.touch ? 46 * R.dpr : 0);
-  g.textAlign = 'center'; g.font = hudFont(10 * h); hudText(m.score[0] + '  -  ' + m.score[1], R.W / 2, ty + 10 * h, '#fff');
-  g.font = hudFont(6.5 * h); hudText((m.need > 1 ? 'Round ' + m.round + '   First to ' + m.need : 'One round') + (one ? '' : '   Enemies ' + alive.length + '/' + m.total), R.W / 2, ty + 20 * h, '#cbb8e6');
+  const ty = Math.max(pad, pauseLow());
+  const q = G.touch ? Math.max(h, 1.35 * R.dpr) : h;   // readable on a phone held upright, too
+  g.textAlign = 'center'; g.font = hudFont(10 * q); hudText(m.score[0] + '  -  ' + m.score[1], R.W / 2, ty + 10 * q, '#fff');
+  g.font = hudFont(6.5 * q); hudText((m.need > 1 ? 'Round ' + m.round + '   First to ' + m.need : 'One round') + (one ? '' : '   Enemies ' + alive.length + '/' + m.total), R.W / 2, ty + 20 * q, '#cbb8e6');
   if (m.phase === 'count' || (m.phase === 'fight' && m.t < 40)) {
     const n = m.phase === 'fight' ? 'FIGHT' : String(3 - Math.floor(m.t / 50));
     g.font = hudFont(34 * h); hudText(n, R.W / 2, R.H * 0.38, n === 'FIGHT' ? '#ffd75e' : '#fff');
