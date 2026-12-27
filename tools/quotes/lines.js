@@ -1,0 +1,13 @@
+// every spoken line, with its place in the source files
+const acorn = require('/opt/node-tools/node_modules/acorn'), fs = require('fs'); const D = '/home/user/unstable/src/'; const out = [];
+for (const f of fs.readdirSync(D).filter(f => /^g7.*\.js$/.test(f) && !/duels|menu/.test(f)).sort()) {
+  const s = fs.readFileSync(D + f, 'utf8'); let A; try { A = acorn.parse(s, { ecmaVersion: 2022, sourceType: 'script' }); } catch (e) { console.log('ERR', f, e.message); continue; }
+  const strs = (n, L) => { if (!n) return L; if (n.type === 'Literal' && typeof n.value === 'string') L.push(n); else if (n.type === 'TemplateLiteral' && !n.expressions.length) L.push({ start: n.start, end: n.end, value: n.quasis[0].value.cooked }); else if (n.type === 'ConditionalExpression') { strs(n.consequent, L); strs(n.alternate, L); } return L; };
+  let fn = ''; const seen = new Set(), add = (who, n, kind) => { for (const q of strs(n, [])) { if (seen.has(q.start) || !/\s/.test(q.value.trim()) && kind !== 'say') continue; if (!/[a-z]/i.test(q.value)) continue; seen.add(q.start); out.push({ f, a: q.start, b: q.end, who, t: q.value, kind, fn }); } };
+  const walk = (n, inSay) => { if (!n || typeof n.type !== 'string') return; const old = fn; if (n.type === 'FunctionDeclaration' && n.id) fn = n.id.name;
+    let say = inSay; if (n.type === 'CallExpression') { const c = n.callee, nm = c.type === 'MemberExpression' ? c.property.name : c.name; if (nm === 'bubble' || nm === 'say1') { const L = n.arguments[1]; add(s.slice(n.arguments[0].start, n.arguments[0].end).slice(0, 12), L, 'bubble'); if (L && L.type === 'CallExpression' && L.callee.name === 'pick' && L.arguments[0].type === 'ArrayExpression') for (const e of L.arguments[0].elements) add(s.slice(n.arguments[0].start, n.arguments[0].end).slice(0, 12), e, 'bubble'); } say = ['say', 'meet', 'talk'].includes(nm) ? nm : /^(ask6|chatter|line|walkTalk|talkWalk|tell)/.test(nm || '') ? nm : inSay; }
+    if (n.type === 'ArrayExpression' && n.elements.length >= 2 && n.elements[0] && ['Identifier', 'ConditionalExpression', 'MemberExpression'].includes(n.elements[0].type) && n.elements[1]) { const e = n.elements[1]; if (strs(e, []).some(q => /\s/.test(q.value) || say === 'say')) add(s.slice(n.elements[0].start, n.elements[0].end).slice(0, 14), e, say || 'array'); }
+    for (const k in n) { if (k === 'type' || k === 'start' || k === 'end') continue; const v = n[k]; if (Array.isArray(v)) v.forEach(x => x && walk(x, say)); else if (v && typeof v.type === 'string') walk(v, say); } fn = old; };
+  walk(A, '');
+}
+fs.writeFileSync('/tmp/q/lines.json', JSON.stringify(out)); const c = {}; for (const l of out) c[l.kind] = (c[l.kind] || 0) + 1; console.log(out.length, c);
