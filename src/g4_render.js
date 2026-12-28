@@ -416,7 +416,7 @@ function drawPlayer(p, alpha) {
   } else if (p.noItem || p.disarm17) { /* bare hands */ } else if (p.kit === 'sword') {
     drawSwordAt(p, hx, hy, u, fs, 15 * u);
   } else if (p.kit === 'cart' && p.ct && (p.ct.n > 0 || p.ct.own)) {
-    if (p.swing > 0 && !p.ct.own) drawSwordAt(p, hx, hy, u, fs, 15 * u); else drawCrossbow(p, hx, hy, u, fs);
+    drawCartHand(p, hx, hy, u, fs);
   } else if (p.kit === 'cart') {
     drawSwordAt(p, hx, hy, u, fs, 15 * u);
   } else if (p.kit === 'archer') {

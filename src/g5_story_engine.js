@@ -311,7 +311,7 @@ function fadeTick() { if (G.fade > 0.95 && G.fadeTo === 1 && G.mode === 'play' &
 const PROGRESS = { ch: 0, part: 0 };
 function resetScene() {
   G.flyKeys = 0; SFX.hush(0.7);
-  G.players = []; G.items = []; G.parts = []; G.floats = []; G.proj = []; G.strikes = []; G.bubbles = []; G.bolts = []; G.chat = []; G.webs = []; G.icarts = []; G.props = []; G.signs = []; G.loot = []; G.lootNear = null; G.withers = []; W.fluids = false; crewN = 0; G.restockOn = false; G.goalC = null;
+  G.players = []; G.items = []; G.parts = []; G.floats = []; G.proj = []; G.strikes = []; G.bubbles = []; G.bolts = []; G.chat = []; G.webs = []; cartsClear(); G.props = []; G.signs = []; G.loot = []; G.lootNear = null; G.withers = []; W.fluids = false; crewN = 0; G.restockOn = false; G.goalC = null;
   ep3Reset(); G.objective = ''; G.objTimer = null; G.boss = null; G.compass = null; G.card = null; G.cine = false; G.hero = null; G.orbitalOn = false; G.orbitalMsg = '';
   G.cam.focus = null; G.cam.zoom = 1; G.cam.init = false; G.starving = false; G.hideHud = false; G.flags = {}; G.flash = 0; G.shake = 0; G.totemPop = null;
   W.backdrop = null; W.tint = null; W.protect = null; W.bgShade = null; W.voidBelow = false; W.weather = 'clear'; W.dark = false; W.lights = []; G.ships = []; G.pair = null;

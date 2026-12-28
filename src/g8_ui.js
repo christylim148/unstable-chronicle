@@ -260,7 +260,7 @@ function tick() {
   if (G.mode === 'play') { scriptTick(); dlgTick(); if (G.objTimer != null && !G.cine && G.objTimer > 0) G.objTimer--; if (!G.cine) directorTick(); }
   VS.inTick = VS.live; if (G.mode === 'duel') duelTick();
   if (VS.live) vsHostTick(); else {
-  for (const p of G.players) { if (p.gone) continue; if (p.human && !(window.__AUTO && p.bot)) readInput(p); else botTick(p); if (p.human && window.__AUTO && G.cine) p.key = {}; if (p.human && window.__KEYS && !G.cine) p.key = window.__KEYS(p); }
+  for (const p of G.players) { if (p.gone) continue; if (p.human && !(window.__AUTO && p.bot)) readInput(p); else { botTick(p); if (G.icarts.length) cartDodge(p); } if (p.human && window.__AUTO && G.cine) p.key = {}; if (p.human && window.__KEYS && !G.cine) p.key = window.__KEYS(p); }
   G.clickUse = false; tapped.clear();
   if (!fightOn()) for (const p of G.players) p.key = {};
   for (const p of G.players) if (!p.gone) physics(p);
@@ -516,7 +516,7 @@ async function boot() {
 }
 // test hooks
 window.__G = G;
-window.__T = { duelGround, BIOMES, lieOf, get NET() { return NET; }, vsPath, get VS() { return VS; }, netHost, netJoin, netEnd, netLost, vsLeave, vsView, drawWorld, get CAST() { return CAST; }, FUN, cartKit, CART, cartHearts, placeRail, railSpot, 
+window.__T = { duelGround, BIOMES, lieOf, get NET() { return NET; }, vsPath, get VS() { return VS; }, netHost, netJoin, netEnd, netLost, vsLeave, vsView, drawWorld, get CAST() { return CAST; }, FUN, cartKit, CART, cartHearts, placeRail, instaCart, cartsClear, railSpot, 
   WORLDS, BL, pirate, addWither, addLoot, setGear, mend, dress, zombie, resetScene, W, PROGRESS, EPISODES, selectEpisode, epOpen, partComplete, WEB, placeWeb, putWeb, predictPos, websOn, startRestock, spawn, spawnHero, SwordAddon, SLOTS, SW_A, get CHAPTERS() { return CHAPTERS; }, partySize: () => G.players.filter(q => q.team === 0 && q.alive && !q.gone && !q.npc).length, mkBrain, makeBot, DUELS, spawnAlly, mafia, setB, clearWebs, hurt, killPlayer, dlgAdvance, placeFighter, groundTop, OPS, startPart, startDuel: quickDuel, customDuel: c => startDuel(Object.assign(normDuel(c), { test: true })), normDuel, duelList, startStrike: callOrbital, toMenu, XC, C, foes, CFG, R, SFX, DLG,
   rowY, tick, G, keyDown: c => { down.add(c); tapped.add(c); }, keyUp: c => down.delete(c),
   skip() { if (G.mode !== 'play' || !G.script) return; dlgClose(); G.script.done = true; G.cine = false; G.objective = ''; partComplete(); },

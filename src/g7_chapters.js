@@ -255,7 +255,7 @@ function* ch1b(S) {
   let t = 0, minions = [];
   yield S.until(() => {
     t++;
-    if (t === 130 || !G.flags.cartTip && G.icarts.length) { if (!G.flags.cartTip) { G.flags.cartTip = 1; toast('A red ring: rail, TNT minecart, bolt. Step off it, smash the cart, or hit him while he builds', 5200); } }
+    if (t === 130 || !G.flags.cartTip && G.icarts.length) { if (!G.flags.cartTip) { G.flags.cartTip = 1; toast('A red ring: rail, TNT minecart, fire. Step off it, smash the cart, or hit him while he builds. Do not eat while his crossbow is loaded', 5200); } }
     if (t === 360) { bubble(flow, 'Oh, hello friends.', 160); minions = [spawnMinion(edgeCol(1, 22)), spawnMinion(edgeCol(1, 25)), spawnMinion(edgeCol(-1, 24))]; chat("Flowtives's reinforcements are here, with Slow Falling arrows", '#f2f2f2'); }
     if (t === 420) toast('Slow Falling arrows stop your smash for a while. Your strongest weapon: press ' + K('orbital') + ' for one orbital strike. This base is already griefed anyway.', 7000);
     if (t > 600 && t % 600 === 0) bubble(flow, 'Guys, just shoot him with the slow falling!', 140);

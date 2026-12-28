@@ -89,11 +89,15 @@ Send the preview; then the FlameFrags episodes (41 videos, mace only when he has
 - **iPad.** Safari ignores `user-scalable=no` and zooms on two quick taps. The game surfaces swallow `touchstart`/`touchend`, a quick second tap elsewhere becomes a click, `unzoom()` puts a zoomed page back or pauses with a hint.
 - Checks: `tools/testkit/` load.js (bars), feel.js, zoomfix.js, startbtn.js, ltl.js.
 
-## Cart PvP for NPCs (added on 26 Dec)
-- `src/g3b_carts.js`, `kit: 'cart'` (or `cartKit(p, n)`): crossbow and instacarts. Rail, TNT minecart, fire, bolt, blast. Only bots run it; the player has no key for it.
-- Damage: the wiki's blast formula with Protection IV (power 4 to 4.5): about seven hearts point blank in full netherite, half of that one block further out, nothing outside the ring (3.1 blocks).
-- Counters: step off, break the cart, hit him while he builds, rush him while he loads (he walks slowly), shield towards it, `p.blast` (Blast Protection), water, and his own friends in the ring.
-- Measured with `tools/testkit/cartsim.js` (24 fights each, tiers LT4 to HT1): carts beat the sword 72 %, the mace 33 % (8 % at LT4, 63 % at HT1); the mace beats the sword about 92 %.
+## Cart PvP for NPCs (added on 26 Dec, reworked after the real technique on 28 Dec)
+- `src/g3b_carts.js`, `kit: 'cart'` (or `cartKit(p, n)`). Only bots run it; the player has no key for it.
+- Instant cart (`instaCart`): short bow draw, flaming arrow first, then rail and cart under the falling arrow; "Too slow" when the cart comes after it. Woven into the sword fight: after a sprint hit, where somebody comes down, against eating. Behind the back of a raised shield.
+- Crossbow cart (`placeRail`): crossbow loaded beforehand; rail, cart, a cobblestone block between, fire on top of it, bolt. Stronger; kept for whoever cannot get away (eating, cobweb, knockback, landing). `CARTX`: Flowtives, Leow0ok and TheG0DofWar fight mainly with it.
+- Pearl cart (the bow is drawn while the pearl flies) and overload (the next cart right after a hit).
+- The block is a real one, only where nobody stands, always taken away again (`cartUnblock`, `cartsClear`; test `cartworld.js`). It shields the carter, and whoever stands behind it.
+- Damage: the wiki's blast formula with Protection IV: instant cart about 5 hearts at the centre, crossbow cart up to 9, nothing outside the ring (3.1 blocks).
+- Counters: step off, break the cart, hit him while he builds, rush him while he loads, shield towards it, `p.blast`, water, something solid in between. Other bots know them too (`cartDodge`).
+- Measured with `tools/testkit/cartsim.js` (20 fights each, equal tier): the sword beats carts 16/20 at LT4, 11/20 at HT3, 8/20 at HT2, 3/20 at HT1; the mace 18/20 at HT3, 3/20 at HT1.
 - Who has it: Flowtives (episode 49 and the duels), the unseen assassin (ep128), Theo (ep134), the elite bandits (ff21), Smokebomb_ (ff36), and in the duels Theo, Leow0ok, SargeLAW, TheG0DofWar; "Weapon: Carts" for any opponent. The scripted carts of the other episodes show rail, cart and fire too.
 - `explode(..., { mult: 0 })` now really does no damage (it did full damage before).
 - Eating goes on in flight, wings can open while eating, rockets work meanwhile.
