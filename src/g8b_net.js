@@ -23,7 +23,7 @@ const netRows = async (t, L) => (await netCall('GET', NETC.tables + t + '/rows' 
 const netAdd = (t, data) => netCall('POST', NETC.tables + t + '/rows', { rowId: 'unique()', data, permissions: ['read("users")', `update("user:${netSaved.uid}")`, `delete("user:${netSaved.uid}")`] });
 const netDel = (t, id, last) => netCall('DELETE', NETC.tables + t + '/rows/' + id, null, { last }).catch(() => {});
 // rows of mine that are past their time (a device that lost power cannot tidy up). Never younger ones: they can belong to another tab of this browser
-async function netSweep() { try { for (const [t, a] of [['rooms', 'hostId'], ['signals', 'senderId']]) for (const r of await netRows(t, [{ method: 'lessThan', attribute: 'expiresAt', values: [new Date().toISOString()] }, netEq(a, netSaved.uid)])) await netDel(t, r.$id); } catch (e) { /* next time */ } }
+async function netSweep() { try { for (const [t, a] of [['rooms', 'hostId'], ['signals', 'senderId'], ['seats', 'guestId']]) for (const r of await netRows(t, [{ method: 'lessThan', attribute: 'expiresAt', values: [new Date().toISOString()] }, netEq(a, netSaved.uid)])) await netDel(t, r.$id); } catch (e) { /* next time */ } }
 // ---------- the code ----------
 const NET_ABC = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789', netCode = () => Array.from(crypto.getRandomValues(new Uint8Array(6)), b => NET_ABC[b % 32]).join(''), netClean = s => String(s || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
 const b64 = a => { let s = ''; for (let i = 0; i < a.length; i += 8192) s += String.fromCharCode.apply(null, a.subarray(i, i + 8192)); return btoa(s); }, unb64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
@@ -31,9 +31,9 @@ async function netKeys(code) {
   const E = new TextEncoder(), k = await crypto.subtle.importKey('raw', E.encode(code), 'PBKDF2', false, ['deriveBits']), b = new Uint8Array(await crypto.subtle.deriveBits({ name: 'PBKDF2', hash: 'SHA-256', salt: E.encode('unstable-duels-v1'), iterations: 250000 }, k, 512));
   return { hash: Array.from(b.subarray(0, 32), x => x.toString(16).padStart(2, '0')).join(''), key: await crypto.subtle.importKey('raw', b.subarray(32), 'AES-GCM', false, ['encrypt', 'decrypt']) };
 }
-async function netSeal(o) { const iv = crypto.getRandomValues(new Uint8Array(12)), d = new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, NET.keys.key, new TextEncoder().encode(JSON.stringify(o)))); return b64(iv) + '.' + b64(d); }
-async function netUnseal(s) { try { const [a, b] = s.split('.'); return JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: unb64(a) }, NET.keys.key, unb64(b)))); } catch (e) { return null; } }
-const netSay = async (kind, seq, o) => { const r = await netAdd('signals', { roomHash: NET.keys.hash, senderId: netSaved.uid, kind, seq, data: await netSeal(o), expiresAt: new Date(Date.now() + 10 * 60e3).toISOString() }); NET.mine.push(r.$id); };
+async function netSeal(o, K = NET.keys) { const iv = crypto.getRandomValues(new Uint8Array(12)), d = new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, K.key, new TextEncoder().encode(JSON.stringify(o)))); return b64(iv) + '.' + b64(d); }
+async function netUnseal(s, K = NET.keys) { try { const [a, b] = s.split('.'); return JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: unb64(a) }, K.key, unb64(b)))); } catch (e) { return null; } }
+const netSay = async (kind, seq, o, K = NET.keys) => { const r = await netAdd('signals', { roomHash: K.hash, senderId: netSaved.uid, kind, seq, data: await netSeal(o, K), expiresAt: new Date(Date.now() + 10 * 60e3).toISOString() }); NET.mine.push(r.$id); };
 const netTidy = last => { for (const id of NET.mine.splice(0)) netDel('signals', id, last); };
 // ---------- the direct line ----------
 const napN = ms => new Promise(r => setTimeout(r, ms));
@@ -65,9 +65,9 @@ function netLost() { if (!NET.open) return; NET.open = false; NET.state = 'lost'
 setInterval(() => { if (!NET.on || !NET.open) return; netSend({ k: 'ping', t: Math.round(performance.now()) }); if (performance.now() - NET.seen > 6000) netLost(); }, 1000);
 function netGot(m) { if (m.k === 'ping') { netSend({ k: 'pong', t: m.t }); return; } if (m.k === 'pong') { NET.rtt += (performance.now() - m.t - NET.rtt) * (NET.rtt ? 0.2 : 1); return; } if (NET.on_.msg) NET.on_.msg(m); }
 // ---------- a room ----------
-async function netHost() {
+async function netHost(pub) {
   netEnd(true); const gen = ++NET.gen; Object.assign(NET, { on: true, role: 'host', state: 'start', mine: [], guest: null, knock: null, lastSeq: 0 }); await netSign(); netSweep(); const code = netCode(); NET.keys = await netKeys(code); if (NET.gen !== gen) return null;
-  const r = await netAdd('rooms', { roomHash: NET.keys.hash, hostId: netSaved.uid, status: 'open', version: NETC.ver, expiresAt: new Date(Date.now() + NETC.life).toISOString() }); if (NET.gen !== gen) { netDel('rooms', r.$id); return null; } NET.room = r.$id; NET.code = code; NET.state = 'wait'; netListen(gen); return code;
+  const r = await netAdd('rooms', { roomHash: NET.keys.hash, hostId: netSaved.uid, status: 'open', version: NETC.ver, expiresAt: new Date(Date.now() + NETC.life).toISOString() }); if (NET.gen !== gen) { netDel('rooms', r.$id); return null; } NET.room = r.$id; NET.code = code; NET.codeKeys = NET.keys; NET.state = 'wait'; netListen(gen); if (pub) { try { await netPublish(gen, pub); } catch (e) { netHide(); if (NET.gen === gen && NET.on_.trouble) setTimeout(() => NET.on_.trouble(new NetError('nolist'))); } if (NET.gen !== gen) return null; } return code;
 }
 const netRoom = status => NET.room && netCall('PATCH', NETC.tables + 'rooms/rows/' + NET.room, { data: { status } }).catch(() => {});
 // the host looks for a knock: often at first, then every few seconds
@@ -75,18 +75,18 @@ async function netListen(gen) {
   if (NET.listening === gen) return; NET.listening = gen; const t0 = Date.now(), bad = new Set();
   while (NET.gen === gen && !NET.open) {
     try {
-      const L = (await netRows('signals', [netEq('roomHash', NET.keys.hash), netEq('kind', 'offer')])).filter(q => !bad.has(q.$id) && (!NET.knock || q.senderId === NET.knock) && (!NET.guest || q.senderId === NET.guest && q.seq > NET.lastSeq)).sort((a, b) => b.seq - a.seq);
-      for (const q of L) { const o = await netUnseal(q.data); bad.add(q.$id); if (!o || !o.sdp || NET.gen !== gen) continue; await netAnswer(q, o); break; }
+      const O = NET.pub, KS = !NET.guest && O && O.keys ? [O.keys] : [NET.keys], L = (await netRows('signals', [netEq('roomHash', KS[0].hash), netEq('kind', 'offer')])).filter(q => (NET.guest || !O || !O.keys || q.senderId === O.by) && !bad.has(q.$id) && (!NET.knock || q.senderId === NET.knock) && (!NET.guest || q.senderId === NET.guest && q.seq > NET.lastSeq)).sort((a, b) => b.seq - a.seq);
+      for (const q of L) { const o = await netUnseal(q.data, KS[0]); bad.add(q.$id); if (!o || !o.sdp || NET.gen !== gen) continue; await netAnswer(q, o, KS[0]); break; }
       NET.trouble = null;
     } catch (e) { NET.trouble = e; if (NET.on_.trouble) NET.on_.trouble(e); }
-    await napN(Date.now() - t0 < 180e3 ? 1300 : 3500);
+    await napN(Date.now() - t0 < 180e3 || NET.pub && NET.pub.by ? 1300 : 3500);
   } if (NET.listening === gen) NET.listening = 0;
 }
-async function netAnswer(q, o) {
+async function netAnswer(q, o, K) {
   const mic = NET.exact ? await netExact().catch(() => null) : null, pc = netPeer(), first = !NET.guest, near = o.near || o.w === netWho(), ms = Math.min(25000, Math.max(5000, +o.ms || 0)); NET.state = 'link'; NET.knock = q.senderId; if (NET.on_.link) NET.on_.link(true, !!o.near);
-  try { await pc.setRemoteDescription({ type: 'offer', sdp: o.sdp }); netHere(pc, o.sdp, near ? 0 : 3000); await pc.setLocalDescription(await pc.createAnswer()); await netGather(pc); netLetGo(mic); await netSay('answer', q.seq, { to: q.senderId, sdp: pc.localDescription.sdp, w: netWho() }); } catch (e) { NET.knock = null; throw e; }
+  try { await pc.setRemoteDescription({ type: 'offer', sdp: o.sdp }); netHere(pc, o.sdp, near ? 0 : 3000); await pc.setLocalDescription(await pc.createAnswer()); await netGather(pc); netLetGo(mic); await netSay('answer', q.seq, { to: q.senderId, sdp: pc.localDescription.sdp, w: netWho() }, K); } catch (e) { NET.knock = null; throw e; }
   netUntilOpen(ms + 1500).then(ok => {   // not awaited: the host keeps looking for a fresh try of the same player meanwhile
-    if (NET.pc !== pc) return; NET.knock = null; if (ok) { NET.guest = q.senderId; NET.lastSeq = q.seq; if (first) netRoom('full'); return; }
+    if (NET.pc !== pc) return; NET.knock = null; if (NET.pub) NET.pub.t = performance.now(); if (ok) { NET.keys = K; if (NET.pub && NET.pub.st !== 'full') { NET.pub.st = 'full'; netTell(NET.pub); } NET.guest = q.senderId; NET.lastSeq = q.seq; if (first) netRoom('full'); return; }
     netTidy(); netShut(pc); NET.pc = null; NET.state = 'wait'; if (NET.on_.link) NET.on_.link(false); if (o.last && NET.on_.trouble) NET.on_.trouble(new NetError('blocked'));
   });
 }
@@ -96,8 +96,9 @@ async function netJoin(raw) {
   const code = netClean(raw); if (code.length !== 6) throw new NetError('code'); netEnd(true); const gen = ++NET.gen; Object.assign(NET, { on: true, role: 'guest', state: 'start', mine: [], seq: Date.now() % 90000, code, tries: 0 });
   try {
     await netSign(); netSweep(); NET.keys = await netKeys(code); const R0 = (await netRows('rooms', [netEq('roomHash', NET.keys.hash)])).filter(r => new Date(r.expiresAt) > Date.now())[0]; if (NET.gen !== gen) return; if (!R0) throw new NetError('none'); if (R0.version !== NETC.ver) throw new NetError('old'); if (R0.status === 'full') throw new NetError('full');
-    for (let n = 0; ; n++) { try { await netKnock(gen, n > 0, NETT[n], n === NETT.length - 1); break; } catch (e) { if (e.k !== 'blocked' || NET.gen !== gen || n === NETT.length - 1) throw e; if (NET.on_.again) NET.on_.again(n + 2); } } } catch (e) { if (NET.gen === gen) netEnd(true); throw e; }
+    await netReach(gen); } catch (e) { if (NET.gen === gen) netEnd(true); throw e; }
 }
+async function netReach(gen) { for (let n = 0; ; n++) { try { await netKnock(gen, n > 0, NETT[n], n === NETT.length - 1); break; } catch (e) { if (e.k !== 'blocked' || NET.gen !== gen || n === NETT.length - 1) throw e; if (NET.on_.again) NET.on_.again(n + 2); } } }
 async function netKnock(gen, near, ms, last) {
   const mic = NET.exact ? await netExact() : null, pc = netPeer(), seq = ++NET.seq; netChannel(pc, pc.createDataChannel('u', { ordered: false, maxRetransmits: 0 })); netChannel(pc, pc.createDataChannel('r')); await pc.setLocalDescription(await pc.createOffer()); await netGather(pc); netLetGo(mic); await netSay('offer', seq, { sdp: pc.localDescription.sdp, w: netWho(), near: !!near, ms, last: !!last }); NET.state = 'knock';
   const t0 = Date.now(); let got = false; while (NET.gen === gen && !got && Date.now() - t0 < 25000) { await napN(900); for (const q of await netRows('signals', [netEq('roomHash', NET.keys.hash), netEq('kind', 'answer')])) { if (q.seq !== seq) continue; const o = await netUnseal(q.data); if (o && o.to === netSaved.uid && pc.signalingState === 'have-local-offer') { got = true; NET.state = 'link'; if (NET.on_.link) NET.on_.link(); await pc.setRemoteDescription({ type: 'answer', sdp: o.sdp }); netHere(pc, o.sdp, near || o.w === netWho() ? 0 : 3000); break; } } }
@@ -107,9 +108,9 @@ async function netKnock(gen, near, ms, last) {
 async function netAgain() {
   const gen = NET.gen, t0 = Date.now(); if (NET.role === 'host') { netListen(gen); while (NET.gen === gen && !NET.open && Date.now() - t0 < 60000) await napN(500); }
   else while (NET.gen === gen && !NET.open && Date.now() - t0 < 60000) { try { await netKnock(gen, true, 10000); } catch (e) { netTidy(); await napN(1500); } }
-  if (NET.gen === gen && !NET.open) { netEnd(); if (NET.on_.over) NET.on_.over(new NetError('gone')); }
+  if (NET.gen === gen && !NET.open) { if (NET.pub && NET.on_.free) { NET.on_.free(); return; } netEnd(); if (NET.on_.over) NET.on_.over(new NetError('gone')); }
 }
 function netEnd(quiet) {
-  if (NET.open && !quiet) netSend({ k: 'bye' }); const pc = NET.pc, room = NET.room; NET.gen++; NET.on = NET.open = false; NET.state = 'off'; NET.role = ''; NET.wait = null; if (NET.mine) netTidy(true); if (room) netDel('rooms', room, true); NET.room = NET.guest = NET.pc = null; if (pc) setTimeout(() => netShut(pc), quiet ? 0 : 250);
+  if (NET.open && !quiet) netSend({ k: 'bye' }); const pc = NET.pc, room = NET.room; NET.gen++; NET.on = NET.open = false; NET.state = 'off'; NET.role = ''; NET.wait = null; if (NET.mine) netTidy(true); netHide(); if (NET.seatRow) { netDel('seats', NET.seatRow, true); NET.seatRow = null; } if (room) netDel('rooms', room, true); NET.room = NET.guest = NET.pc = null; if (pc) setTimeout(() => netShut(pc), quiet ? 0 : 250);
 }
 window.addEventListener('pagehide', () => { if (NET.on) netEnd(); });
