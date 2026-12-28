@@ -51,6 +51,7 @@ window.addEventListener('keydown', e => {
   if (code === 'Escape' || code === 'KeyP') {
     if (playing() && !overlayStack.length) { pauseGame(); e.preventDefault(); return; }
     if (code === 'Escape' && G.paused && overlayStack[overlayStack.length - 1] === 'pause') { resumeGame(); e.preventDefault(); return; }
+    if (code === 'Escape' && overlayStack[overlayStack.length - 1] === 'mp' && !e.repeat && vsEsc()) { e.preventDefault(); return; }
     if (code === 'Escape' && overlayStack.length > 1) { backOverlay(); e.preventDefault(); return; }
     if (code === 'Escape' && overlayStack.length === 1 && G.mode === 'menu' && overlayStack[0] !== 'title') { backOverlay(); e.preventDefault(); return; }
   }

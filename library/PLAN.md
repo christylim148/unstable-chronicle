@@ -89,6 +89,12 @@ Send the preview; then the FlameFrags episodes (41 videos, mace only when he has
 - **iPad.** Safari ignores `user-scalable=no` and zooms on two quick taps. The game surfaces swallow `touchstart`/`touchend`, a quick second tap elsewhere becomes a click, `unzoom()` puts a zoomed page back or pauses with a hint.
 - Checks: `tools/testkit/` load.js (bars), feel.js, zoomfix.js, startbtn.js, ltl.js.
 
+## Multiplayer menus (28 Dec)
+- `src/g8c_vsmenu.js`, styles in `src/template.html` ("the multiplayer menus"). Full-screen pages after Minecraft's own options: title, one column, Done. `--g` is one dot of the interface (2, 3 or 4 px); everything is a multiple of it.
+- Pages: home > create (> kit, place, rules), find, join, name, how; busy, err, wait, pause. The lobby stays the kit book. `VSUP` says which page is above which; Escape goes one up, a waiting game or a lobby is only left with its button.
+- Settings are cycle buttons (`mcCycle`: click = next, Shift or right click = back). The code is six inventory places, on both sides.
+- Tests go through `tools/testkit/mpui.js`; pictures of every page: `mpshots.js` with `STEPS=mpsteps_new.js` or `mpsteps_b.js`; keys: `mpesc.js`.
+
 ## Cart PvP for NPCs (added on 26 Dec, reworked after the real technique on 28 Dec)
 - `src/g3b_carts.js`, `kit: 'cart'` (or `cartKit(p, n)`). Only bots run it; the player has no key for it.
 - Instant cart (`instaCart`): short bow draw, flaming arrow first, then rail and cart under the falling arrow; "Too slow" when the cart comes after it. Woven into the sword fight: after a sprint hit, where somebody comes down, against eating. Behind the back of a raised shield.
