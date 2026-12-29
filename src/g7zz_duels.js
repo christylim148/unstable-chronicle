@@ -121,20 +121,20 @@ function duelRound() {
 }
 function duelTick() {
   const m = G.match; m.t++;
-  if (m.phase === 'count' && m.t >= 150) { m.phase = 'fight'; m.t = 0; SFX.play('levelup', { vol: 0.4, rate: 1.4 }); }
+  if (m.phase === 'count' && m.t >= (m.tower ? 100 : 150)) { m.phase = 'fight'; m.t = 0; SFX.play('levelup', { vol: 0.4, rate: 1.4 }); }
   // taking turns: only so many come at you, each until they are down; the rest wait on their side
   if (m.phase === 'fight' && m.cfg.turns && m.t % 20 === 1) {
     const h = G.hero, L = foes().sort((a, b) => (b.heroToken ? 1 : 0) - (a.heroToken ? 1 : 0) || Math.abs(a.x - h.x) - Math.abs(b.x - h.x));
     L.forEach((f, i) => { f.heroToken = i < m.cfg.turns; if (f.bot) f.bot.gap = f.heroToken ? null : 8 + (f.id % 5) * 1.5; });
   }
-  if (m.net) { vsTick(); return; }
+  if (m.net) { vsTick(); return; } if (m.tower) { climbTick(); return; }
   if (m.phase === 'end' && m.t >= 130) {
     if (m.score[0] >= m.need || m.score[1] >= m.need) duelFinish();
     else { m.round++; duelRound(); }
   }
 }
 function duelDeath(p) {
-  const m = G.match; if (!m || m.phase !== 'fight') return; if (m.net) { vsDeath(p); return; }
+  const m = G.match; if (!m || m.phase !== 'fight') return; if (m.net) { vsDeath(p); return; } if (m.tower) { towerDeath(p); return; }
   if (!p.human && foes().some(f => f !== p)) { chat(p.name + ' is down', p.nameColor); return; }
   m.phase = 'end'; m.t = 0; m.score[p.human ? 1 : 0]++;
   SFX.play(p.human ? 'lose' : 'win', { vol: 0.6 });
@@ -152,14 +152,14 @@ function duelFinish() {
 // ---------- HUD ----------
 function drawDuelHUD() {
   const g = R.g, h = R.hs, m = G.match, p = G.hero; if (!m || !p) return;
-  const E = G.players.filter(q => q.team === 1), alive = E.filter(q => q.alive);
+  const E = G.players.filter(q => q.team === 1 && !(m.tower && q.boss)), alive = E.filter(q => q.alive);
   const sz = Math.round(9 * h), pad = Math.round(7 * h) + 4 * R.dpr;
   let y = pad;
   const rows = drawHearts(p, pad, y, sz); y += rows * (sz + 2) + 4;
   g.font = hudFont(7.5 * h); g.textAlign = 'left';
   const tw = Math.round(11 * h); let cx = pad;
   const inv = [['i:totem_of_undying', p.totems], ['i:golden_apple', p.gaps], ['i:firework_rocket', p.rockets]].slice(0, p.no && p.no.includes('rocket') ? 2 : 3);
-  if (p.canWeb) inv.push(['i:cobweb', p.webs]); if (G.restockOn) inv.push(['i:shulker_box', p.boxes]); if (G.orbitalOn) inv.push(['b:tnt_side', p.orbitals]);
+  if (p.canWeb) inv.push(['i:cobweb', p.webs]); if (G.restockOn) inv.push([p.tbox && p.tbox.length ? BOX9[p.tbox[p.boxSel]].tex : 'i:shulker_box', p.boxes]); if (G.orbitalOn) inv.push(['b:tnt_side', p.orbitals]);
   inv.forEach(([tex, n], i) => {
     if (i === 3) { cx = pad; y += tw + 4 * h; }                              // two short rows instead of one long one
     g.globalAlpha = n ? 1 : 0.35; spr(tex, cx, y, tw, tw); g.globalAlpha = 1; const l = 'x' + cnt(n); hudText(l, cx + tw + 2 * h, y + tw * 0.78, n ? '#fff' : '#ff8080'); cx += tw + 9 * h + g.measureText(l).width;
@@ -180,6 +180,7 @@ function drawDuelHUD() {
   if (!one && alive.length > room) { g.textAlign = 'right'; g.font = hudFont(6.2 * h); hudText('and ' + (alive.length - room) + ' more', rx, ey + 6 * h, '#ddd'); }
   const ty = Math.max(pad, pauseLow());
   const q = G.touch ? Math.max(h, 1.35 * R.dpr) : h;   // readable on a phone held upright, too
+  if (m.tower) { towerTop(h, q, ty, alive); towerTitle(h); drawChat(); drawHotbar(p); return; }
   g.textAlign = 'center'; g.font = hudFont(10 * q); hudText(m.score[0] + '  -  ' + m.score[1], R.W / 2, ty + 10 * q, '#fff');
   g.font = hudFont(6.5 * q); hudText((m.need > 1 ? 'Round ' + m.round + '   First to ' + m.need : 'One round') + (one ? '' : '   Enemies ' + alive.length + '/' + m.total), R.W / 2, ty + 20 * q, '#cbb8e6');
   if (m.phase === 'count' || (m.phase === 'fight' && m.t < 40)) {
@@ -196,6 +197,8 @@ function duelCamera() {
   const near = G.match.total === 1 ? L : L.filter(q => Math.abs(q.x - h.x) < 16 * T32 && Math.abs(q.y - h.y) < 14 * T32);
   const xs = near.map(q => q.x).concat(h.x), ys = near.map(q => q.y).concat(h.y);
   const x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys);
+  // the tower: a little more of the hall above you than of the floor below; a floor begins with a look up from the one underneath
+  if (G.match.tower) { const m = G.match, u = m.phase === 'count' ? Math.pow(1 - clamp(m.t / 62, 0, 1), 3) : 0; return { x: (x0 + x1) / 2, y: (y0 + y1) / 2 + 84 - u * 760, w: x1 - x0 + 420, h: y1 - y0 + 330 }; }
   return { x: (x0 + x1) / 2, y: (y0 + y1) / 2 + 20, w: x1 - x0 + 420, h: y1 - y0 + 330 };
 }
 // the setup screen is the kit book: g8a9_gear.js

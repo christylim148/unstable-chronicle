@@ -187,6 +187,7 @@ def icon3d(face, top):
     # a small box icon: front face with a lighter strip of the lid on top
     im = Image.new('RGBA', (16, 16), (0, 0, 0, 0)); im.paste(face.resize((14, 11), 0), (1, 5)); im.paste(top.resize((14, 4), 0), (1, 1)); return im
 items['i:shulker_box'] = icon3d(tex('block/shulker_box'), tex('block/shulker_box'))
+for _n in ('orange', 'white', 'yellow', 'green', 'pink', 'light_blue', 'red', 'purple'): items['b:%s_shulker_box' % _n] = tex('block/%s_shulker_box' % _n); items['i:sh_' + _n] = icon3d(tex('block/%s_shulker_box' % _n), tex('block/%s_shulker_box' % _n))
 # a sign standing on its post, and the mobs that only need their front face
 sg = tex('block/oak_sign'); 
 cr = tex('entity/creeper/creeper'); c2 = Image.new('RGBA', (8, 26), (0, 0, 0, 0))

@@ -3,6 +3,7 @@
 A 2D story-mode fan game about the Unstable SMP. Live: https://uustorymode2d.netlify.app
 
 - `src/` game code, joined in name order by `build.py`
+- `src/g7zz_tower*.js` the Tower: twenty floors, three rewards to choose from after each one
 - `library/` the 3D library (main menu), `library/PLAN.md` history and working notes, `library/BUILDS.md` builds against the real pictures
 - `flame/` research for the FlameFrags episodes
 - `assets/` skins, covers, sounds; `site/` an older published page in one file, playable as it is; `build.py` writes the current website to `dist/web`

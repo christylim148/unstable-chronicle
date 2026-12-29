@@ -1,0 +1,69 @@
+// ===== THE TOWER, 1: how a floor is built =====
+// The tower stands cut open: you look into the floor you are on, through thick walls, with the dim floors below and above it and the country far down behind the windows.
+// Every floor has the same skeleton (walls, slabs, a doorway at each end) and its own ground, back wall, light and things. Nothing in here breaks: explosions leave the blocks alone.
+const T9 = { F: 44, a: 97, b: 142, H: 63, n: 1, top: [] };                      // the floor being built: ground row, first and last column, ceiling row
+const bg9 = (c, r, n) => setB(c, r, n, 'bg'), dc9 = (c, r, n) => setB(c, r, n, 'deco'), put9 = (c, r, n) => setB(c, r, n);
+const gt9 = c => T9.top[c] != null ? T9.top[c] : T9.F;                          // the ground under a column
+const need9 = L => { for (const n of L.split(' ')) if (BID[n] == null) reg(n); };
+const dec9 = L => { for (const n of L.split(' ')) if (BID[n] == null) reg(n, { deco: true }); };
+need9('polished_granite granite lime_terracotta light_blue_stained_glass red_stained_glass orange_stained_glass yellow_stained_glass lime_stained_glass cyan_stained_glass white_stained_glass magenta_stained_glass tinted_glass chiseled_bookshelf_occupied chiseled_copper cut_copper exposed_cut_copper weathered_cut_copper exposed_copper weathered_copper copper_block copper_grate exposed_copper_grate weathered_copper_grate oxidized_copper_grate copper_bulb copper_bulb_lit chiseled_tuff_bricks chiseled_tuff verdant_froglight_side cherry_planks cherry_log cherry_leaves stripped_cherry_log grass_cherry_side pink_wool pink_concrete azalea_leaves flowering_azalea_leaves mangrove_roots_side muddy_mangrove_roots_side dripstone_block smooth_sandstone chiseled_sandstone cut_sandstone sandstone_top chiseled_nether_bricks chiseled_polished_blackstone cracked_polished_blackstone_bricks magma crimson_planks crimson_stem crimson_nylium_side soul_soil budding_amethyst sculk_catalyst_side sculk_sensor_side sculk_shrieker_side reinforced_deepslate_side cracked_deepslate_tiles polished_deepslate smooth_quartz light_blue_concrete light_blue_wool blue_wool green_wool purple_wool orange_wool dried_kelp_side sea_lantern barrel_side blast_furnace_front blast_furnace_front_on smithing_table_front anvil loom_side fletching_table_front composter_side lodestone_side target_side brown_mushroom_block mushroom_block_inside red_mushroom_block ancient_debris_side raw_copper_block raw_iron_block netherite_block emerald_block lapis_block resin_bricks redstone_lamp redstone_lamp_on piston_side piston_top_sticky crafter_north hopper_outside iron_block dark_oak_leaves warped_stem jack_o_lantern carved_pumpkin powder_snow frosted_ice_0 rooted_dirt');
+dec9('chain iron_chain lantern soul_lantern soul_torch campfire_lit campfire_fire white_candle_lit cobweb glow_lichen hanging_roots big_dripleaf_top cave_vines_plant cave_vines cave_vines_lit cave_vines_plant_lit pink_petals petals_side iron_bars pointed_dripstone_down_tip pointed_dripstone_down_middle pointed_dripstone_down_frustum pointed_dripstone_up_tip pointed_dripstone_up_middle pointed_dripstone_up_frustum lectern_front decorated_pot_side snow_layer twisting_vines twisting_vines_plant warped_roots crimson_roots crimson_fungus warped_fungus nether_wart_stage2 nether_sprouts amethyst_cluster sculk_vein lightning_rod bell_side brewing_stand red_mushroom brown_mushroom flowering_azalea sgrass_cherry dark_oak_fence oak_fence stone_brick_wall lily_pad seagrass kelp kelp_plant spawner heavy_core end_rod scaffolding_side dark_oak_trapdoor spruce_trapdoor wither_rose allium azure_bluet lily_of_the_valley white_tulip pink_tulip copper_torch chorus_plant chorus_flower ladder soul_fire_0 dark_oak_door_bottom dark_oak_door_top spruce_door_bottom spruce_door_top iron_door_bottom iron_door_top birch_door_bottom birch_door_top pale_oak_door_bottom pale_oak_door_top bamboo_door_bottom bamboo_door_top oak_door_bottom oak_door_top');
+
+const SB9 = mix3('stone_bricks', 0.74, 'cracked_stone_bricks', 0.12, 'mossy_stone_bricks', 0.06, 'cobblestone', 0.08);
+const DARK9 = (c, r) => noi(c, r, 9) === 0 ? 'cracked_deepslate_bricks' : r % 7 === 3 ? 'polished_deepslate' : 'deepslate_bricks';
+const fn9 = v => typeof v === 'function' ? v : () => v;
+// "0*8,1*3,2*12": heights of the ground from the wall to the middle; the other half is the same the other way round, unless it runs over the whole width
+function land9(s, w) { const L = []; for (const q of s.split(',')) { const [h, n] = q.split('*'); for (let i = 0; i < +(n || 1); i++) L.push(+h); } if (L.length >= w) return L.slice(0, w); const half = Math.ceil(w / 2); while (L.length < half) L.push(L[L.length - 1]); const M = L.slice(0, half); return M.concat(M.slice(0, w - half).reverse()); }
+/* o: big, name, sky, hz (backdrop [kind, options]), y (how far down the country lies), shade, wall, back, top, sub, ceil, low, land, open (no roof) */
+function hall9(o) {
+  setWorld('tw' + T9.n, o.sky || 'day'); W.label = o.name; const big = o.big, F = 44, a = big ? 91 : 97, b = 239 - a, H = F + (o.h || (big ? 26 : 20)); Object.assign(T9, { F, a, b, H, top: [], open: !!o.open }); W.t9 = T9;
+  W.fluids = true; W.bgShade = o.shade || 'rgba(8,8,14,.34)'; W.tops = Array(CFG.COLS).fill(F); if (o.hz) W.backdrop = scape(o.hz[0], Object.assign({ y: 50 - Math.min(T9.n, 22) * 0.9 }, o.hz[1])); W.protect = () => true;
+  const L = land9(o.land || '0*1', b - a + 1), wall = fn9(o.wall || SB9), back = fn9(o.back || SB9), top = fn9(o.top || 'stone_bricks'), sub = fn9(o.sub || o.wall || SB9), ceil = fn9(o.ceil || o.wall || SB9), low = fn9(o.low || DARK9), up = o.open ? 5 : H + 40 - F, W0 = 4;
+  for (let c = a; c <= b; c++) T9.top[c] = W.tops[c] = F + L[c - a];
+  // the walls, all the way down and as high as the next floors
+  for (let c = a - W0; c <= b + W0; c++) for (let r = F - 44; r <= F + up; r++) { if (r < 0) continue; const side = c < a || c > b, slab = r > F - 5 && r <= F || !o.open && r >= H && r < H + 4 || r > F - 27 && r <= F - 23; if (side) put9(c, r, wall(c, r)); else if (r > F - 5 && r <= F) put9(c, r, sub(c, r)); else if (slab) put9(c, r, ceil(c, r)); }
+  for (let c = a - W0; c <= b + W0; c++) for (let r = 0; r <= F - 27; r++) if (r < F - 44) put9(c, r, wall(c, r));
+  // a ledge of stone runs round the tower at every floor
+  for (const r of [F, F - 25, ...(o.open ? [] : [H + 2])]) for (const [c, q] of [[a - W0 - 1, r], [b + W0 + 1, r], [a - W0 - 1, r - 1], [b + W0 + 1, r - 1], [a - W0 - 2, r], [b + W0 + 2, r]]) put9(c, q, o.ledge || 'polished_andesite');
+  for (let c = a; c <= b; c++) { const h = T9.top[c]; for (let r = F + 1; r < h; r++) put9(c, r, sub(c, r)); put9(c, h, top(c, h, h - F)); for (let r = F + 1; r < (o.open ? 0 : H); r++) bg9(c, r, back(c, r)); for (let r = F - 22; r <= F - 5; r++) bg9(c, r, low(c, r)); if (!o.open) for (let r = H + 4; r <= F + up; r++) bg9(c, r, low(c, r)); }
+}
+// a place inside this hall that is as near as possible: a pearl that flies over the wall lands at the wall
+function in9(x, y) { x = clamp(x, XC(T9.a), XC(T9.b)); const lo = rowY(gt9(clamp(Math.round(C(x)), T9.a, T9.b))) + T32 / 2, hi = rowY(T9.H) - T32 / 2 - CFG.halfH * 2 - 2; return [x, T9.open ? Math.max(lo, y) : clamp(y, lo, hi)]; }
+// under a roof the cannon's TNT comes through the ceiling: the height where it appears (0 outside the tower)
+function roof9() { return W.t9 ? rowY(T9.H) + (T9.open ? 6 : -1) * T32 : 0; }
+// ---------- the parts ----------
+// an opening in the back wall with a round head: you see the country. fr: the frame, gl: glass (a name or a function), bar: a post in the middle
+function win9(c0, w, r0, h, o) {
+  o = o || {}; const fr = o.fr || 'polished_andesite', round = o.round == null ? w > 3 ? 2 : 1 : o.round; for (let x = -1; x <= w; x++) for (let y = -1; y <= h; y++) { const c = c0 + x, r = r0 + y, e = Math.max(0, y - (h - 1 - round)), cut = e > 0 ? (e >= round + 1 ? w : e) : 0, inside = x >= 0 && x < w && y >= 0 && y < h && x >= (y >= h - round ? y - (h - round) + 1 : 0) && x < w - (y >= h - round ? y - (h - round) + 1 : 0);
+    if (inside) { const g = o.gl ? fn9(o.gl)(x, y, w, h) : 0; bg9(c, r, g || 0); if (o.bar && (x === (w >> 1) || w % 2 === 0 && x === (w >> 1) - 1) && !o.wide) bg9(c, r, o.bar); } else if (cut < w) bg9(c, r, y === -1 ? o.sill || fr : fr); }
+}
+// a pillar in the back wall
+const pil9 = (c, w, o) => { o = o || {}; const r1 = o.to || T9.H - 1; for (let x = 0; x < w; x++) for (let r = T9.F + 1; r <= r1; r++) bg9(c + x, r, r <= T9.F + 1 ? o.base || 'polished_andesite' : r >= r1 ? o.cap || o.base || 'polished_andesite' : o.shaft || 'polished_andesite'); if (o.wide !== false) for (const x of [-1, w]) { bg9(c + x, T9.F + 1, o.base || 'polished_andesite'); bg9(c + x, r1, o.cap || o.base || 'polished_andesite'); } };
+// a rounded arch between two pillars, drawn on the back wall from row r upward
+const arch9 = (c0, c1, r, n) => { const w = c1 - c0, m = (c0 + c1) / 2; for (let c = c0; c <= c1; c++) { const d = Math.abs(c - m) / (w / 2), y = Math.round(Math.sqrt(Math.max(0, 1 - d * d)) * w * 0.32); bg9(c, r + y, n); if (d > 0.72) for (let k = 0; k < y; k++) bg9(c, r + k, n); } };
+const lamp9 = (c, r, n, k, z) => { dc9(c, r, n || 'lantern'); glow3(c, r - 0.3, k == null ? (/soul/.test(n || '') ? 0 : 1) : k, z || 1.5); };
+// a lamp on a chain from the ceiling
+const hang9 = (c, len, n, k, z) => { const r = T9.H - 1; for (let i = 0; i < len; i++) dc9(c, r - i, 'chain'); lamp9(c, r - len, n, k, z || 1.9); };
+// a great ring of lights on chains
+function crown9(c, len, w, n, o) { o = o || {}; const r = T9.H - 1 - len; for (let i = 0; i < len; i++) { dc9(c, T9.H - 1 - i, 'chain'); } for (let x = -w; x <= w; x++) { dc9(c + x, r, o.beam || 'dark_oak_fence'); if (Math.abs(x) % 2 === w % 2) dc9(c + x, r + 1, n || 'white_candle_lit'); } glow3(c, r + 0.5, 1, 2.2 + w * 0.25); if (w > 2) { glow3(c - w, r + 0.4, 1, 1.4); glow3(c + w, r + 0.4, 1, 1.4); } }
+const flag9 = (c, r, key, w, h) => { if (R.map['x:ban' + key]) G.props.push({ tex: 'x:ban' + key, x: XC(c), y: rowY(r) - 16, w: w || 1.7, h: h || 3.4, flat: true }); };
+// a long hanging of wool with a pointed end
+const cloth9 = (c, w, r1, len, n, edge) => { for (let x = 0; x < w; x++) for (let i = 0; i < len; i++) { const d = Math.min(x, w - 1 - x), end = len - 1 - Math.max(0, Math.floor(w / 2) - 1 - d) ; if (i > end && w > 2) continue; bg9(c + x, r1 - i, d === 0 && edge ? edge : n); } };
+// the doorways: in on the left, on to the next floor on the right
+function doors9(o) { o = o || {}; const { a, b } = T9, fr = o.fr || 'chiseled_stone_bricks', k = o.wood || 'dark_oak'; for (const [c0, s] of [[a, 1], [b, -1]]) { const h = gt9(c0); for (let x = 0; x < 5; x++) for (let y = 1; y <= 4; y++) { const c = c0 + s * x, in_ = x > 0 && x < 4 && y < 4; if (!in_ && y === 4 && (x === 0 || x === 4)) continue; bg9(c, h + y, in_ ? 'black_concrete' : fr); } for (const x of [1, 3]) { dc9(c0 + s * x, h + 1, k + '_door_bottom'); dc9(c0 + s * x, h + 2, k + '_door_top'); } dc9(c0 + s * 2, h + 3, o.lamp || 'lantern'); glow3(c0 + s * 2, h + 2.6, /soul/.test(o.lamp || '') ? 0 : 1, 1.4); } }
+// stairs along the back wall, up through the ceiling: the way on
+function stair9(c0, s, o) { o = o || {}; const n = T9.H - gt9(c0) - 1, k = o.b || 'stone_bricks'; for (let i = 0; i < n; i++) { const c = c0 + s * i; if (c < T9.a || c > T9.b) break; const r = T9.F + 1 + i; bg9(c, r, o.t || 'polished_andesite'); for (let y = 1; y < 3; y++) if (r - y > T9.F) bg9(c, r - y, k); if (i % 3 === 0 && r + 1 < T9.H) bg9(c, r + 1, o.rail || 'stone_brick_wall'); } }
+const vines9 = (list, n) => { for (const c of list) { const l = 2 + noi(c, 3, n || 6); for (let i = 0; i < l; i++) if (!W.grid[idx(c, T9.H - 1 - i)]) dc9(c, T9.H - 1 - i, 'vine'); } };
+const sprinkle9 = (p, L) => { for (let c = T9.a; c <= T9.b; c++) { const r = gt9(c) + 1; if (srnd() < p && !W.deco[idx(c, r)] && !W.grid[idx(c, r)]) dc9(c, r, sPick(L)); } };
+// a pool: the ground is one block lower and full of water
+const pool9 = (c0, c1, bed) => { for (let c = c0; c <= c1; c++) { const h = gt9(c); put9(c, h, 0); dc9(c, h, 'water'); bg9(c, h, bed || 'stone_bricks'); put9(c, h - 1, fn9(bed || 'stone_bricks')(c, h - 1)); T9.top[c] = W.tops[c] = h - 1; } };
+// things on a table or a shelf in the background: [[column, row above the ground, block], ...]
+const set9 = L => { for (const [c, r, n] of L) bg9(c, T9.F + r, n); };
+const mir9 = (c, f) => { f(c, 1); f(239 - c, -1); };
+// a board that throws you up: a slime block on a piston, as in every good base
+function pad9(c, v) { const h = gt9(c); put9(c, h, 'slime_block'); put9(c, h - 1, 'piston_side'); (W.pads = W.pads || []).push([c, v || 21]); }
+// moving parts behind the fighters
+function back9(f) { const o = W.back3; W.back3 = o ? () => { o(); f(); } : f; }
+function clouds9(rows, al, z) { const o = W.backdrop; W.backdrop = g => { if (o) o(g); for (const [y, row, p, d] of rows) cloudBank(g, SY(rowY(y)), (z || 4.6) * R.hs, al, p, row, 12, d); }; }
+// a gear made of copper blocks, turning
+function gear9(c, r, n, sp, A, B) { const rad = n * T32 * 0.17 + 12; back9(() => { const g = R.g, s = R.s, x = SX(XC(c)), y = SY(rowY(r)), t = T32 * s; if (x < -rad * 3 * s || x > R.W + rad * 3 * s) return; g.save(); g.translate(x, y); g.rotate(G.tick * sp); for (let i = 0; i < n; i++) { g.save(); g.rotate(i / n * Math.PI * 2); spr('b:' + (i % 2 ? A : B), -t * 0.5, -rad * s - t * 0.5, t, t); if (i % 2) spr('b:' + B, -t * 0.3, -rad * s - t * 1.02, t * 0.6, t * 0.6); g.restore(); } for (let i = 0; i < 4; i++) { g.save(); g.rotate(i * Math.PI / 2); spr('b:' + A, -t * 0.18, -rad * s, t * 0.36, rad * s); g.restore(); } spr('b:' + B, -t * 0.5, -t * 0.5, t, t); g.fillStyle = 'rgba(10,8,14,.34)'; g.beginPath(); g.arc(0, 0, rad * s + t, 0, 7); g.globalCompositeOperation = 'source-atop'; g.restore(); }); }

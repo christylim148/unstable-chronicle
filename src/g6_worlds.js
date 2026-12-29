@@ -46,7 +46,7 @@ function tree(c, r, kind, layer) {
   else for (let dc = -2; dc <= 2; dc++) for (let dr = -1; dr <= 1; dr++) if (Math.abs(dc) + Math.abs(dr) < 4) setB(c + dc, r + h + dr, leaf, layer || 'bg');
 }
 function decorate(tops, c0, list, p) { for (let i = 0; i < tops.length; i++) if (srnd() < p) { const c = c0 + i; if (!W.grid[idx(c, tops[i] + 1)]) setB(c, tops[i] + 1, sPick(list), 'deco'); } }
-function setWorld(kind, sky) { SLOT_TEX.sword = 'i:netherite_sword'; ep3Clear(); G.items = []; G.webs = []; G.props = []; G.signs = []; G.loot = []; G.lootNear = null; G.withers = []; W.fluids = false; W.dark = false; W.lights = []; clearWorld(); seed = kind.split('').reduce((a, ch) => a * 31 + ch.charCodeAt(0), 7); W.kind = kind; W.sky = sky; W.weather = 'clear'; W.voidBelow = false; W.backdrop = null; W.tint = null; W.protect = null; W.bgShade = null; }
+function setWorld(kind, sky) { W.t9 = null; W.pads = null; SLOT_TEX.sword = 'i:netherite_sword'; ep3Clear(); G.items = []; G.webs = []; G.props = []; G.signs = []; G.loot = []; G.lootNear = null; G.withers = []; W.fluids = false; W.dark = false; W.lights = []; clearWorld(); seed = kind.split('').reduce((a, ch) => a * 31 + ch.charCodeAt(0), 7); W.kind = kind; W.sky = sky; W.weather = 'clear'; W.voidBelow = false; W.backdrop = null; W.tint = null; W.protect = null; W.bgShade = null; }
 
 // dark beams in the plaster of a house of Highwater
 function timber6(c0, w, h) { for (let r = 25; r < 25 + h; r++) for (let c = c0 + 1; c < c0 + w - 1; c++) { const b = W.bg[idx(c, r)], x = c - c0; if (b === BID.calcite && (x === r - 25 + 1 || x === w - 2 - (r - 25) || r === 24 + h)) setB(c, r, 'spruce_planks', 'bg'); } }

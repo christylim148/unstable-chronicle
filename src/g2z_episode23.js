@@ -106,7 +106,7 @@ function startRestock(p) {
   if (VS.sim) return;
   if (p.restock || p.boxes <= 0 || p.cd.box > 0 || p.eat >= 0) { if (p.human && p.boxes <= 0) toastFor(p, 'No op loot boxes left'); return; }
   if (!p.grounded) { if (p.human) toastFor(p, 'Land first, then open the box'); return; }
-  p.restock = { t: 0, need: p.human ? BOX.t : BOX.botT, x: p.x + facingS(p) * 26, y: p.y - CFG.halfH };
+  p.restock = { t: 0, need: p.boxT || (p.human ? BOX.t : BOX.botT), tex: p.tbox && p.tbox.length ? BOX9[p.tbox[p.boxSel]].tex : null, x: p.x + facingS(p) * 26, y: p.y - CFG.halfH };
   p.aim = null; SFX.play('boxopen', { x: p.x, vol: 0.9 });
 }
 function restockTick(p) {
@@ -120,6 +120,7 @@ function restockTick(p) {
   if (s.t < s.need) return true;
   p.restock = null; p.boxes--; p.cd.box = 60;
   SFX.play('boxclose', { x: p.x, vol: 0.9 }); SFX.play('equip1', { x: p.x, vol: 0.7 });
+  if (p.tbox) { p.health = Math.min(p.maxH, p.health + 2); p.regenN = 4; p.regenT = 40; p.abs = Math.max(p.abs, 2); fxSparkle(p.x, p.y, [150, 220, 255], 14); towerOpen(p); return false; }   // the tower: what is written on the box, not a refill
   const M = p.kitMax;                                                      // duels: back to what you started the round with
   const worn = p.wearsDown; if (worn || p.human) repairAll(p);              // every piece, the broken ones too
   if (M) { p.totems = Math.max(p.totems, M.totems); p.gaps = Math.max(p.gaps, M.gaps); if (p.human) { p.webs = Math.max(p.webs, M.webs); p.rockets = Math.max(p.rockets, M.rockets); toastFor(p, worn ? 'Restocked, armor repaired' : 'Restocked', 1300); } else chat(p.name + ' restocked', p.nameColor); }
@@ -133,7 +134,7 @@ function restockTick(p) {
 }
 function drawRestock(p, x) {
   const g = R.g, s = R.s, q = p.restock, w = 26 * s;
-  spr('i:shulker_box', SX(q.x) - w / 2, SY(q.y) - w, w, w);
+  spr(q.tex || 'i:shulker_box', SX(q.x) - w / 2, SY(q.y) - w, w, w);
   const pr = q.t / q.need, ry = SY(q.y + CFG.spriteH) - 12 * s;
   g.lineWidth = 4 * s; g.strokeStyle = 'rgba(0,0,0,.35)'; g.beginPath(); g.arc(SX(x), ry, 8 * s, 0, Math.PI * 2); g.stroke();
   g.strokeStyle = '#b58cff'; g.beginPath(); g.arc(SX(x), ry, 8 * s, -Math.PI / 2, -Math.PI / 2 + pr * Math.PI * 2); g.stroke();

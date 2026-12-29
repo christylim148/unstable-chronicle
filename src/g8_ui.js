@@ -9,14 +9,14 @@ function loadSave() {
   G.keys = Object.assign({}, KEYS_DEFAULT, d.keys || {});
   // actions added since that save: if their default key is already taken by something else, take a free one
   for (const a of ACTIONS) if (d.keys && !d.keys[a] && ACTIONS.some(b => b !== a && G.keys[b] === G.keys[a])) G.keys[a] = ['KeyV', 'KeyB', 'KeyH', 'KeyZ', 'KeyY', 'KeyN'].find(k => !ACTIONS.some(b => G.keys[b] === k)) || '';
-  G.save = { done: d.done || {}, duels: d.duels || {}, duelAll: !!d.duelAll, fun: d.fun || {}, duelCfg: normDuel(d.duelCfg), ep: EPISODES.some(e => e.id === d.ep) ? d.ep : d.unlocked ? 'ep154' : 'ep3', eps: {} };
+  G.save = { done: d.done || {}, duels: d.duels || {}, duelAll: !!d.duelAll, fun: d.fun || {}, tower: normTower(d.tower), duelCfg: normDuel(d.duelCfg), ep: EPISODES.some(e => e.id === d.ep) ? d.ep : d.unlocked ? 'ep154' : 'ep3', eps: {} };
   // each episode keeps its own progress; saves from before there was a second one hold Episode 49's in `unlocked`
   for (const e of EPISODES) G.save.eps[e.id] = { unlocked: Math.max(1, (d.eps && d.eps[e.id] && d.eps[e.id].unlocked) || (e.id === 'ep154' && d.unlocked) || 1) };
   if (!epOpen(EP())) G.save.ep = epNext().id;
   CHAPTERS = EP().list;
 }
 function persist() {
-  const json = JSON.stringify({ v: 1, settings: G.settings, keys: G.keys, unlocked: G.save.eps.ep154.unlocked, ep: G.save.ep, eps: G.save.eps, done: G.save.done, duels: G.save.duels, duelCfg: G.save.duelCfg, duelAll: G.save.duelAll, fun: G.save.fun });
+  const json = JSON.stringify({ v: 1, settings: G.settings, keys: G.keys, unlocked: G.save.eps.ep154.unlocked, ep: G.save.ep, eps: G.save.eps, done: G.save.done, duels: G.save.duels, duelCfg: G.save.duelCfg, duelAll: G.save.duelAll, fun: G.save.fun, tower: G.save.tower });
   try { localStorage.setItem(SAVE_KEY, json); } catch (e) { /* storage blocked: progress lasts for this visit only */ }
 }
 function resetSceneKeepScript() { const m = MUSIC.want, f = G.fade; resetScene(); G.fade = f; G.fadeTo = f; MUSIC.play(m); }
@@ -30,7 +30,7 @@ const playing = () => (G.mode === 'play' || G.mode === 'duel') && !G.paused;
 function readInput(p) {
   const k = {};
   if (playing() && !G.cine) {
-    for (const a of ACTIONS) if (down.has(G.keys[a]) || tapped.has(G.keys[a]) || (KEYS_ALT[a] && (down.has(KEYS_ALT[a]) || tapped.has(KEYS_ALT[a]))) || touchKeys[a]) k[a] = true;
+    for (const a of ACTIONS) if (down.has(G.keys[a]) || tapped.has(G.keys[a]) || (KEYS_ALT[a] && !p.tbox && (down.has(KEYS_ALT[a]) || tapped.has(KEYS_ALT[a]))) || touchKeys[a]) k[a] = true;
     if (G.clickUse || G.mouseHeld) k.use = true;
     // the stick pushed up jumps. In flight it steers instead, and must come down once before it jumps again
     const j = G.joy; if (j && j.on) { if (p.glide) j.lock = true; else if (j.y < 0.4) j.lock = false; if (j.y > 0.55 && !j.lock) k.jump = true; } if (G.joyTap) { G.joyTap = false; if (p.glide) k.jump = true; }
@@ -52,9 +52,12 @@ window.addEventListener('keydown', e => {
     if (playing() && !overlayStack.length) { pauseGame(); e.preventDefault(); return; }
     if (code === 'Escape' && G.paused && overlayStack[overlayStack.length - 1] === 'pause') { resumeGame(); e.preventDefault(); return; }
     if (code === 'Escape' && overlayStack[overlayStack.length - 1] === 'mp' && !e.repeat && vsEsc()) { e.preventDefault(); return; }
+    if (code === 'Escape' && overlayStack[overlayStack.length - 1] === 'tower' && towerKey(code, e)) { e.preventDefault(); return; }
     if (code === 'Escape' && overlayStack.length > 1) { backOverlay(); e.preventDefault(); return; }
     if (code === 'Escape' && overlayStack.length === 1 && G.mode === 'menu' && overlayStack[0] !== 'title') { backOverlay(); e.preventDefault(); return; }
   }
+  if (code.startsWith('Arrow') && playing() && G.hero && G.hero.tbox) { e.preventDefault(); boxPick(code === 'ArrowRight' || code === 'ArrowDown' ? 1 : -1); return; }   // the tower: the arrows choose the restock
+  if (overlayStack[overlayStack.length - 1] === 'tower' && towerKey(code, e)) { e.preventDefault(); return; }
   if (playing() && dlgOpen() && !e.repeat && (code === 'Enter' || code === 'NumpadEnter' || (code === 'Space' && G.cine))) { e.preventDefault(); dlgAdvance(); return; }
   if (code === 'Enter' && (G.mode === 'dead' || G.mode === 'result') && overlayStack[overlayStack.length - 1] === 'result') { e.preventDefault(); retry(); return; }
   if (playing() && (isGameKey(code) || code === 'Space')) e.preventDefault();
@@ -184,12 +187,12 @@ function pauseGame() {
   SFX.hush(0.15);
   G.paused = true; down.clear(); G.mouseHeld = false; for (const k in touchKeys) touchKeys[k] = false; if (G.joy) G.joy.on = false;
   const C = CHAPTERS[PROGRESS.ch];
-  document.getElementById('pauseSub').textContent = G.mode === 'duel' ? 'Duel against ' + duelNames(G.match.list) : 'Chapter ' + (PROGRESS.ch + 1) + ': ' + C.title + (C.parts.length > 1 ? ' (part ' + (PROGRESS.part + 1) + ' of ' + C.parts.length + ')' : '');
-  document.querySelector('#pause [data-act="restart"]').textContent = G.mode === 'duel' ? 'Restart the duel' : 'Restart this part'; document.getElementById('pauseSetup').style.display = G.mode === 'duel' ? '' : 'none';
+  document.getElementById('pauseSub').textContent = G.mode === 'duel' ? G.match.tower ? 'Floor ' + G.match.tower.f + ': ' + FLOORS9[G.match.plan.map].name + '. If you leave, you start this floor again next time.' : 'Duel against ' + duelNames(G.match.list) : 'Chapter ' + (PROGRESS.ch + 1) + ': ' + C.title + (C.parts.length > 1 ? ' (part ' + (PROGRESS.part + 1) + ' of ' + C.parts.length + ')' : '');
+  document.querySelector('#pause [data-act="restart"]').textContent = G.mode === 'duel' ? 'Restart the duel' : 'Restart this part'; const tw = !!(G.match && G.match.tower); document.getElementById('pauseSetup').style.display = G.mode === 'duel' && !tw ? '' : 'none'; document.querySelector('#pause [data-act="restart"]').style.display = tw ? 'none' : '';
   updateTouchVis(); openOverlay('pause', true);
 }
 function resumeGame() { closeAllOverlays(); G.paused = false; updateTouchVis(); }
-function retry() { if (G.lastKind === 'duel' && G.match) startDuel(G.match.cfg); else retryPart(); }
+function retry() { if (G.match && G.match.tower) towerView('home'); else if (G.lastKind === 'duel' && G.match) startDuel(G.match.cfg); else retryPart(); }
 function startStory() {
   const n = CHAPTERS.length, allDone = CHAPTERS.every(c => G.save.done[c.id]);
   G.lastKind = 'story';
@@ -346,6 +349,7 @@ document.addEventListener('click', e => {
   else if (a === 'nextep') { const e = epAfter(EP()); if (e && epOpen(e)) { selectEpisode(e.id); closeAllOverlays(); startStory(); } }
   else if (['chapters', 'duels', 'books', 'how', 'settings', 'keys', 'credits'].includes(a)) openOverlay(a);
   else if (a === 'back') backOverlay();
+  else if (a === 'tower') towerView('home');
   else if (a === 'friend') vsView(NET.on ? VS.view : 'home');
   else if (a === 'mute') soundOn(!!G.settings.mute);
   else if (a === 'library') switchMenu('library');
@@ -517,7 +521,7 @@ async function boot() {
 }
 // test hooks
 window.__G = G;
-window.__T = { duelGround, BIOMES, lieOf, get NET() { return NET; }, vsPath, get VS() { return VS; }, netHost, netJoin, netEnd, netLost, vsLeave, vsView, drawWorld, get CAST() { return CAST; }, FUN, cartKit, CART, cartHearts, placeRail, instaCart, cartsClear, railSpot, 
+window.__T = { duelGround, T9, FLOORS9, TWR, get TV() { return TV; }, towerFloor, towerView, towerPlan, towerTake, towerStart, climbTick, CARDS9, BOX9, newRun9, offer9, normTower, boxPick, startRestock, BIOMES, lieOf, get NET() { return NET; }, vsPath, get VS() { return VS; }, netHost, netJoin, netEnd, netLost, vsLeave, vsView, drawWorld, get CAST() { return CAST; }, FUN, cartKit, CART, cartHearts, placeRail, instaCart, cartsClear, railSpot, 
   WORLDS, BL, pirate, addWither, addLoot, setGear, mend, dress, zombie, resetScene, W, PROGRESS, EPISODES, selectEpisode, epOpen, partComplete, WEB, placeWeb, putWeb, predictPos, websOn, startRestock, spawn, spawnHero, SwordAddon, SLOTS, SW_A, get CHAPTERS() { return CHAPTERS; }, partySize: () => G.players.filter(q => q.team === 0 && q.alive && !q.gone && !q.npc).length, mkBrain, makeBot, DUELS, spawnAlly, mafia, setB, clearWebs, hurt, killPlayer, dlgAdvance, placeFighter, groundTop, OPS, startPart, startDuel: quickDuel, customDuel: c => startDuel(Object.assign(normDuel(c), { test: true })), normDuel, duelList, startStrike: callOrbital, toMenu, XC, C, foes, CFG, R, SFX, DLG,
   rowY, tick, G, keyDown: c => { down.add(c); tapped.add(c); }, keyUp: c => down.delete(c),
   skip() { if (G.mode !== 'play' || !G.script) return; dlgClose(); G.script.done = true; G.cine = false; G.objective = ''; partComplete(); },

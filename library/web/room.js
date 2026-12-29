@@ -1,6 +1,7 @@
 // The room: geometry and light maps from Blender, materials, the live sun.
 import * as THREE from 'three';
 import { COMMON, ROOM_VERT_PARS, ROOM_VERT, ROOM_VERT_END, ROOM_FRAG_PARS, ROOM_LIGHT } from './shaders.js';
+import { NICHE, inNiche } from './tower.js';
 const v3 = (a, b, c) => new THREE.Vector3(a, b, c);
 export const fromB = p => v3(p[0], p[2], -p[1]);                                              // Blender (z up) -> three (y up)
 export function createRoom(A, R, Q) {
@@ -79,6 +80,8 @@ export function createRoom(A, R, Q) {
       for (let i = 0; i < IX.length; i += 3) { const t = [IX[i], IX[i + 1], IX[i + 2]], out = []; for (let k = 0; k < 3; k++) { const a = t[k], b = t[(k + 1) % 3], ia = z(a) <= Z, ib = z(b) <= Z; if (ia) out.push(a); if (ia !== ib) out.push(cut(a, b)); } for (let k = 1; k + 1 < out.length; k++) keep.push(out[0], out[k], out[k + 1]); }
       if (extra.length) for (const k in g.attributes) { const A0 = g.attributes[k], w = A0.itemSize, st = A0.data ? A0.data.stride : w, src = A0.data ? A0.data.array : A0.array, dst = new src.constructor((n + extra.length) * st); dst.set(src.subarray(0, n * st)); extra.forEach(([a, b, f], q) => { for (let c = 0; c < st; c++) dst[(n + q) * st + c] = src[a * st + c] + (src[b * st + c] - src[a * st + c]) * f; }); g.setAttribute(k, A0.data ? new THREE.InterleavedBufferAttribute(new THREE.InterleavedBuffer(dst, st), w, A0.offset, A0.normalized) : new THREE.BufferAttribute(dst, w, A0.normalized)); }
       IX = new Uint32Array(keep); }
+    // room for the tower: one board and the books on two rows of one bay are left out
+    if (d.name === 'shelves' || bid) { const o = NICHE, out = bid ? new Set(J.books.map((b, i) => inNiche(b) ? i + 1 : 0).filter(Boolean)) : null, inB = i => P[i * 3] > o.x0 - .003 && P[i * 3] < o.x1 + .003 && P[i * 3 + 1] > o.b0 && P[i * 3 + 1] < o.b1 && -P[i * 3 + 2] > o.y0 - .004 && -P[i * 3 + 2] < o.y1 + .004, keep = []; for (let i = 0; i < IX.length; i += 3) { const a = IX[i], b = IX[i + 1], c = IX[i + 2]; if (bid ? out.has(Math.round(bid[a])) : inB(a) && inB(b) && inB(c)) continue; keep.push(a, b, c); } IX = n > 65535 || IX instanceof Uint32Array ? new Uint32Array(keep) : new Uint16Array(keep); }
     g.setIndex(new THREE.BufferAttribute(IX, 1)); g.computeBoundingSphere(); g.computeBoundingBox();
     let mat, probe = 'room', sway = null; if (d.lm < 0 && d.mat.startsWith('m:')) { probe = /pachira/.test(d.name) ? 'plantA' : /potted_plant_02/.test(d.name) ? 'plantB' : 'plantC'; const b = g.boundingBox; sway = v3((b.min.x + b.max.x) / 2, probe === 'plantA' ? .30 : probe === 'plantB' ? .60 : .22, (b.min.z + b.max.z) / 2); }
     if (d.name === 'subfloor') mat = new THREE.MeshBasicMaterial({ color: 0x0c0806 }); else if (d.mat.startsWith('opal')) { mat = MAT.opal(d.mat[4]); opal[d.mat[4]].push(mat); } else if (d.mat.startsWith('m:')) mat = scanned(d.mat, d.lm, probe, sway); else { const k = d.mat + d.lm; mat = cache[k] || (cache[k] = MAT[d.mat](d.lm)); }

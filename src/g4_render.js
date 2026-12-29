@@ -528,7 +528,7 @@ function drawMarkers() {
     if (st.t > 120) continue;
     const x = SX(st.x), a = 0.35 + 0.25 * Math.sin(G.tick / 3);
     g.fillStyle = `rgba(255,60,40,${a * 0.5})`; g.fillRect(x - 3 * s, 0, 6 * s, R.H);
-    g.fillStyle = `rgba(255,60,40,${a})`; g.fillRect(x - 8.5 * T32 * s, SY(surfaceY(st.x)) - 3 * s, 17 * T32 * s, 3 * s);
+    g.fillStyle = `rgba(255,60,40,${a})`; g.fillRect(x - 8.5 * T32 * s, SY(surfaceY(st.x, roof9() || undefined)) - 3 * s, 17 * T32 * s, 3 * s);
   }
   for (const q of G.proj) if (q.k === 'skull') {
     const x = SX(q.tx), y = SY(q.ty) - 2 * s, k = Math.min(1, q.age / 30), r = (10 + 8 * (1 - k)) * s;

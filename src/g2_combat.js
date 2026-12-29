@@ -22,7 +22,7 @@ function hurt(v, hearts, attacker, o) {
   if (v.invuln > 0 && !o.pierce && !over) return false;
   if (v.shield && shieldBlocks(v, attacker, o)) return false;
   if (G.mode !== 'play' && G.mode !== 'duel') return false;
-  hearts *= v.dmgTaken * (attacker ? attacker.dmgDealt : 1);
+  hearts *= v.dmgTaken * (attacker ? attacker.dmgDealt * (o.smash && attacker.smashMul || 1) : 1);
   if (v.human && G.mode === 'play') hearts *= DIFF[G.settings.diff].taken;
   hearts = Math.round(hearts * 10) / 10;
   if (v.human && G.mode === 'play' && G.dir) { if (attacker && attacker.team === 1) hearts = Math.round(hearts * G.dir.mult * 10) / 10; G.dir.I += hearts; }
@@ -300,6 +300,7 @@ function windJump(p) {
 }
 // ---------- ender pearls ----------
 function teleport(p, x, feetY) {
+  if (W.t9) [x, feetY] = in9(x, feetY);                                      // in the tower nobody gets out through the walls
   p.x = clamp(x, -XLIM, XLIM); p.y = Math.min(TOP - 20, feetY + CFG.halfH);
   // landed inside something: out by the shortest way. Under a ceiling that is down or sideways, not up through the rock
   if (touchingSolid(p)) { const x0 = p.x, y0 = p.y; let ok = false; for (let d = 2; d <= 230 && !ok; d += 2) for (const [a, b] of [[0, 1], [0, -1], [-1, 0], [1, 0], [-1, -1], [1, -1], [-1, 1], [1, 1]]) { p.x = clamp(x0 + a * d, -XLIM, XLIM); p.y = y0 + b * d; if (!touchingSolid(p)) { ok = true; break; } } if (!ok && p.safeAt) { p.x = p.safeAt[0]; p.y = p.safeAt[1]; } }
@@ -432,7 +433,7 @@ function updateStrikes() {
       // rings around the target: the centre, then pairs at 2, 4, 6 and 8 blocks out, two layers high
       const rings = [0, 2, 4, 6, 8];
       for (const r of rings) for (const sgn of r ? [-1, 1] : [1]) for (let layer = 0; layer < 2; layer++) {
-        const x = s.x + sgn * r * T32, y = TOP - 30 - layer * 40;
+        const x = s.x + sgn * r * T32, y = (roof9() || TOP - 30) - layer * 40; if (roof9() && (x < XC(T9.a) - 8 || x > XC(T9.b) + 8)) continue;
         G.proj.push({ k: 'tnt', o: s.by, x, y, px: x, py: y, vx: 0, vy: -32, g: 0.7, age: 0, fuse: 220 });
         s.n++;
       }

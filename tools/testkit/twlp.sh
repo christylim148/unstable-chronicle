@@ -1,0 +1,2 @@
+# four pictures of the shelf from the fast test page
+cd /tmp/t; export PAGE=/tmp/q/libtest.html; J="lib.dbg.tw && lib.dbg.tw.lit(${BEST:-7}); return lib.dbg.tw.tris"; mkdir -p $1; (timeout 100 node twlib.js 8931 $1 1200 800 'close|2.86,1.38,-5.72|2.79,1.30,-6.83|34;near|2.85,1.30,-6.25|2.80,1.26,-6.83|46' "$J" & timeout 100 node twlib.js 8933 $1 1200 800 'foot|2.72,1.16,-6.42|2.80,1.08,-6.83|40;home|6.2,1.6,-.72|2.55,1.33,-5.6|50' "$J" & wait)

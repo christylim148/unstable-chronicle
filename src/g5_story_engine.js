@@ -177,7 +177,7 @@ function drawHotbar(p) {
   });
   const bx = x0 + barA + gap + u;
   abil.forEach(([a, tex], i) => {
-    const Q = a === 'orbital' && G.special; if (Q) tex = Q.tex; else if (G.old && (a === 'wind' && !G.wind6 || a === 'lunge' && !G.spear)) tex = 'b:obsidian';
+    const Q = a === 'orbital' && G.special; if (Q) tex = Q.tex; else if (a === 'box' && p.tbox && p.tbox.length) tex = BOX9[p.tbox[p.boxSel]].tex; else if (G.old && (a === 'wind' && !G.wind6 || a === 'lunge' && !G.spear)) tex = 'b:obsidian';
     const sx = bx + i * slot;
     const cdv = a === 'wind' ? p.cd.wind / CFG.wind.cd : a === 'lunge' ? p.cd.lunge / CFG.lunge.cd : a === 'eat' ? (p.eat >= 0 ? 1 - p.eat / CFG.apple.eat : 0) :
       a === 'rocket' ? (p.rocketT > 0 ? p.rocketT / CFG.glide.rocketT : 0) : a === 'box' ? (p.restock ? 1 - p.restock.t / p.restock.need : p.cd.box / BOX.cd) : Q ? Q.t / Q.cd : a === 'orbital' ? (G.orbitalOn ? p.cd.orbital / (G.orbitalCd || 600) : 1) : a === 'xp' ? (p.mendCd || 0) / XP.cd : p.cd.pearl / CFG.pearl.cd;
