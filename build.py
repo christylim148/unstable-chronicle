@@ -1201,6 +1201,8 @@ if LA:
     tot = lambda *k: sum(total.get(q, 0) for q in k); own = gz(shell('', '').encode()); mb = lambda n: 'Downloads about %d MB' % -(-n // 1000000)
     total['pick'] = os.path.getsize(LP) + os.path.getsize(SP); small = own + tot('core', 'snd', 'pick'); big = small + tot('lib', 'eps')
     open(os.path.join(WEB, 'index.html'), 'w', encoding='utf-8').write(shell(mb(small), mb(big)))
-    open(os.path.join(WEB, '_headers'), 'w').write('/f/*\n  Cache-Control: public, max-age=31536000, immutable\n')
+    open(os.path.join(WEB, '_headers'), 'w').write('/f/*\n  Cache-Control: public, max-age=31536000, immutable\n/keyboard-helper.py\n  Content-Type: text/x-python; charset=utf-8\n  Content-Disposition: attachment; filename="keyboard-helper.py"\n')
+    _kb = os.path.join(ROOT, 'tools', 'keyboards', 'keyboard-helper.py')   # two keyboards on one PC: the game offers this file for download
+    if os.path.exists(_kb): open(os.path.join(WEB, 'keyboard-helper.py'), 'w', newline='\n').write(open(_kb).read())
     print('website: page', own, 'to the simple menu', own + tot('core'), 'with its sounds', small, 'library', big, {k: v for k, v in total.items()})
 print('atlas', W, 'x', H, 'sprites', len(placed), 'sounds', len(snd), 'html bytes', len(html))

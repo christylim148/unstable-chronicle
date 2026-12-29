@@ -93,7 +93,7 @@ function cartsTick() {
       if (c.kind === 'xbow' && c.cart) { if (c.t === c.Tb) cartBlock(c); if (c.t === c.Tf) { if (!c.blk) { const s = Math.sign(b.x - c.x) || 1; c.fx = c.x + s * Math.min(30, Math.abs(b.x - c.x) * 0.5); c.fy = c.y; } c.fire = 1; cartItem(b, 'i:flint_and_steel', 9); SFX.play('crackle', { x: c.x, vol: 0.5 }); } }
     }
     // anybody he fights can knock the cart to pieces before it is lit
-    if (c.cart && c.t > c.cart + 3) for (const e of G.players) if (e.alive && !e.gone && hostile(b, e) && (!e.bot || c.seen && c.seen.has(e) && c.seen.get(e)[2]) && e.key.use && !e.prev.use && e.eat < 0 && Math.abs(e.x - c.x) < 66 && Math.abs(e.y - CFG.halfH - c.y) < 56 && (Math.abs(e.x - c.x) < 22 || Math.sign(c.x - e.x) === facingS(e))) { cartGone(c, 'broken'); break; }
+    if (c.cart && c.t > c.cart + 3) for (const e of G.players) if (e.alive && !e.gone && hostile(b, e) && (!e.bot || c.seen && c.seen.has(e) && c.seen.get(e)[2]) && (e.key.use && !e.prev.use || e.use9 === G.tick) && e.eat < 0 && Math.abs(e.x - c.x) < 66 && Math.abs(e.y - CFG.halfH - c.y) < 56 && (Math.abs(e.x - c.x) < 22 || Math.sign(c.x - e.x) === facingS(e))) { cartGone(c, 'broken'); break; }
     if (c.off) continue;
     if (c.kind === 'insta') {
       if (c.t < c.F) { c.ax += c.avx; c.ay += c.avy; c.avy -= c.g; if (G.tick % 2 === 0) addPart({ x: c.ax, y: c.ay, vx: 0, vy: 0.4, tex: 'p:flame', size: 4.5, life: 14, fade: true }); continue; }

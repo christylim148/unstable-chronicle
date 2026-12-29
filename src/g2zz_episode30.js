@@ -31,7 +31,7 @@ function wearGear(v, n) {
     if (v.onBreak) v.onBreak(i, v);
   });
   const lo = Math.min(...g.d.filter(d => d > 0), 9);
-  if (v.human && (v.xp > 0 || v.boxes > 0) && !g.low && lo < 0.3) { g.low = true; toast('Your armor is about to break! ' + (v.xp > 0 ? 'Mend it: ' + K('xp') : 'Restock to repair it: ' + K(G.touch || G.orbitalOn ? 'box' : 'orbital')), 2600); } else if (lo > 0.6) g.low = false;
+  if (v.human && (v.xp > 0 || v.boxes > 0) && !g.low && lo < 0.3) { g.low = true; toastFor(v, 'Your armor is about to break! ' + (v.xp > 0 ? 'Mend it: ' + K('xp') : 'Restock to repair it: ' + K(G.touch || G.orbitalOn ? 'box' : 'orbital')), 2600); } else if (lo > 0.6) g.low = false;
 }
 // durability back into the pieces, most damaged first; returns what was used
 function repair(p, amount) {

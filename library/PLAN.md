@@ -136,3 +136,19 @@ Send the preview; then the FlameFrags episodes (41 videos, mace only when he has
 - **On the shelf** (`library/web/tower.js`): the stone tower between the books; its windows are lit up to the best floor.
 - Names must not repeat between files: everything is one function, a second `towerTick` silently replaced the one of episode 3.
 - Tests: `twui.js` (all pages and keys), `twbal.js` (bots climb), `twout.js`, `twstuck.js`, `twmisc.js` (rewards, floors above 20), `tworb2.js` (strike on every boss floor), `twleave.js` (nothing left behind in story and duels), `twlibflow.js` (from the library and back).
+
+## The Tower for two, three difficulties, menus without a mouse (added on 29 Dec)
+- **Difficulties** (`DIFF9` in `src/g7zz_tower3.js`): Explorer, Warrior, Legend. In the save they are still called easy, normal, hard, so old climbs go on. They change how hard enemies hit, how well they fight, how many attack at once, and the bosses. The highest floor is kept for each (`by`).
+- **For two** (`src/g8e_duo.js`): open once the top was reached on this device (`coOpen9`); whoever joins needs nothing. The host runs the floor, `VS.co` is the climb, `VS.P` everybody (0 host, 1 guest, from 2 on enemies). Same line and prediction as friend duels, with these differences: messages carry the number of the floor start (`ep`), so stragglers are ignored; the guest says which moment he sees and enemies are put back there for his hits (22 ticks at most); the protection after a hit counts for each of the two on its own.
+- Everybody comes twice, bosses too (`towerPlan(r, co)`), and each of the two has as many attackers as alone (`coTurns`). Whoever falls can be helped up (`coRaise`); both down ends the climb. The host's save keeps both packs (`tower.duo`).
+- **Keys in menus** (`src/g8f_keys.js`): Tab, Shift+Tab, arrows, Enter; only inside the page that is open. In the library only Tab, because the arrows walk.
+- The bar with the restocks stayed on the screen when the tower was left in the middle of a floor: `resetScene` clears it now.
+- Tests: `mptower.js lag loss [w h touch]` (two browsers, the whole way), `mptwfight.js lag loss floor seconds` (wild fight, do both agree), `mptowerlib.js` (host in the library, keys only), `twbal2.js runs skill difficulty` (two bots climb), `kbmenu.js` (every page with keys only), `twbar.js` (bar only in the tower).
+
+## Two players on one PC (added on 29 Dec)
+- `src/g8g_local.js`: a duel for two at one computer, without the network code. `G.match.loc`, `LPX` (state), `LS9` (what is saved, in `unstable_friend_v1.loc`). Each fighter has `p.lp` (1 or 2) and his own `{down, tapped}`; the steps are the normal ones (`tick`), collision is the soft one of friend duels, and who acts first changes every tick.
+- Keys: "Different keys" needs nothing. "Two keyboards" needs `tools/keyboards/keyboard-helper.py` (Windows, Raw Input, only listens, no hook), which says which keyboard a key came from over `ws://127.0.0.1:38917`. The website offers it at `/keyboard-helper.py`. Every player has key settings of his own for both ways; single-player keys are never touched.
+- Pairing: "Player 1, press any key". The ids are kept (`kb-413c-2106`, `kb-320f-5055`). Unplugged, helper closed or another window: everybody lets go of all keys, and the match waits.
+- Picture: two halves (`lpDraw`, each drawn by the normal `drawWorld` into a canvas of its own with its own camera), or one camera. Both halves keep the same zoom, so the ground pieces are painted once.
+- Tests: `lp1.js` (different keys, real key presses), `lp2.js` (two simulated keyboards through the real helper), `lp3.js` (all kits with bots, wings by keys, drawing time), `tools/keyboards/test_helper.py`.
+

@@ -123,18 +123,19 @@ function duelTick() {
   const m = G.match; m.t++;
   if (m.phase === 'count' && m.t >= (m.tower ? 100 : 150)) { m.phase = 'fight'; m.t = 0; SFX.play('levelup', { vol: 0.4, rate: 1.4 }); }
   // taking turns: only so many come at you, each until they are down; the rest wait on their side
-  if (m.phase === 'fight' && m.cfg.turns && m.t % 20 === 1) {
+  if (m.co) { if (m.phase === 'fight' && m.t % 20 === 1) coTurns(); }
+  else if (m.phase === 'fight' && m.cfg.turns && m.t % 20 === 1) {
     const h = G.hero, L = foes().sort((a, b) => (b.heroToken ? 1 : 0) - (a.heroToken ? 1 : 0) || Math.abs(a.x - h.x) - Math.abs(b.x - h.x));
     L.forEach((f, i) => { f.heroToken = i < m.cfg.turns; if (f.bot) f.bot.gap = f.heroToken ? null : 8 + (f.id % 5) * 1.5; });
   }
-  if (m.net) { vsTick(); return; } if (m.tower) { climbTick(); return; }
+  if (m.loc) { lpTick(); return; } if (m.tower) { climbTick(); return; } if (m.net) { vsTick(); return; }
   if (m.phase === 'end' && m.t >= 130) {
     if (m.score[0] >= m.need || m.score[1] >= m.need) duelFinish();
     else { m.round++; duelRound(); }
   }
 }
 function duelDeath(p) {
-  const m = G.match; if (!m || m.phase !== 'fight') return; if (m.net) { vsDeath(p); return; } if (m.tower) { towerDeath(p); return; }
+  const m = G.match; if (!m || m.phase !== 'fight') return; if (m.loc) { lpDeath(p); return; } if (m.tower) { towerDeath(p); return; } if (m.net) { vsDeath(p); return; }
   if (!p.human && foes().some(f => f !== p)) { chat(p.name + ' is down', p.nameColor); return; }
   m.phase = 'end'; m.t = 0; m.score[p.human ? 1 : 0]++;
   SFX.play(p.human ? 'lose' : 'win', { vol: 0.6 });
@@ -152,7 +153,7 @@ function duelFinish() {
 // ---------- HUD ----------
 function drawDuelHUD() {
   const g = R.g, h = R.hs, m = G.match, p = G.hero; if (!m || !p) return;
-  const E = G.players.filter(q => q.team === 1 && !(m.tower && q.boss)), alive = E.filter(q => q.alive);
+  const E = m.loc ? G.players.filter(q => q !== p) : G.players.filter(q => q.team === 1 && !(m.tower && q.boss)), alive = E.filter(q => q.alive);
   const sz = Math.round(9 * h), pad = Math.round(7 * h) + 4 * R.dpr;
   let y = pad;
   const rows = drawHearts(p, pad, y, sz); y += rows * (sz + 2) + 4;
@@ -164,7 +165,7 @@ function drawDuelHUD() {
     if (i === 3) { cx = pad; y += tw + 4 * h; }                              // two short rows instead of one long one
     g.globalAlpha = n ? 1 : 0.35; spr(tex, cx, y, tw, tw); g.globalAlpha = 1; const l = 'x' + cnt(n); hudText(l, cx + tw + 2 * h, y + tw * 0.78, n ? '#fff' : '#ff8080'); cx += tw + 9 * h + g.measureText(l).width;
   });
-  if (p.gear) drawGear(p, pad, y + tw + 5 * h, h);
+  if (p.gear) drawGear(p, pad, y + tw + 5 * h, h); if (m.co) coHud(h, pad, y + tw + 5 * h + (p.gear ? 15 * h : 0));
   // the enemies, top right: health, then what they still carry
   const one = m.total === 1, rx = R.W - pad, bw = (one ? 90 : 74) * h, rh = (one ? 30 : 21) * h, room = Math.max(3, Math.floor(R.H * (G.touch ? 0.42 : 0.7) / rh));
   let ey = pad + (G.touch ? 0 : 0);
@@ -174,25 +175,26 @@ function drawDuelHUD() {
     g.fillStyle = '#ff5f5f'; g.fillRect(bx, ey + 8.5 * h, bw * Math.max(0, o.health / o.maxH), (one ? 5 : 3) * h);
     if (o.abs > 0) { g.fillStyle = '#ffd75e'; g.fillRect(bx, ey + 7.5 * h, bw * Math.min(1, o.abs / CFG.totem.abs), 1.4 * h); }
     const iw = (one ? 9 : 7) * h, iy = ey + (one ? 15 : 12) * h; g.font = hudFont((one ? 6.5 : 5.6) * h);
-    let ix = rx; for (const [tex, n] of [m.net && !G.restockOn ? null : ['i:shulker_box', o.boxes], ['i:golden_apple', o.gaps], ['i:totem_of_undying', o.totems]].filter(Boolean)) { const l = cnt(n); g.globalAlpha = n ? 1 : 0.4; hudText(l, ix, iy + iw * 0.8, '#ddd'); ix -= g.measureText(l).width + iw + 1.5 * h; spr(tex, ix, iy, iw, iw); ix -= 4 * h; g.globalAlpha = 1; }
+    let ix = rx; for (const [tex, n] of [m.net && !G.restockOn || m.co && !o.boxes || m.loc && !o.box9 ? null : ['i:shulker_box', o.boxes], ['i:golden_apple', o.gaps], ['i:totem_of_undying', o.totems]].filter(Boolean)) { const l = cnt(n); g.globalAlpha = n ? 1 : 0.4; hudText(l, ix, iy + iw * 0.8, '#ddd'); ix -= g.measureText(l).width + iw + 1.5 * h; spr(tex, ix, iy, iw, iw); ix -= 4 * h; g.globalAlpha = 1; }
     ey += rh;
   }
   if (!one && alive.length > room) { g.textAlign = 'right'; g.font = hudFont(6.2 * h); hudText('and ' + (alive.length - room) + ' more', rx, ey + 6 * h, '#ddd'); }
   const ty = Math.max(pad, pauseLow());
   const q = G.touch ? Math.max(h, 1.35 * R.dpr) : h;   // readable on a phone held upright, too
   if (m.tower) { towerTop(h, q, ty, alive); towerTitle(h); drawChat(); drawHotbar(p); return; }
-  g.textAlign = 'center'; g.font = hudFont(10 * q); hudText(m.score[0] + '  -  ' + m.score[1], R.W / 2, ty + 10 * q, '#fff');
+  g.textAlign = 'center'; g.font = hudFont(10 * q); hudText(m.score[m.loc ? p.vs : 0] + '  -  ' + m.score[m.loc ? 1 - p.vs : 1], R.W / 2, ty + 10 * q, '#fff');
   g.font = hudFont(6.5 * q); hudText((m.need > 1 ? 'Round ' + m.round + '   First to ' + m.need : 'One round') + (one ? '' : '   Enemies ' + alive.length + '/' + m.total), R.W / 2, ty + 20 * q, '#cbb8e6');
   if (m.phase === 'count' || (m.phase === 'fight' && m.t < 40)) {
     const n = m.phase === 'fight' ? 'FIGHT' : String(3 - Math.floor(m.t / 50));
     g.font = hudFont(34 * h); hudText(n, R.W / 2, R.H * 0.38, n === 'FIGHT' ? '#ffd75e' : '#fff');
   }
   if (m.phase === 'end') { g.font = hudFont(20 * h); const won = p.alive; hudText(won ? 'Round won' : 'Round lost', R.W / 2, R.H * 0.38, won ? '#7dff9a' : '#ff7a7a'); }
-  drawChat(); drawHotbar(p);
+  if (m.loc) lpHud(h); drawChat(); drawHotbar(p);
 }
 // one enemy: both in view. A group: you in the middle, zoomed out to hold the ones around you
 function duelCamera() {
-  const h = G.hero, L = G.players.filter(q => q.team === 1 && (q.alive || G.match.total === 1));
+  const h = coEyes(), L = G.players.filter(q => q.team === 1 && (q.alive || G.match.total === 1));
+  if (G.match.loc && h && LPX.split && h.lp) return lpView(h);
   if (!h || !L.length) return null;
   const near = G.match.total === 1 ? L : L.filter(q => Math.abs(q.x - h.x) < 16 * T32 && Math.abs(q.y - h.y) < 14 * T32);
   const xs = near.map(q => q.x).concat(h.x), ys = near.map(q => q.y).concat(h.y);

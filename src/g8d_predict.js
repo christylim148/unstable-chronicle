@@ -9,7 +9,7 @@
 //  - nobody is trusted blindly: the host only takes keys and checks them, the guest checks what the host says (with slack, and never after one oddity)
 Object.assign(VS, { sim: 0, by: 0, deep: 0, raw: [], credit: {}, seq: 0, past: [], gh: null, auth: null, authT: 0, ex: 0, ey: 0, odd: [], shownT: 0, foe: { invuln: 0, invHit: false, sw: null }, mine: [], pj: new Map(), fg: null, gs: [], gx: null });
 const VSOWN = new Set(['slot', 'prevSlot', 'glide', 'grounded', 'webT', 'slowFall', 'speedT', 'spd', 'invuln', 'hitFlash', 'swingSmash', 'swingSweep']);   // the guest's own fighter has these from the prediction
-const VSQ = ['lvx', 'fallH', 'swAir', 'swapT', 'swapResetT', 'bufUse', 'landGrace', 'tapT', 'prevAir', 'wallT', 'slowFall', 'speedT', 'spd', 'webT', 'invuln', 'grounded', 'glide', 'slot', 'prevSlot', 'lungeHit', 'spdMul', 'slipT', 'pinT', 'swingSmash', 'swingSweep'];
+const VSQ = ['lvx', 'fallH', 'swAir', 'swapT', 'swapResetT', 'bufUse', 'landGrace', 'tapT', 'prevAir', 'wallT', 'slowFall', 'speedT', 'spd', 'webT', 'invuln', 'grounded', 'glide', 'slot', 'prevSlot', 'lungeHit', 'spdMul', 'slipT', 'pinT', 'swingSmash', 'swingSweep', 'padN'];
 const VSQB = new Set(['prevAir', 'grounded', 'glide', 'lungeHit', 'swingSmash']), VSSW = ['atkT', 'slowT', 'cdT', 'lock', 'client', 'was', 'sprint', 'lastHurt'];
 const VSMIR = ['x', 'y', 'vx', 'vy', 'dir', 'swing', 'eat', 'hurtT', 'spearLunge', 'spearAnim', 'kvx', 'lungeFx', 'swapGlow', 'bowDraw', 'rocketT', 'aim', 'aimV', 'restock', 'sw', 'fluid', 'wallT'].concat(VSQ);
 // chance that both sides roll alike: from the number of the key message
@@ -37,6 +37,7 @@ function vsRawIn(L) { for (const [T, n, S, q] of L) for (let i = 0; i < n; i++) 
 // what the host says has happened; mine: the guest has seen and heard it already, the moment he pressed the key
 function vsEvents(L) {
   for (const [k, a, b, by] of L) {
+    if (k === 'e' && b.some(q => q && typeof q === 'object' && '$' in q && !VS.P[q.$])) continue;
     if (k === 'e') { if (by && vsOwed('e' + a)) continue; const f = VSFX[a]; if (!f) continue; const A = b.map(q => q && typeof q === 'object' && '$' in q ? VS.P[q.$] : q); f(...A); if (VSSHAKE[a]) shake(VSSHAKE[a](A)); }
     else if (k === 's') { if (!(by && vsOwed('s' + a))) SFX.play(a, b || undefined); } else if (k === 'x') SFX.cut(a, b); else if (k === 'f') { if (!(by && vsOwed('f'))) G.floats.push(vsUnpack(a)); } else if (k === 'c') chat(a, b); else if (k === 't') toast(a, b);
   }
@@ -44,6 +45,7 @@ function vsEvents(L) {
 
 // ---------- the guest's own fighter ----------
 function vsStep(g, e, first) {
+  if (VS.co) { coStep(g, e, first); return; }
   const S0 = VS.sim, P0 = G.players, J0 = G.proj, H0 = G.strikes, f = VS.P[0], k = {}; VS.sim = first ? 1 : 2; VS.seq = e[0]; const F = VS.foe;
   if (fightOn()) { for (const a of ACTIONS) if (e[1] & VSB[a]) k[a] = true; vsNo(g, k); } g.key = k; g.netAim = e[2] || null;
   if (!F.sw) F.sw = SwordAddon.init({}); if (F.sw.cdT > 0) F.sw.cdT--; if (F.invuln > 0) F.invuln--;
@@ -53,16 +55,16 @@ function vsStep(g, e, first) {
   F.invuln = foe.invuln; F.invHit = foe.invHit; if (first && foe.struck) { foe.t = 0; foe.seq = e[0]; foe.fade = 0; foe.key = {}; foe.px = foe.x; foe.py = foe.y; VS.fg = foe; }
 }
 // the host's word about the guest: everything the movement needs, and which key message he had seen by then
-function vsOwnOut(f) { const p = VS.P[1], s = p.sw || SwordAddon.init(p), c = v => typeof v === 'boolean' ? +v : Math.round((v || 0) * 1000) / 1000; f.n = VS.inSeq; f.q = VSQ.map(a => c(p[a])); f.w = VSSW.map(a => c(s[a])); const h = VS.P[0], z = h.sw || SwordAddon.init(h); f.iv = [h.invuln, h.invHit ? 1 : 0, z.cdT, c(z.lastHurt)]; }
+function vsOwnOut(f) { const p = VS.P[1], s = p.sw || SwordAddon.init(p), c = v => typeof v === 'boolean' ? +v : Math.round((v || 0) * 1000) / 1000; f.n = VS.inSeq; f.q = VSQ.map(a => c(p[a])); f.w = VSSW.map(a => c(s[a])); if (VS.co) { f.iv = coImmOut(); return; } const h = VS.P[0], z = h.sw || SwordAddon.init(h); f.iv = [h.invuln, h.invHit ? 1 : 0, z.cdT, c(z.lastHurt)]; }
 function vsOwnIn(m) {
   const h = G.hero, r = m.p[1], N = VSF.length, g = Object.assign({}, h, { remote: true, cd: {}, stats: Object.assign({}, h.stats), sw: {} }); VSF.forEach((a, j) => { g[a] = r[j]; }); VSC.forEach((c, j) => { g.cd[c] = r[N + j]; });
-  VSQ.forEach((a, j) => { g[a] = VSQB.has(a) ? !!m.q[j] : m.q[j]; }); VSSW.forEach((a, j) => { g.sw[a] = j > 3 && j < 7 ? !!m.w[j] : m.w[j]; }); g.aim = m.a && m.a[1] ? { a: m.a[1][0], d: m.a[1][1] } : null; const s = m.r && m.r[1]; g.restock = s ? { t: s[0], need: s[1], x: s[2], y: s[3] } : null;
+  VSQ.forEach((a, j) => { g[a] = VSQB.has(a) ? !!m.q[j] : m.q[j]; }); VSSW.forEach((a, j) => { g.sw[a] = j > 3 && j < 7 ? !!m.w[j] : m.w[j]; }); g.aim = m.a && m.a[1] ? { a: m.a[1][0], d: m.a[1][1] } : null; const s = m.r && m.r[1]; g.restock = s ? { t: s[0], need: s[1], x: s[2], y: s[3], tex: s[4] || null } : null;
   const k = {}, e = VS.hist.find(q => q[0] === m.n); if (e) { for (const a of ACTIONS) if (e[1] & VSB[a]) k[a] = true; vsNo(g, k); } g.prev = g.key = k; return g;
 }
 function vsPredict() {
   const h = G.hero; if (!h.alive || !VS.P[0]) { VS.gh = null; return; } let g = VS.gh; const L = VS.hist, now = L[L.length - 1], m = VS.auth;
   if (m && m.t > VS.authT) {
-    VS.authT = m.t; const ox = g ? g.x + VS.ex : h.x, oy = g ? g.y + VS.ey : h.y; g = vsOwnIn(m); const I = m.iv || [0, 0, 0, 0]; VS.foe = { invuln: I[0], invHit: !!I[1], sw: Object.assign(SwordAddon.init({}), { cdT: I[2], lastHurt: I[3] }) }; VS.mine = (m.proj || []).filter(q => q.o && q.o.$ === 1).map(q => Object.assign({}, q, { o: g })); for (const e of L) if (e[0] > m.n && e !== now) vsStep(g, e, false);
+    VS.authT = m.t; const ox = g ? g.x + VS.ex : h.x, oy = g ? g.y + VS.ey : h.y; g = vsOwnIn(m); const I = m.iv || [0, 0, 0, 0]; if (VS.co) coImmIn(I); else VS.foe = { invuln: I[0], invHit: !!I[1], sw: Object.assign(SwordAddon.init({}), { cdT: I[2], lastHurt: I[3] }) }; VS.mine = (m.proj || []).filter(q => q.o && q.o.$ === 1).map(q => Object.assign({}, q, { o: g })); for (const e of L) if (e[0] > m.n && e !== now) vsStep(g, e, false);
     // a small difference melts away over a few pictures, a big one (a pearl, a new round) is a jump
     VS.ex = ox - g.x; VS.ey = oy - g.y; VS.gap = Math.hypot(VS.ex, VS.ey); if (VS.gap > 110) { VS.ex = VS.ey = 0; h.x = g.x; h.y = g.y; }
   }
@@ -77,12 +79,14 @@ function vsPastOut() { const f = VS.P[0]; VS.past.push([f.x, f.y]); if (VS.past.
 function vsSeenAt(x, y) { const f = VS.P[0]; if (!Number.isFinite(x) || !Number.isFinite(y)) return [f.x, f.y]; let b = [f.x, f.y], d = Math.hypot(x - f.x, y - f.y); for (const q of VS.past) { const e = Math.hypot(x - q[0], y - q[1]); if (e < d) { d = e; b = q; } } return d <= 48 ? [x, y] : [b[0] + (x - b[0]) * 48 / d, b[1] + (y - b[1]) * 48 / d]; }
 function vsStand(p, x, y, fn) { const dx = x - p.x, dy = y - p.y, top = p.fallH; p.x += dx; p.y += dy; try { fn(); } finally { p.x -= dx; p.y -= dy; if (p.fallH !== top) p.fallH = p.y; } }
 function vsGuestStep(p, m) {
+  if (VS.co) { coGuestStep(p, m); return; }
   const f = VS.P[0], k = {}; if (m) { VS.inSeq = m[0]; VS.inMask = m[1]; VS.inAim = m[2] || null; } if (m && fightOn()) { for (const a of ACTIONS) if (VS.inMask & VSB[a]) k[a] = true; vsNo(p, k); } p.key = k; p.netAim = VS.inAim;
   if (f.invuln > 0) f.invuln--; if (f.sw && f.sw.cdT > 0) f.sw.cdT--; const [x, y] = m ? vsSeenAt(m[3], m[4]) : [f.x, f.y];
   VS.by = 1; try { physics(p); vsStand(f, x, y, () => { softPush(p, f); actions(p); updateProj(true); }); voidCheck(p); timers(p); } finally { VS.by = 0; } p.prev = p.key; if (p.hitFlash > 0) p.hitFlash--;
   VS.sn++; const t = performance.now(); vsClock(VS.gc, VS.sn, t); VS.gs.push([VS.sn, p.x, p.y]); if (VS.gs.length > 40) VS.gs.shift();
 }
 function vsHostTick() {
+  if (VS.co) { coHostTick(); return; }
   const [f, p] = VS.P, Q = VS.inQ; readInput(f); G.clickUse = false; tapped.clear(); if (!fightOn()) f.key = {};
   // no more steps than time has passed (with a little slack): nobody runs faster by sending more
   VS.bank = Math.min(24, VS.bank + 1.03); let n = 0; while (Q.length && VS.bank >= 1 && n < 8) { const m = Q[0], miss = VS.inSeq >= 0 && m[0] > VS.inSeq + 1 && m[0] - VS.inSeq < 40; vsGuestStep(p, miss ? [VS.inSeq + 1, VS.inMask, VS.inAim, m[3], m[4]] : Q.shift()); VS.bank--; n++; }
@@ -105,19 +109,19 @@ function vsShowGuest(now) {
 }
 // ---------- pearls and wind charges: every screen works out the flight itself, from where it was thrown, how fast, and gravity ----------
 const vsFly = (q, n) => [q.x + q.vx * n, q.y + q.vy * n - q.g * n * (n - 1) / 2];
-function vsPathsIn(m) { for (const q of m.proj || []) { if (q.o && q.o.$ === 1) continue; VS.pj.set(q.id, { q: vsUnpack(Object.assign({}, q)), t: m.t }); } VS.newT = m.t; }
+function vsPathsIn(m) { for (const q of m.proj || []) { if (q.o && (q.o.$ === 1 || '$' in q.o && !VS.P[q.o.$])) continue; VS.pj.set(q.id, { q: vsUnpack(Object.assign({}, q)), t: m.t }); } VS.newT = m.t; }
 function vsPaths(T) { const L = []; for (const [id, w] of VS.pj) { const n = T - w.t; if (VS.newT > w.t && n > 0.5) { VS.pj.delete(id); continue; } if (w.q.age + n < 0) continue; const [x, y] = vsFly(w.q, Math.min(n, 4)); L.push(Object.assign({}, w.q, { x, y, px: x, py: y })); } return L; }
 // the host's screen, for what the guest has thrown: as far along as the guest himself is drawn. null: not thrown yet
 function vsPath(q) { if (!vsHost() || !q.o || q.o.vs !== 1 || VS.gT == null) return false; const n = clamp(VS.gT - VS.sn, -12, 0); return q.age + n < 0 ? null : vsFly(q, n); }
 // ---------- your hit throws him back at once ----------
 // The guest works out the flight of the one he has hit himself. When the host's word about it arrives, the picture glides over to that
-function vsKnockTick() { const g = VS.fg, f = VS.P[0]; if (!g) return; g.t++; if (!f.alive || g.fade >= 16) { VS.fg = null; return; } if (VS.shownN >= g.seq || g.t > 40) g.fade++; const P0 = G.players, S0 = VS.sim; VS.sim = 2; G.players = [g]; g.key = { left: f.vx < -1, right: f.vx > 1 }; g.px = g.x; g.py = g.y; try { physics(g); } finally { G.players = P0; VS.sim = S0; } }
-function vsKnocked() { const g = VS.fg, f = VS.P[0]; if (!g) return; if (Math.abs(g.x - f.x) + Math.abs(g.y - f.y) > 420) { VS.fg = null; return; } const z = 1 - g.fade / 16, w = z * z * (3 - 2 * z), a = clamp(acc / STEP, 0, 1); f.x += (g.px + (g.x - g.px) * a - f.x) * w; f.y += (g.py + (g.y - g.py) * a - f.y) * w; f.px = f.x; f.py = f.y; f.hurtT = Math.min(f.hurtT, g.t); }
+function vsKnockTick() { if (VS.co) { coKnockTick(); return; } const g = VS.fg, f = VS.P[0]; if (!g) return; g.t++; if (!f.alive || g.fade >= 16) { VS.fg = null; return; } if (VS.shownN >= g.seq || g.t > 40) g.fade++; const P0 = G.players, S0 = VS.sim; VS.sim = 2; G.players = [g]; g.key = { left: f.vx < -1, right: f.vx > 1 }; g.px = g.x; g.py = g.y; try { physics(g); } finally { G.players = P0; VS.sim = S0; } }
+function vsKnocked() { if (VS.co) { coKnocked(); return; } const g = VS.fg, f = VS.P[0]; if (!g) return; if (Math.abs(g.x - f.x) + Math.abs(g.y - f.y) > 420) { VS.fg = null; return; } const z = 1 - g.fade / 16, w = z * z * (3 - 2 * z), a = clamp(acc / STEP, 0, 1); f.x += (g.px + (g.x - g.px) * a - f.x) * w; f.y += (g.py + (g.y - g.py) * a - f.y) * w; f.px = f.x; f.py = f.y; f.hurtT = Math.min(f.hurtT, g.t); }
 
 // ---------- nobody is trusted blindly ----------
 // An oddity counts one; they are forgotten after twenty seconds. Six of them, and the match is called off without a winner.
 const VSODD = 6, VSWIN = 20000;
-function vsOdd(what, n) { const t = performance.now(); if (!VS.live) return; for (let i = 0; i < (n || 1); i++) VS.odd.push([t, what]); VS.odd = VS.odd.filter(q => t - q[0] < VSWIN); if (VS.odd.length >= VSODD) { const w = {}; for (const q of VS.odd) w[q[1]] = (w[q[1]] || 0) + 1; netSend({ k: 'void', w: Object.keys(w).join(', ') }); vsVoid(Object.keys(w).join(', ')); } }
+function vsOdd(what, n) { const t = performance.now(); if (!VS.live || VS.co) return; for (let i = 0; i < (n || 1); i++) VS.odd.push([t, what]); VS.odd = VS.odd.filter(q => t - q[0] < VSWIN); if (VS.odd.length >= VSODD) { const w = {}; for (const q of VS.odd) w[q[1]] = (w[q[1]] || 0) + 1; netSend({ k: 'void', w: Object.keys(w).join(', ') }); vsVoid(Object.keys(w).join(', ')); } }
 function vsVoid(why) { if (!VS.live) return; VS.live = false; VS.last = { none: true, why: String(why || '').slice(0, 60), score: G.match.score.slice() }; VS.ready = [false, false]; G.mode = 'result'; G.paused = false; SFX.hush(0.3); updateTouchVis(); vsView('lobby'); }
 // the keys of the guest: whole numbers that go up, only keys that exist, a direction no longer than one
 let vsKeyN = 0, vsKeyT = 0;
@@ -132,13 +136,14 @@ function vsLimits() { const C = CFG, fall = Math.max(C.maxFall, C.mace.bounce, M
 const VSC9 = { f: null, tp: -99, t0: 0, w0: 0, hits: [], near: [] };
 function vsCheckReset() { Object.assign(VSC9, { f: null, tp: -99, t0: 0, hits: [], near: [] }); }
 function vsCheckFrame(m) {
-  if (!VSL.x) vsLimits(); const a = VSC9.f, r = m.p && m.p[0]; if (!r || !r.every(Number.isFinite)) { vsOdd('numbers', 2); return; }
+  if (!VSL.x) vsLimits(); const a = VSC9.f, r = m.p && m.p[0]; if (!r || !r.every(Number.isFinite)) { vsOdd('numbers', 2); return; } if (VS.co) return;
   if ((m.proj || []).some(q => /pearl/.test(q.k) && q.o && q.o.$ === 0)) VSC9.tp = m.t;
   if (a && m.t > a.t) { const n = m.t - a.t; if (n < 20 && G.match.phase === 'fight' && m.t - VSC9.tp > 45 && VS.P[0].alive && (Math.abs(r[0] - a.x) > VSL.x * n + 40 || Math.abs(r[1] - a.y) > VSL.y * n + 40)) vsOdd('speed'); }
   VSC9.f = { t: m.t, x: r[0], y: r[1] }; VSC9.near.push(Math.hypot(r[0] - m.p[1][0], r[1] - m.p[1][1])); if (VSC9.near.length > 48) VSC9.near.shift();
   const w = performance.now(); if (!VSC9.t0 || w - VSC9.w0 > 6000) { if (VSC9.t0 && (m.t - VSC9.t0) / ((w - VSC9.w0) / 1000) > 60 * 1.2 + 6) vsOdd('clock', 2); VSC9.t0 = m.t; VSC9.w0 = w; }
 }
 function vsCheckNews(m) {
+  if (VS.co) return;   // you play on the same side
   if (!VSL.x) vsLimits(); const d = m[0], p = VS.P[0], M = G.match; if (!p) return;
   if (d && M.phase === 'fight') { const box = d.boxes != null && d.boxes < p.boxes; for (const a of ['totems', 'rockets', 'webs', 'orbitals']) if (d[a] != null && p[a] != null && d[a] > p[a] && !box) vsOdd(a, 2); if (d.health != null && d.health > (d.maxH || p.maxH || 10) + 0.6) vsOdd('health', 2); if (d.alive === true && p.alive === false) vsOdd('alive', 3); }
   const f = VSC9.f, t = performance.now(); if (f) for (const e of m.e || []) if (e[0] === 'e' && (e[1] === 'hit' || e[1] === 'smash') && !e[3] && e[2][0] && e[2][0].$ === 1) {   // the host's fighter has hit you: from where?

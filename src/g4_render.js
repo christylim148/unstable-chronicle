@@ -180,7 +180,7 @@ function resize() {
   R.g.imageSmoothingEnabled = false;
   layoutTouch();
 }
-function baseScale() { return R.dpr * clamp(Math.min(window.innerWidth / 1050, window.innerHeight / 640), 0.5, 1.35); }
+function baseScale() { return R.dpr * clamp(Math.min((R.vw || window.innerWidth) / 1050, window.innerHeight / 640), 0.5, 1.35); }
 function updateCamera(snap) {
   const C = G.cam; if (C.x === C.px && C.y === C.py) { C.x = C.ux; C.y = C.uy; }   // go on from where it really is, not from the whole pixel
   if ((!G.players.length && !C.focus) || !R.W) return;
@@ -316,7 +316,7 @@ function drawWorld(alpha) {
   const me = G.hero;
   if (me && me.hitFlash > 0 && G.mode === 'play') { g.fillStyle = `rgba(200,0,0,${(me.hitFlash / 12) * 0.35})`; g.fillRect(0, 0, R.W, R.H); }
   if (me && G.mode === 'play' && me.alive && me.health <= 3) { const v = g.createRadialGradient(R.W / 2, R.H / 2, R.H * 0.3, R.W / 2, R.H / 2, R.H * 0.8); v.addColorStop(0, 'rgba(120,0,0,0)'); v.addColorStop(1, `rgba(120,0,0,${0.35 + 0.1 * Math.sin(G.tick / 8)})`); g.fillStyle = v; g.fillRect(0, 0, R.W, R.H); }
-  if (G.lastKind === 'duel' && G.match && G.mode !== 'menu') drawDuelHUD(); else drawHUD();
+  if (LPX.part) { /* two on one PC, one camera: what stands around the picture is drawn for each of them */ } else if (G.lastKind === 'duel' && G.match && G.mode !== 'menu') drawDuelHUD(); else drawHUD();
   if (G.fade > 0) { g.fillStyle = `rgba(0,0,0,${clamp(G.fade, 0, 1)})`; g.fillRect(0, 0, R.W, R.H); }
   drawCard();
 }
@@ -471,7 +471,7 @@ function drawProps() {
 // Minecraft-style nametags (and a health bar for anyone hurt)
 function drawTag(p, alpha) { if (G.mir) upright(SX(lerpPos(p, alpha)[0]), () => tagOf(p, alpha)); else tagOf(p, alpha); }
 function tagOf(p, alpha) {
-  if (!p.alive || p.gone || !p.tag || (p.invis && !p.revealT) || p.human && !p.remote || p.sprite) return;
+  if (!p.alive || p.gone || !p.tag || (p.invis && !p.revealT) || p.human && !p.remote && !(p.lp && (p !== G.hero || LPX.part)) || p.sprite) return;
   const g = R.g, s = R.s, [x, y] = lerpPos(p, alpha);
   const top = SY(y - CFG.halfH + CFG.spriteH + (p.glide ? -20 : 0)) - 6 * s;
   let label = p.ghost || p.noTag ? '' : p.label || p.name;                        // the mafia's invisible players show no name
@@ -482,11 +482,11 @@ function tagOf(p, alpha) {
   if (label) { g.fillStyle = 'rgba(0,0,0,.32)'; g.fillRect(SX(x) - tw / 2, top - 11 * s, tw, 13 * s); }
   g.fillStyle = p.nameColor; g.fillText(label, SX(x), top - 1.5 * s);
   // how many totems are left: little icons over the bar, for everybody you can fight
-  const foe = p.team === 1 && !p.npc && !p.captured, tt = foe && p.totems > 0 ? p.totems : 0; if (tt && (label || p.health < p.maxH)) { const n = Math.min(tt, 5), z = 12 * s, yy = top - (label ? 25 : 12) * s, more = tt > 5; g.font = hudFont(8 * s); const l = more ? '+' + (tt - 5) : '', lw = more ? g.measureText(l).width + 2 * s : 0; let x0 = SX(x) - (n * z + lw) / 2; for (let i = 0; i < n; i++) spr('i:totem_of_undying', x0 + i * z, yy, z, z); if (more) { g.textAlign = 'left'; hudText(l, x0 + n * z + 2 * s, yy + 8 * s, '#ffe27a'); g.textAlign = 'center'; } }
+  const foe = (p.lp ? p !== G.hero || !!LPX.part : p.team === 1) && !p.npc && !p.captured, tt = foe && p.totems > 0 ? p.totems : 0; if (tt && (label || p.health < p.maxH)) { const n = Math.min(tt, 5), z = 12 * s, yy = top - (label ? 25 : 12) * s, more = tt > 5; g.font = hudFont(8 * s); const l = more ? '+' + (tt - 5) : '', lw = more ? g.measureText(l).width + 2 * s : 0; let x0 = SX(x) - (n * z + lw) / 2; for (let i = 0; i < n; i++) spr('i:totem_of_undying', x0 + i * z, yy, z, z); if (more) { g.textAlign = 'left'; hudText(l, x0 + n * z + 2 * s, yy + 8 * s, '#ffe27a'); g.textAlign = 'center'; } }
   if (p.showHP || (!p.npc && !p.captured && (p.health < p.maxH || p.boss || tt))) {
     const bw = 30 * s, bx = SX(x) - bw / 2, by = top + 3 * s;
     g.fillStyle = 'rgba(0,0,0,0.5)'; g.fillRect(bx, by, bw, 4 * s);
-    g.fillStyle = p.team === 0 ? '#5aa9ff' : '#ff5f5f'; g.fillRect(bx, by, bw * Math.max(0, p.health / p.maxH), 4 * s);
+    g.fillStyle = p.team === 0 && !(p.lp && !LPX.part) ? '#5aa9ff' : '#ff5f5f'; g.fillRect(bx, by, bw * Math.max(0, p.health / p.maxH), 4 * s);
     if (p.abs > 0) { g.fillStyle = '#ffd75e'; g.fillRect(bx, by - 2 * s, bw * Math.min(1, p.abs / CFG.totem.abs), 2 * s); }
   }
 }

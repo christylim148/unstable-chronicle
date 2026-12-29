@@ -315,7 +315,7 @@ function resetScene() {
   ep3Reset(); G.objective = ''; G.objTimer = null; G.boss = null; G.compass = null; G.card = null; G.cine = false; G.hero = null; G.orbitalOn = false; G.orbitalMsg = '';
   G.cam.focus = null; G.cam.zoom = 1; G.cam.init = false; G.starving = false; G.hideHud = false; G.flags = {}; G.flash = 0; G.shake = 0; G.totemPop = null;
   W.backdrop = null; W.tint = null; W.protect = null; W.bgShade = null; W.voidBelow = false; W.weather = 'clear'; W.dark = false; W.lights = []; G.ships = []; G.pair = null;
-  dlgClose(); funClear(); MUSIC.play(null);
+  dlgClose(); funClear(); MUSIC.play(null); boxStrip();   // the tower's restocks belong to the tower: whatever begins now, the bar is gone
 }
 function startPart(ch, part) {
   closeAllOverlays(); document.getElementById('toast').style.display = 'none';

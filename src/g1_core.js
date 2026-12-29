@@ -264,13 +264,14 @@ function physics(p) {
 function startGlide(p) {
   if (!p.elytra || p.grounded || p.glide) return;
   p.glide = true; p.wallT = 0; p.vx = facingS(p) * Math.max(Math.abs(p.vx), 4); if (p.vy < -4) p.vy = -4;
-  if (p.human && !p.remote && !G.cine && !G.flyTip) { G.flyTip = true; toast(G.touch ? 'Push the stick where you want to fly. Attack folds the wings' : 'You fly toward your mouse. Click folds the wings', 3400); }
+  if (p.human && !p.remote && !p.lp && !G.cine && !G.flyTip) { G.flyTip = true; toast(G.touch ? 'Push the stick where you want to fly. Attack folds the wings' : 'You fly toward your mouse. Click folds the wings', 3400); }
   SFX.play('elytra', { x: p.x, vol: 0.35 });
 }
 function stopGlide(p) { p.glide = false; p.rocketT = 0; p.fallH = p.y; p.aimV = null; }
 // where the player wants to fly: toward the mouse, or where the stick points. null: neither is in use, so the keys turn him around
 const mirD = v => G.mir ? -v : v;   // left and right as this player sees them (see "The mirror" in g4_render)
 function flyAim(p) {
+  if (p.lp) return null;   // two on one PC: the wings are steered with the keys
   if (p.remote) return p.netAim || null; if (G.cine) return null;
   if (G.touch) { const j = G.joy, d = j && j.on ? Math.hypot(j.x, j.y) : 0; return d > 0.25 ? [mirD(j.x / d), j.y / d] : null; }
   const m = G.mouse; if (!m) return null;
@@ -295,9 +296,9 @@ function useRocket(p) {
   for (let i = 0; i < 10; i++) addPart({ x: p.x - facingS(p) * 14, y: p.y - 10, vx: -facingS(p) * (1 + rnd() * 2), vy: (rnd() - 0.5) * 2, tex: 'p:spark_' + randInt(0, 7), size: 3, life: 16, drag: 0.9 });
 }
 // fighters touch but never overlap
-function separate() {
+function separate(L) {
   if (G.cine) return;
-  const ps = G.players.filter(p => p.alive && !p.gone && !p.glide && !p.noBody), W2 = CFG.halfW * 2;
+  const ps = (L || G.players).filter(p => p.alive && !p.gone && !p.glide && !p.noBody), W2 = CFG.halfW * 2;
   for (const p of ps) if (p.human && p.slipT > 0) p.slipT--;
   for (let pass = 0; pass < 2; pass++) for (let i = 0; i < ps.length; i++) for (let j = i + 1; j < ps.length; j++) {
     const a = ps[i], c = ps[j];

@@ -16,7 +16,7 @@ function hurt(v, hearts, attacker, o) {
   if (!v.alive || v.gone || v.npc || v.captured || hearts <= 0) return false;
   const over = v.invuln > 0 && v.invHit && o.smash && G.mode === 'duel';   // a smash goes through the short protection a smaller hit has left behind (never through a totem's)
   if (VS.sim) {   // the guest foresees his own hit: what it looks and feels like, and that it throws the other one back
-    if (!attacker || v.invuln > 0 && !o.pierce && !over) return false; if (o.sound !== 'none') SFX.play(o.sound || 'hit', { x: v.x, vol: 0.8 }); SFX.play('hurt', { x: v.x, vol: 0.5 }); if (G.settings.dmgNumbers) addFloat(v.x, v.y + 44, Math.round(hearts * attacker.dmgDealt * 10) / 10, o.crit);
+    if (!attacker || v.invuln > 0 && !o.pierce && !over) return false; if (v.shield && v.shield.up && !o.stun && !(o.pierce && !o.crit) && (attacker.x - v.x) * facingS(v) >= -8) return false; if (o.sound !== 'none') SFX.play(o.sound || 'hit', { x: v.x, vol: 0.8 }); SFX.play('hurt', { x: v.x, vol: 0.5 }); if (G.settings.dmgNumbers) addFloat(v.x, v.y + 44, Math.round(hearts * attacker.dmgDealt * 10) / 10, o.crit);
     if (!o.noIframes) { v.invuln = hitIv(); v.invHit = true; } v.struck = true; if (o.dir) { v.kvx = o.dir * CFG.kb.x * (o.burst ? CFG.kb.burstX : 1) * (o.kb || 1); v.vy = CFG.kb.y * (o.burst ? CFG.kb.burstY : 1) * (o.kb || 1); v.grounded = false; v.fallH = v.y; } return true;
   }
   if (v.invuln > 0 && !o.pierce && !over) return false;
@@ -173,7 +173,7 @@ function actions(p) {
     if (++p.eat >= CFG.apple.eat) finishApple(p);
     return;
   }
-  if (p.human && G.restockOn && (ed('box') || (ed('orbital') && !G.orbitalOn))) { startRestock(p); if (p.restock) return; }
+  if (p.human && G.restockOn && (ed('box') || (ed('orbital') && !orbOn(p)))) { startRestock(p); if (p.restock) return; }
   else if (p.human && ed('orbital')) callOrbital(p);
   if (ed('eat')) { startApple(p); if (p.eat >= 0) return; }
   if (ed('wind')) { if (p.glide) stopGlide(p); windJump(p); }
@@ -411,10 +411,11 @@ function explode(x, y, o) {
   fxExplosion(x, y, power);
 }
 // Wemmbu's orbital strike: TNT rains onto the ground ahead, aimed at the closest group of enemies
+const orbOn = p => p.orb9 != null ? p.orb9 : G.orbitalOn;   // in the tower everybody has his own
 function callOrbital(p) {
   if (VS.sim) return;
   if (G.special) { useSpecial(p); return; }
-  if (!G.orbitalOn) { if (!G.old) toast(G.orbitalMsg || 'You have no orbital cannon to call on.'); return; }
+  if (!orbOn(p)) { if (!G.old) toastFor(p, G.orbitalMsg || 'You have no orbital cannon to call on.'); return; }
   if (p.orbitals === 0) { toastFor(p, 'No orbital strikes left'); return; }
   if (p.cd.orbital > 0) { toastFor(p, 'The cannons are still reloading'); return; }
   if (p.orbitals > 0 && p.orbitals < INF) p.orbitals--;                    // duels: a set number of them
@@ -492,7 +493,7 @@ function updateProj(guest) {
       const armed = q.k !== 'skull' || q.ty == null || q.y < q.ty + 6 * T32;
       if (hitP || (armed && inGrid(c, r) && solidAt(c, r)) || q.y < Y0 - 200) {
         if (q.y > Y0 - 150) {
-          if (q.k === 'tnt') explode(q.x, q.y, { power: 3.4, src: o, sound: 'boom', cause: 'orbital', spare: p => p === o && Math.abs(p.x - q.x) > T32 * 4 });
+          if (q.k === 'tnt') explode(q.x, q.y, { power: 3.4, src: o, sound: 'boom', cause: 'orbital', spare: p => p === o ? Math.abs(p.x - q.x) > T32 * 4 : !!VS.co && !!o && p.team === o.team });
           else explode(q.x, q.y, { power: q.power, breaksHard: true, wither: q.blue, sound: 'boom', vol: 0.55, shake: 4, cause: 'wither', src: o, burnBg: true });
         }
         q.dead = true;
