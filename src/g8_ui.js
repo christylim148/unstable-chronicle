@@ -9,14 +9,14 @@ function loadSave() {
   G.keys = Object.assign({}, KEYS_DEFAULT, d.keys || {});
   // actions added since that save: if their default key is already taken by something else, take a free one
   for (const a of ACTIONS) if (d.keys && !d.keys[a] && ACTIONS.some(b => b !== a && G.keys[b] === G.keys[a])) G.keys[a] = ['KeyV', 'KeyB', 'KeyH', 'KeyZ', 'KeyY', 'KeyN'].find(k => !ACTIONS.some(b => G.keys[b] === k)) || '';
-  G.save = { done: d.done || {}, duels: d.duels || {}, duelAll: !!d.duelAll, fun: d.fun || {}, tower: normTower(d.tower), duelCfg: normDuel(d.duelCfg), ep: EPISODES.some(e => e.id === d.ep) ? d.ep : d.unlocked ? 'ep154' : 'ep3', eps: {} };
+  G.save = { done: d.done || {}, duels: d.duels || {}, duelAll: !!d.duelAll, fun: d.fun || {}, tower: normTower(d.tower), trims: normTrims(d.trims), ranked: normRanked(d.ranked), duelCfg: normDuel(d.duelCfg), ep: EPISODES.some(e => e.id === d.ep) ? d.ep : d.unlocked ? 'ep154' : 'ep3', eps: {} };
   // each episode keeps its own progress; saves from before there was a second one hold Episode 49's in `unlocked`
   for (const e of EPISODES) G.save.eps[e.id] = { unlocked: Math.max(1, (d.eps && d.eps[e.id] && d.eps[e.id].unlocked) || (e.id === 'ep154' && d.unlocked) || 1) };
   if (!epOpen(EP())) G.save.ep = epNext().id;
   CHAPTERS = EP().list;
 }
 function persist() {
-  const json = JSON.stringify({ v: 1, settings: G.settings, keys: G.keys, unlocked: G.save.eps.ep154.unlocked, ep: G.save.ep, eps: G.save.eps, done: G.save.done, duels: G.save.duels, duelCfg: G.save.duelCfg, duelAll: G.save.duelAll, fun: G.save.fun, tower: G.save.tower });
+  const json = JSON.stringify({ v: 1, settings: G.settings, keys: G.keys, unlocked: G.save.eps.ep154.unlocked, ep: G.save.ep, eps: G.save.eps, done: G.save.done, duels: G.save.duels, duelCfg: G.save.duelCfg, duelAll: G.save.duelAll, fun: G.save.fun, tower: G.save.tower, trims: G.save.trims, ranked: G.save.ranked });
   try { localStorage.setItem(SAVE_KEY, json); } catch (e) { /* storage blocked: progress lasts for this visit only */ }
 }
 function resetSceneKeepScript() { const m = MUSIC.want, f = G.fade; resetScene(); G.fade = f; G.fadeTo = f; MUSIC.play(m); }
@@ -188,8 +188,8 @@ function pauseGame() {
   SFX.hush(0.15);
   G.paused = true; down.clear(); G.mouseHeld = false; for (const k in touchKeys) touchKeys[k] = false; if (G.joy) G.joy.on = false;
   const C = CHAPTERS[PROGRESS.ch];
-  document.getElementById('pauseSub').textContent = G.mode === 'duel' ? G.match.tower ? 'Floor ' + G.match.tower.f + ': ' + FLOORS9[G.match.plan.map].name + '. If you leave, you start this floor again next time.' : 'Duel against ' + duelNames(G.match.list) : 'Chapter ' + (PROGRESS.ch + 1) + ': ' + C.title + (C.parts.length > 1 ? ' (part ' + (PROGRESS.part + 1) + ' of ' + C.parts.length + ')' : '');
-  document.querySelector('#pause [data-act="restart"]').textContent = G.mode === 'duel' ? 'Restart the duel' : 'Restart this part'; const tw = !!(G.match && G.match.tower); document.getElementById('pauseSetup').style.display = G.mode === 'duel' && !tw ? '' : 'none'; document.querySelector('#pause [data-act="restart"]').style.display = tw ? 'none' : '';
+  document.getElementById('pauseSub').textContent = G.mode === 'duel' ? G.match.rk ? 'Round ' + RK.run.n + ' against the bots. If you leave now, this run ends' + (rkOf(RK.run.kit).r == null ? ' without a rating.' : '.') : G.match.tower ? 'Floor ' + G.match.tower.f + ': ' + FLOORS9[G.match.plan.map].name + '. If you leave, you start this floor again next time.' : 'Duel against ' + duelNames(G.match.list) : 'Chapter ' + (PROGRESS.ch + 1) + ': ' + C.title + (C.parts.length > 1 ? ' (part ' + (PROGRESS.part + 1) + ' of ' + C.parts.length + ')' : '');
+  document.querySelector('#pause [data-act="restart"]').textContent = G.mode === 'duel' ? 'Restart the duel' : 'Restart this part'; const tw = !!(G.match && (G.match.tower || G.match.rk)); document.getElementById('pauseSetup').style.display = G.mode === 'duel' && !tw ? '' : 'none'; document.querySelector('#pause [data-act="restart"]').style.display = tw ? 'none' : '';
   updateTouchVis(); openOverlay('pause', true);
 }
 function resumeGame() { closeAllOverlays(); G.paused = false; updateTouchVis(); }
@@ -351,6 +351,7 @@ document.addEventListener('click', e => {
   else if (['chapters', 'duels', 'books', 'how', 'settings', 'keys', 'credits'].includes(a)) openOverlay(a);
   else if (a === 'back') backOverlay();
   else if (a === 'tower') towerView('home');
+  else if (a === 'trims') trimView();
   else if (a === 'friend') vsView(NET.on ? VS.view : 'home');
   else if (a === 'mute') soundOn(!!G.settings.mute);
   else if (a === 'library') switchMenu('library');
@@ -482,6 +483,7 @@ async function boot() {
   jobs.push(['Sky', () => loadImage(A.rain).then(i => { R.rainTex = i; })]);
   jobs.push(['Sky', () => loadImage(A.snow).then(i => { R.snowTex = i; })]);
   jobs.push(['Sky', () => loadImage(A.portalTex).then(i => { R.portalTex = i; })]);
+  if (A.trims) jobs.push(['Armor', () => loadImage(A.trims.d).then(i => { TRC.img = i; })]);
   for (const k in A.skins) jobs.push(['Player skins', () => loadImage(A.skins[k].d).then(i => { raw[k] = i; })]);
   for (const k in A.equip) jobs.push(['Armor', () => loadImage(A.equip[k]).then(i => { R.equip[k] = i; })]);
   let done = 0;
@@ -517,12 +519,12 @@ async function boot() {
   if (lib) LIB.on = true; else { document.documentElement.classList.remove('lib0'); const l = document.querySelector('.lib-load'); if (l) l.remove(); }
   document.getElementById('boot').style.display = 'none';
   enterMenu();
-  if (lib) libStart(); else { openOverlay('title', true); needPart('snd').then(() => unpackSounds(4, 60)); }
+  if (lib) libStart(); else { openOverlay('title', true); needPart('snd').then(() => unpackSounds(4, 60)); lpArrive(); }
   requestAnimationFrame(t => { last = t / 1000; requestAnimationFrame(frame); });
 }
 // test hooks
 window.__G = G;
-window.__T = { get LPX() { return LPX; }, get LS9() { return LS9; }, lpStart: () => lpStart(), lpOn: () => lpOn(), lpDraw: a => lpDraw(a), get VSKITS() { return VSKITS; }, get vsRules() { return vsRules; }, get normKit() { return normKit; },  lpKeys: i => lpKeys(i), lpFrom: (...a) => lpFrom(...a), get CO() { return VS.co; }, floor9, climber9, get coBegin() { return coBegin; }, get coEyes() { return coEyes; }, get coGive() { return coGive; }, get coNext() { return coNext; }, towerPlan, get coHostTick() { return coHostTick; }, get coOver() { return coOver; }, vsWire: () => vsWire(), get kmList() { return () => kmList(kmScope()); }, get kmAfter() { return kmAfter; }, get KM() { return KM; }, get coFloor() { return coFloor; }, get coTurns() { return coTurns; }, get coTake() { return coTake; }, get coClean() { return coClean; }, get coCleared() { return coCleared; }, duelGround, T9, FLOORS9, TWR, get TV() { return TV; }, towerFloor, towerView, towerPlan, towerTake, towerStart, climbTick, CARDS9, BOX9, newRun9, offer9, normTower, boxPick, startRestock, BIOMES, lieOf, get NET() { return NET; }, vsPath, get VS() { return VS; }, netHost, netJoin, netEnd, netLost, vsLeave, vsView, drawWorld, get CAST() { return CAST; }, FUN, cartKit, CART, cartHearts, placeRail, instaCart, cartsClear, railSpot, 
+window.__T = { get vsClean() { return vsClean; }, get vsGone() { return vsGone; }, get rkQuit() { return rkQuit; }, get RK() { return RK; }, get rkFind() { return rkFind; }, get rkRun() { return rkRun; }, get rkBot() { return rkBot; }, get RKPOW() { return RKPOW; }, get rkBotSpec() { return rkBotSpec; }, get rkRules() { return rkRules; }, get rkRound() { return rkRound; }, get rkCount() { return rkCount; }, get rkWide() { return rkWide; }, get rkOf() { return rkOf; }, get normRanked() { return normRanked; }, get skinOf() { return skinOf; }, get gearStats() { return gearStats; }, get trimKey() { return trimKey; }, get trimmed() { return trimmed; }, get trimClean() { return trimClean; }, get myTrim() { return myTrim; }, get trMat() { return trMat; }, get LPX() { return LPX; }, get LS9() { return LS9; }, lpStart: () => lpStart(), lpOn: () => lpOn(), lpDraw: a => lpDraw(a), get VSKITS() { return VSKITS; }, get vsRules() { return vsRules; }, get normKit() { return normKit; },  lpKeys: i => lpKeys(i), lpFrom: (...a) => lpFrom(...a), get CO() { return VS.co; }, floor9, climber9, get coBegin() { return coBegin; }, get coEyes() { return coEyes; }, get coGive() { return coGive; }, get coNext() { return coNext; }, towerPlan, get coHostTick() { return coHostTick; }, get coOver() { return coOver; }, vsWire: () => vsWire(), get kmList() { return () => kmList(kmScope()); }, get kmAfter() { return kmAfter; }, get KM() { return KM; }, get coFloor() { return coFloor; }, get coTurns() { return coTurns; }, get coTake() { return coTake; }, get coClean() { return coClean; }, get coCleared() { return coCleared; }, duelGround, T9, FLOORS9, TWR, get TV() { return TV; }, towerFloor, towerView, towerPlan, towerTake, towerStart, climbTick, CARDS9, BOX9, newRun9, offer9, normTower, boxPick, startRestock, BIOMES, lieOf, get NET() { return NET; }, vsPath, get VS() { return VS; }, netHost, netJoin, netEnd, netLost, vsLeave, vsView, drawWorld, get CAST() { return CAST; }, FUN, cartKit, CART, cartHearts, placeRail, instaCart, cartsClear, railSpot, 
   WORLDS, BL, pirate, addWither, addLoot, setGear, mend, dress, zombie, resetScene, W, PROGRESS, EPISODES, selectEpisode, epOpen, partComplete, WEB, placeWeb, putWeb, predictPos, websOn, startRestock, spawn, spawnHero, SwordAddon, SLOTS, SW_A, get CHAPTERS() { return CHAPTERS; }, partySize: () => G.players.filter(q => q.team === 0 && q.alive && !q.gone && !q.npc).length, mkBrain, makeBot, DUELS, spawnAlly, mafia, setB, clearWebs, hurt, killPlayer, dlgAdvance, placeFighter, groundTop, OPS, startPart, startDuel: quickDuel, customDuel: c => startDuel(Object.assign(normDuel(c), { test: true })), normDuel, duelList, startStrike: callOrbital, toMenu, XC, C, foes, CFG, R, SFX, DLG,
   rowY, tick, G, keyDown: c => { down.add(c); tapped.add(c); }, keyUp: c => down.delete(c),
   skip() { if (G.mode !== 'play' || !G.script) return; dlgClose(); G.script.done = true; G.cine = false; G.objective = ''; partComplete(); },

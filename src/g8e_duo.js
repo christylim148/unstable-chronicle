@@ -40,7 +40,7 @@ function coBoth() { const S = VS.co; if (!S.done[0] || !S.done[1]) return; const
 function coNext() { const S = VS.co; S.f++; for (const r of S.runs) { r.f = S.f; r.offer = null; } S.done = [true, true]; S.got = ['', '']; S.phase = 'floor'; S.ep++; const K = coCopy(S); K.f--; for (const r of K.runs) r.f--; TWR().duo = K; persist(); coTell(); coFloor(); }
 function coFloor() {
   const S = VS.co, me = coMe(); VS.pause = null; floor9(S.runs[0], S); const m = G.match; m.tower = S.runs[me]; vsWire(); VS.live = true;
-  const P = S.runs.map((r, i) => { const p = climber9(r, T9.a + (i ? 5 : 8), S.names[i]); p.vs = i; p.role = 'hero'; p.dropApples = false; p.nameColor = '#9fd0ff'; p.up9 = 0; p.falls = 0; return p; }); VS.P = P; P[1 - me].remote = true; G.hero = P[me]; G.orbitalOn = !!G.hero.orb9;
+  const P = S.runs.map((r, i) => { const p = climber9(r, T9.a + (i ? 5 : 8), S.names[i]); p.vs = i; p.role = 'hero'; p.dropApples = false; p.nameColor = '#9fd0ff'; p.up9 = 0; p.falls = 0; return p; }); VS.P = P; P[1 - me].remote = true; P[1 - me].trim9 = VS.you && VS.you.t || ''; G.hero = P[me]; G.orbitalOn = !!G.hero.orb9;
   if (vsHost()) towerWave(true); m.phase = 'count'; m.t = 0; if (G.fade < 1) G.fade = 1; floorOn9();
 }
 function coCleared() {

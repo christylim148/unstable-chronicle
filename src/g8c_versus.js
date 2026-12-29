@@ -14,7 +14,7 @@ const VSKITS = [
 const vsKit = id => VSKITS.find(k => k.id === id) || VSKITS[0];
 // rules from the other side or from an older version of the game: only what this one knows
 const vsRules = r => { r = r && typeof r === 'object' ? r : {}; const old = r.a ? null : Object.assign({}, vsKit(r.kit).k, r.mat ? { mat: r.mat } : 0, r.totems ? { totems: +r.totems, gaps: +r.totems * 4 } : 0); return { a: normKit(r.a || old), b: r.b ? normKit(r.b) : null, rounds: [1, 2, 3, 5].includes(r.rounds) ? r.rounds : 2, wear: r.wear !== false, dmg: DUEL_SEG.dmg.some(q => q[0] === r.dmg) ? r.dmg : 1, field: fieldClean(r.field), land: landClean(r.land) }; };
-const vsClean = c => { c = c || {}; const D = DUELS.find(d => d.key === c.who); return { name: String(c.name || '').replace(/[^\p{L}\p{N} _.\-]/gu, '').trim().slice(0, 16) || 'Player', who: D ? D.key : '@Wemmbu' }; };
+const vsClean = c => { c = c || {}; const D = DUELS.find(d => d.key === c.who); return Object.assign({ name: String(c.name || '').replace(/[^\p{L}\p{N} _.\-]/gu, '').trim().slice(0, 16) || 'Player', who: D ? D.key : '@Wemmbu' }, c.t ? { t: trimClean(c.t) } : 0); };
 const VSFREE = ['@Wemmbu', 'FlameFrags'];   // these two are always open
 VS.me = vsClean(netSaved.me); VS.rules = vsRules(netSaved.rules);
 const vsHost = () => NET.role === 'host', vsMine = p => p === G.hero;
@@ -26,7 +26,7 @@ function vsPlayer(c, i, r) {
 }
 function vsField() {
   duelGround({ field: VS.cfg.r.field, land: VS.cfg.r.land, seed: VS.cfg.s, round: G.match.round }); G.players = []; G.proj = []; G.items = []; G.strikes = []; G.bubbles = []; G.webs = []; G.icarts = []; G.parts = []; G.floats = []; G.totemPop = null; const C = VS.cfg, me0 = vsHost() ? 0 : 1, KK = [C.r.a, C.r.b || C.r.a], some = q => vsHost() ? KK.some(k => k[q] > 0) : KK[me0][q] > 0; G.restockOn = some('boxes'); G.orbitalOn = some('orbitals'); G.orbitalCd = 300; G.orbitalMsg = '';
-  const P = C.p.map((c, i) => vsPlayer(c, i, C.r)), me = vsHost() ? 0 : 1; P[1 - me].remote = true; G.hero = P[me]; if (me) { P[0].team = 1; P[1].team = 0; } VS.P = P; G.cam.init = false; paintTouchIcons();
+  const P = C.p.map((c, i) => vsPlayer(c, i, C.r)), me = vsHost() ? 0 : 1; P[1 - me].remote = true; P[1 - me].trim9 = VS.you && VS.you.t || ''; G.hero = P[me]; if (me) { P[0].team = 1; P[1].team = 0; } VS.P = P; if (VS.mode === 'ranked' && RK.opp) for (const q of P) q.label = q.name + '  ' + (q === G.hero ? rkOf().r : RK.opp.r); G.cam.init = false; paintTouchIcons();
 }
 function vsStart(cfg) {
   VS.cfg = cfg; VS.live = true; VS.pause = null; VS.ready = [false, false]; if (LIB.on) libHide(); closeAllOverlays(); dlgClose(); document.getElementById('toast').style.display = 'none'; resetScene(); G.script = null; G.dir = null; G.mode = 'duel'; G.lastKind = 'duel'; G.paused = false; tapped.clear(); down.clear();
@@ -86,15 +86,15 @@ function toastFor(p, t, ms) { if (p && p.lp && lpOn()) lpToast(p, t, ms); else i
 // ---------- rounds ----------
 function vsTick() { const m = G.match; if (m.phase === 'end' && m.t >= 130) { if (m.score[0] >= m.need || m.score[1] >= m.need) { m.phase = 'over'; vsSpeak(); vsOver(); } else { m.round++; vsField(); VS.sent = [{}, {}]; VS.grid = null; m.phase = 'count'; m.t = 0; netSend({ k: 'round', n: m.round }); } } }
 function vsDeath(p) { const m = G.match; if (m.phase !== 'fight') return; m.phase = 'end'; m.t = 0; m.score[p.vs ? 0 : 1]++; SFX.play(vsMine(p) ? 'lose' : 'win', { vol: 0.6 }); }
-function vsOver() { const m = G.match, won = m.score[0] > m.score[1]; VS.live = false; VS.last = { won, score: m.score.slice() }; const r = netSaved.rec || (netSaved.rec = { w: 0, l: 0 }); if (won) r.w++; else r.l++; netStore(); G.mode = 'result'; SFX.hush(0.3); updateTouchVis(); vsView('lobby'); }
+function vsOver() { const m = G.match, won = m.score[0] > m.score[1]; if (VS.mode === 'ranked') { rkOver(won, ''); return; } VS.live = false; VS.last = { won, score: m.score.slice() }; const r = netSaved.rec || (netSaved.rec = { w: 0, l: 0 }); if (won) r.w++; else r.l++; netStore(); G.mode = 'result'; SFX.hush(0.3); updateTouchVis(); vsView('lobby'); }
 function vsPause(on, who) { if (!VS.live) return; if (on) { VS.pause = who; G.paused = true; SFX.hush(0.15); down.clear(); G.mouseHeld = false; for (const k in touchKeys) touchKeys[k] = false; if (G.joy) G.joy.on = false; updateTouchVis(); vsView('pause'); } else { VS.pause = null; VS.snaps = []; vsGhostReset(); closeAllOverlays(); G.paused = false; updateTouchVis(); } }
-function vsAskPause() { if (!VS.live || VS.pause) return; netSend({ k: 'pause' }); vsPause(true, 'me'); }
-function vsLeave() { if (VS.mode === 'tower') { coLeave(); return; } const play = VS.live || G.mode === 'result' && G.match && G.match.net; netEnd(); VS.live = false; VS.pause = null; VS.you = null; VS.ready = [false, false]; if (play) { G.paused = false; toMenu(); } else vsView('home'); }
+function vsAskPause() { if (!VS.live || VS.pause) return; if (VS.mode === 'ranked') { rkAsk(); return; } netSend({ k: 'pause' }); vsPause(true, 'me'); }
+function vsLeave() { if (VS.mode === 'ranked') { rkQuit(); return; } if (VS.mode === 'tower') { coLeave(); return; } const play = VS.live || G.mode === 'result' && G.match && G.match.net; netEnd(); VS.live = false; VS.pause = null; VS.you = null; VS.ready = [false, false]; if (play) { G.paused = false; toMenu(); } else vsView('home'); }
 // ---------- messages about the match ----------
-const vsHello = () => netSend({ k: 'me', c: VS.me, r: VS.ready[0], w: coWho() });
+const vsHello = () => netSend({ k: 'me', c: Object.assign({}, VS.me, { t: myTrim() }), r: VS.ready[0], w: coWho() });
 function vsMsg(m) {
   if (m.k === 's' || m.k === 'd') { if (VS.live && !vsHost()) vsHear(m); return; } if (m.k === 'i') { if (VS.live && vsHost() && !(VS.co && m.e !== VS.co.ep)) vsTakeKeys(m.q || []); return; }
-  if (coMsg(m)) return;
+  if (rkMsg(m)) return; if (coMsg(m)) return;
   if (m.k === 'me') { VS.you = vsClean(m.c); VS.yw = WHO9[m.w] ? m.w : 'Wemmbu'; VS.ready[1] = !!m.r; vsMaybe(); vsDraw(); } else if (m.k === 'rules' && !vsHost()) { VS.mode = 'duel'; VS.rules = vsRules(m.r); VS.ready = [false, VS.ready[1]]; vsHello(); vsDraw(); }
   else if (m.k === 'go' && !vsHost()) vsStart({ p: m.c.p.map(vsClean), r: vsRules(m.c.r), s: (+m.c.s || 1) >>> 0 }); else if (m.k === 'round' && !vsHost() && VS.live) { G.match.round = clamp(Math.floor(+m.n) || 1, 1, 99); vsField(); VS.snaps = []; VS.zt = 0; vsGhostReset(); }
   else if (m.k === 'void') vsVoid(m.w);
@@ -102,12 +102,12 @@ function vsMsg(m) {
 }
 function vsMaybe() { if (VS.mode === 'tower') { coMaybe(); return; } if (vsHost() && !VS.live && VS.ready[0] && VS.ready[1] && VS.you && NET.open) { const c = { p: [VS.me, VS.you], r: VS.rules, s: 1 + Math.random() * 4e9 >>> 0 }; netSend({ k: 'go', c }); vsStart(c); } }
 // a public game goes on waiting when the other one leaves
-function vsFree(n) { netReopen(); VS.live = false; VS.co = null; VS.pause = VS.you = VS.last = null; VS.ready = [false, false]; VS.err = VS.errK = ''; VS.tryN = 1; VS.note = (n || 'The other player') + ' has left. Your game is on the list again.'; G.paused = true; SFX.hush(0.2); updateTouchVis(); vsView('wait'); }
-function vsGone(t) { VS.live = false; VS.pause = null; VS.you = null; VS.ready = [false, false]; VS.err = t; VS.errK = ''; VS.errAt = 'home'; VS.again = null; G.paused = true; SFX.hush(0.2); updateTouchVis(); vsView('err'); }
+function vsFree(n) { if (VS.mode === 'ranked') { rkSave().open ? rkNone('The connection broke.') : rkAgain(); return; } netReopen(); VS.live = false; VS.co = null; VS.pause = VS.you = VS.last = null; VS.ready = [false, false]; VS.err = VS.errK = ''; VS.tryN = 1; VS.note = (n || 'The other player') + ' has left. Your game is on the list again.'; G.paused = true; SFX.hush(0.2); updateTouchVis(); vsView('wait'); }
+function vsGone(t) { if (VS.mode === 'ranked') { rkSave().open ? rkNone(t) : rkAgain(); return; } VS.live = false; VS.pause = null; VS.you = null; VS.ready = [false, false]; VS.err = t; VS.errK = ''; VS.errAt = 'home'; VS.again = null; G.paused = true; SFX.hush(0.2); updateTouchVis(); vsView('err'); }
 NET.on_ = {
-  msg: vsMsg, link(on = true, again) { VS.note = on ? 'Found each other. Connecting\u2026' : ''; if (on && vsHost()) VS.tryN = again ? 2 : 1; vsDraw(); }, trouble(e) { VS.err = e.message; VS.errK = e.k; VS.note = ''; vsDraw(); }, again(n) { VS.tryN = n; VS.note = 'No line yet. Trying once more, ' + n + ' of ' + NETT.length + '\u2026'; vsDraw(); }, over(e) { vsGone(e.message); }, free() { vsFree(VS.you && VS.you.name); },
-  open() { VS.err = VS.note = VS.errK = ''; if (!vsHost() && !VS.live && !VS.co) VS.mode = ''; if (VS.mode === 'tower') { coOpened(); return; } if (vsHost()) netSend({ k: 'rules', r: VS.rules }); vsHello(); if (VS.live) { VS.sent = [{}, {}]; VS.grid = null; VS.m = ''; VS.snaps = []; vsGhostReset(); vsPause(true, 'back'); } else vsView('lobby'); },
-  lost() { VS.ready = [false, false]; if (VS.live) vsPause(true, 'lost'); else if (VS.co) { VS.note = 'The connection broke. Trying again\u2026'; if (overlayOpen('tower')) towerDraw(); } else { VS.note = 'The connection broke. Trying again\u2026'; vsView('lobby'); } } };
+  msg: vsMsg, link(on = true, again) { if (VS.mode === 'ranked') { RK.st = on ? 'join' : 'look'; vsDraw(); return; } VS.note = on ? 'Found each other. Connecting\u2026' : ''; if (on && vsHost()) VS.tryN = again ? 2 : 1; vsDraw(); }, trouble(e) { if (VS.mode === 'ranked') { if (e.k === 'nolist') rkFail(e); return; } VS.err = e.message; VS.errK = e.k; VS.note = ''; vsDraw(); }, again(n) { if (VS.mode === 'ranked') return; VS.tryN = n; VS.note = 'No line yet. Trying once more, ' + n + ' of ' + NETT.length + '\u2026'; vsDraw(); }, over(e) { vsGone(e.message); }, free() { vsFree(VS.you && VS.you.name); },
+  open() { VS.err = VS.note = VS.errK = ''; if (VS.mode === 'ranked') { rkOpened(); return; } if (!vsHost() && !VS.live && !VS.co) VS.mode = ''; if (VS.mode === 'tower') { coOpened(); return; } if (vsHost()) netSend({ k: 'rules', r: VS.rules }); vsHello(); if (VS.live) { VS.sent = [{}, {}]; VS.grid = null; VS.m = ''; VS.snaps = []; vsGhostReset(); vsPause(true, 'back'); } else vsView('lobby'); },
+  lost() { VS.ready = [false, false]; if (VS.live) vsPause(true, 'lost'); else if (VS.mode === 'ranked') { if (RK.on) rkAgain(); } else if (VS.co) { VS.note = 'The connection broke. Trying again\u2026'; if (overlayOpen('tower')) towerDraw(); } else { VS.note = 'The connection broke. Trying again\u2026'; vsView('lobby'); } } };
 // the line under the book: leave, ready
 function vsFoot() {
   const f = VS.bar, y = VS.you; if (!f) return; const key = [VS.ready.join(), !!VS.last, NET.open, y && y.name].join('|'); if (f.dataset.k === key) return; f.dataset.k = key; const had = f.contains(document.activeElement) && document.activeElement.id, B = (x, fn, c) => { const b = document.createElement('button'); b.className = 'btn ' + (c || ''); b.type = 'button'; b.textContent = x; b.onclick = () => { SFX.play('click', { vol: 0.5 }); fn(); }; return b; };

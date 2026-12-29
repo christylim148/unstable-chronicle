@@ -1,4 +1,4 @@
-"""Tells the browser game which keyboard a key press came from.
+"""Starts Unstable for two players: opens the game and tells it which keyboard a key came from.
 
 Reads keys with Windows Raw Input (it only listens, it never blocks or changes keys)
 and passes them to the game over a WebSocket on this PC only.
@@ -10,17 +10,23 @@ import ctypes
 import errno
 import hashlib
 import json
+import os
 import queue
 import re
 import socket
 import struct
+import subprocess
 import sys
 import threading
 import time
 import traceback
+import webbrowser
 
 HOST, PORT = "127.0.0.1", 38917
 GAME_ORIGIN = "https://uustorymode2d.netlify.app"
+GAME_URL = GAME_ORIGIN + "/?menu=simple&play=2"
+TITLE = "Unstable, 2 players"
+CLOSE_AFTER = 45  # seconds after the game has left
 MAX_FRAME = 4096
 MAX_QUEUE = 500
 
@@ -118,6 +124,7 @@ class Core:
         self.handles = {}  # device handle -> (id, name) or None if ignored
         self.held = {}     # id -> set of codes
         self.client = None
+        self.left_at = None  # when the game left, None while connected or before the first time
         self.shown = {}    # id -> last time --check showed it
 
     def _devices(self):
@@ -179,6 +186,7 @@ class Core:
     def connect(self, client):
         with self.lock:
             old, self.client = self.client, client
+            self.left_at = None
             self.held.clear()
             client.send({"t": "hello", "v": 1, "devices": self._devices()})
         if old:
@@ -192,6 +200,7 @@ class Core:
             if self.client is not client:
                 return
             self.client = None
+            self.left_at = time.monotonic()
             self.held.clear()
         self.say("The game has left. Waiting for it to come back.")
 
@@ -549,6 +558,164 @@ def windows_reader(core, ready):
         DispatchMessage(byref(msg))
 
 
+# ---------- Opening the game ----------
+
+def find_edge():
+    import winreg
+    for hive in (winreg.HKEY_CURRENT_USER, winreg.HKEY_LOCAL_MACHINE):
+        try:
+            path = winreg.QueryValue(
+                hive, r"SOFTWARE\Microsoft\Windows\CurrentVersion\App Paths\msedge.exe")
+        except OSError:
+            continue
+        path = (path or "").strip("\" ")
+        if os.path.isfile(path):
+            return path
+    for name in ("ProgramFiles(x86)", "ProgramFiles"):
+        path = os.path.join(os.environ.get(name, ""), "Microsoft", "Edge", "Application",
+                            "msedge.exe")
+        if os.environ.get(name) and os.path.isfile(path):
+            return path
+    return None
+
+
+def open_game():
+    edge = find_edge()
+    if edge:
+        try:
+            subprocess.Popen([edge, "--new-window", GAME_URL], stdin=subprocess.DEVNULL,
+                             stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+            return
+        except OSError:
+            pass
+    if not webbrowser.open(GAME_URL):
+        print("The game did not open. Open this address in Edge: " + GAME_URL, flush=True)
+
+
+# ---------- Desktop shortcut ----------
+
+SHORTCUT_SCRIPT = """
+$ErrorActionPreference = 'Stop'
+$desktop = [Environment]::GetFolderPath('Desktop')
+if (-not $desktop) { throw 'no desktop folder' }
+$file = [IO.Path]::Combine($desktop, $env:UNSTABLE_NAME)
+$link = (New-Object -ComObject WScript.Shell).CreateShortcut($file)
+$link.TargetPath = $env:UNSTABLE_PYTHON
+$link.Arguments = $env:UNSTABLE_ARGUMENTS
+$link.WorkingDirectory = $env:UNSTABLE_FOLDER
+$link.IconLocation = $env:UNSTABLE_ICON + ',0'
+$link.Save()
+"""
+
+
+def make_shortcut(program, icon):
+    # The real paths matter: Python from the Microsoft Store shows files in a different place.
+    program, icon = os.path.realpath(program), os.path.realpath(icon)
+    powershell = os.path.join(os.environ["SystemRoot"], "System32", "WindowsPowerShell", "v1.0",
+                              "powershell.exe")
+    env = dict(os.environ, UNSTABLE_NAME=TITLE + ".lnk", UNSTABLE_PYTHON=sys.executable,
+               UNSTABLE_ARGUMENTS='"%s"' % program, UNSTABLE_FOLDER=os.path.dirname(program),
+               UNSTABLE_ICON=icon)
+    subprocess.run([powershell, "-NoProfile", "-NonInteractive", "-Command", SHORTCUT_SCRIPT],
+                   env=env, check=True, timeout=30, stdin=subprocess.DEVNULL,
+                   stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+                   creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
+
+
+def copy_program(source, target):
+    """Copy with the same file date, so that a newer download can be recognised later."""
+    with open(source, "rb") as f:
+        data = f.read()
+    with open(target + ".new", "wb") as f:
+        f.write(data)
+    date = os.stat(source).st_mtime_ns
+    os.utime(target + ".new", ns=(date, date))
+    os.replace(target + ".new", target)
+
+
+def ask_yes_no(question):
+    import msvcrt
+    while msvcrt.kbhit():  # forget keys pressed before the question
+        msvcrt.getwch()
+    print(question, flush=True)
+    key = msvcrt.getwch()
+    while msvcrt.kbhit():  # special keys arrive as two characters
+        msvcrt.getwch()
+    return key in ("y", "Y")
+
+
+def set_up_shortcut():
+    """Ask once about the shortcut. After a yes, keep the copy it starts up to date."""
+    try:
+        folder = os.path.join(os.environ["LOCALAPPDATA"], "Unstable2Players")
+        program = os.path.join(folder, "Unstable-2-players.py")
+        icon = os.path.join(folder, "mace.ico")
+        answer_file = os.path.join(folder, "shortcut.txt")
+        me = os.path.realpath(__file__)
+        if os.path.exists(program) and os.path.samefile(me, program):
+            return
+        if os.path.exists(answer_file):
+            with open(answer_file) as f:
+                wanted = f.read().strip() == "yes"
+            if wanted and (not os.path.exists(program)
+                           or os.stat(me).st_mtime_ns > os.stat(program).st_mtime_ns):
+                copy_program(me, program)
+            return
+        wanted = ask_yes_no("Put a shortcut on your desktop? Y or N")
+        os.makedirs(folder, exist_ok=True)
+        if wanted:
+            copy_program(me, program)
+            with open(icon, "wb") as f:
+                f.write(base64.b64decode(ICON))
+            make_shortcut(program, icon)
+            print("The shortcut is on your desktop.", flush=True)
+        with open(answer_file, "w") as f:
+            f.write("yes" if wanted else "no")
+    except Exception:
+        print("The shortcut could not be set up, but you can still play.", flush=True)
+
+
+# The Minecraft mace, 16, 32, 48 and 256 pixels
+ICON = (
+    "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"
+)
+
+
 # ---------- Start ----------
 
 def wait_for_enter():
@@ -558,7 +725,32 @@ def wait_for_enter():
         pass
 
 
+class Countdown:
+    """Says when to close: some time after the game left, never before it first connected."""
+
+    def __init__(self, core, seconds):
+        self.core, self.seconds = core, seconds
+        self.shown = None
+
+    def finished(self):
+        left_at = self.core.left_at
+        if left_at is None:
+            self.shown = None
+            return False
+        remaining = left_at + self.seconds - time.monotonic()
+        if remaining <= 0:
+            return True
+        for step in (5, 15, 30, self.seconds):
+            if remaining <= step:
+                if step != self.shown:
+                    self.shown = step
+                    print("This window closes in %d seconds." % step, flush=True)
+                break
+        return False
+
+
 def run(args):
+    launch = not (args.check or args.fake or args.no_open)
     # Only this thread prints. Clicking into a console window can pause printing,
     # and that must not hold up the keys.
     output = queue.Queue()
@@ -570,10 +762,19 @@ def run(args):
         except OSError as e:
             if e.errno != errno.EADDRINUSE:
                 raise
+            if launch:
+                print("The launcher is probably running already. Opening only the game.")
+                print("This window closes in a few seconds. Keep the other one open.", flush=True)
+                open_game()
+                time.sleep(6)
+                return 0
             print("The keyboard helper is probably already running (port %d is in use)." % PORT)
             print("Look for its other window.")
             wait_for_enter()
             return 1
+    if launch:
+        set_up_shortcut()
+    countdown = Countdown(core, CLOSE_AFTER)
 
     def ready():
         if not core._devices():
@@ -581,11 +782,18 @@ def run(args):
         if args.check:
             output.put("Press keys on each keyboard. Its name appears here, never the key.")
         else:
-            output.put("Go back to the game and press Connect keyboards.")
+            if not launch:
+                output.put("Go back to the game and press Connect keyboards.")
             output.put("Keys are passed to the game only while the game asks for them.")
             threading.Thread(target=accept_loop, daemon=True,
                              args=(server, core, {GAME_ORIGIN, *args.dev_origin})).start()
-        output.put("Close this window to stop.")
+        if launch:
+            output.put("Opening the game in Edge.")
+            output.put("If Edge asks whether the page may reach apps on this device, choose Allow.")
+            output.put("Leave this window open while you play.")
+            output.put(open_game)  # done by the printing thread, so it cannot delay the keys
+        else:
+            output.put("Close this window to stop.")
 
     def read_keys():
         try:
@@ -599,24 +807,33 @@ def run(args):
         try:
             item = output.get(timeout=0.5)  # the timeout lets Ctrl+C work on Windows
         except queue.Empty:
+            if launch and countdown.finished():
+                return 0
             continue
         if isinstance(item, Exception):
             raise item
-        print(item, flush=True)
+        if callable(item):
+            item()
+        else:
+            print(item, flush=True)
 
 
 def main():
-    parser = argparse.ArgumentParser(description="Tells the game which keyboard a key came from.")
+    parser = argparse.ArgumentParser(description="Starts Unstable for two players.")
     parser.add_argument("--check", action="store_true",
                         help="only show the name of the keyboard that is used")
     parser.add_argument("--dev-origin", action="append", default=[], metavar="URL",
                         help="also accept the game from this address")
     parser.add_argument("--fake", action="store_true", help="fake keyboards, for tests")
+    parser.add_argument("--no-open", action="store_true",
+                        help="only pass on the keys: open nothing, ask nothing, never close")
     args = parser.parse_args()
     if sys.platform != "win32" and not args.fake:
         print("This program only works on Windows.")
         return 1
     try:
+        if sys.platform == "win32":
+            ctypes.windll.kernel32.SetConsoleTitleW(TITLE)
         return run(args)
     except KeyboardInterrupt:
         return 0

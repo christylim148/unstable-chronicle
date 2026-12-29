@@ -121,21 +121,21 @@ function duelRound() {
 }
 function duelTick() {
   const m = G.match; m.t++;
-  if (m.phase === 'count' && m.t >= (m.tower ? 100 : 150)) { m.phase = 'fight'; m.t = 0; SFX.play('levelup', { vol: 0.4, rate: 1.4 }); }
+  if (m.phase === 'count' && m.t >= (m.tower ? 100 : m.rk ? 110 : 150)) { m.phase = 'fight'; m.t = 0; SFX.play('levelup', { vol: 0.4, rate: 1.4 }); }
   // taking turns: only so many come at you, each until they are down; the rest wait on their side
   if (m.co) { if (m.phase === 'fight' && m.t % 20 === 1) coTurns(); }
   else if (m.phase === 'fight' && m.cfg.turns && m.t % 20 === 1) {
     const h = G.hero, L = foes().sort((a, b) => (b.heroToken ? 1 : 0) - (a.heroToken ? 1 : 0) || Math.abs(a.x - h.x) - Math.abs(b.x - h.x));
     L.forEach((f, i) => { f.heroToken = i < m.cfg.turns; if (f.bot) f.bot.gap = f.heroToken ? null : 8 + (f.id % 5) * 1.5; });
   }
-  if (m.loc) { lpTick(); return; } if (m.tower) { climbTick(); return; } if (m.net) { vsTick(); return; }
+  if (m.loc) { lpTick(); return; } if (m.rk) { rkTick(); return; } if (m.tower) { climbTick(); return; } if (m.net) { vsTick(); return; }
   if (m.phase === 'end' && m.t >= 130) {
     if (m.score[0] >= m.need || m.score[1] >= m.need) duelFinish();
     else { m.round++; duelRound(); }
   }
 }
 function duelDeath(p) {
-  const m = G.match; if (!m || m.phase !== 'fight') return; if (m.loc) { lpDeath(p); return; } if (m.tower) { towerDeath(p); return; } if (m.net) { vsDeath(p); return; }
+  const m = G.match; if (!m || m.phase !== 'fight') return; if (m.loc) { lpDeath(p); return; } if (m.rk) { rkDeath(p); return; } if (m.tower) { towerDeath(p); return; } if (m.net) { vsDeath(p); return; }
   if (!p.human && foes().some(f => f !== p)) { chat(p.name + ' is down', p.nameColor); return; }
   m.phase = 'end'; m.t = 0; m.score[p.human ? 1 : 0]++;
   SFX.play(p.human ? 'lose' : 'win', { vol: 0.6 });
@@ -181,9 +181,10 @@ function drawDuelHUD() {
   if (!one && alive.length > room) { g.textAlign = 'right'; g.font = hudFont(6.2 * h); hudText('and ' + (alive.length - room) + ' more', rx, ey + 6 * h, '#ddd'); }
   const ty = Math.max(pad, pauseLow());
   const q = G.touch ? Math.max(h, 1.35 * R.dpr) : h;   // readable on a phone held upright, too
+  if (m.rk) { rkTop(h, q, ty); drawChat(); drawHotbar(p); return; }
   if (m.tower) { towerTop(h, q, ty, alive); towerTitle(h); drawChat(); drawHotbar(p); return; }
   g.textAlign = 'center'; g.font = hudFont(10 * q); hudText(m.score[m.loc ? p.vs : 0] + '  -  ' + m.score[m.loc ? 1 - p.vs : 1], R.W / 2, ty + 10 * q, '#fff');
-  g.font = hudFont(6.5 * q); hudText((m.need > 1 ? 'Round ' + m.round + '   First to ' + m.need : 'One round') + (one ? '' : '   Enemies ' + alive.length + '/' + m.total), R.W / 2, ty + 20 * q, '#cbb8e6');
+  g.font = hudFont(6.5 * q); hudText((m.ranked ? 'Ranked   ' : '') + (m.need > 1 ? 'Round ' + m.round + '   First to ' + m.need : 'One round') + (one ? '' : '   Enemies ' + alive.length + '/' + m.total), R.W / 2, ty + 20 * q, '#cbb8e6');
   if (m.phase === 'count' || (m.phase === 'fight' && m.t < 40)) {
     const n = m.phase === 'fight' ? 'FIGHT' : String(3 - Math.floor(m.t / 50));
     g.font = hudFont(34 * h); hudText(n, R.W / 2, R.H * 0.38, n === 'FIGHT' ? '#ffd75e' : '#fff');

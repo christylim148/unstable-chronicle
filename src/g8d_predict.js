@@ -122,7 +122,7 @@ function vsKnocked() { if (VS.co) { coKnocked(); return; } const g = VS.fg, f = 
 // An oddity counts one; they are forgotten after twenty seconds. Six of them, and the match is called off without a winner.
 const VSODD = 6, VSWIN = 20000;
 function vsOdd(what, n) { const t = performance.now(); if (!VS.live || VS.co) return; for (let i = 0; i < (n || 1); i++) VS.odd.push([t, what]); VS.odd = VS.odd.filter(q => t - q[0] < VSWIN); if (VS.odd.length >= VSODD) { const w = {}; for (const q of VS.odd) w[q[1]] = (w[q[1]] || 0) + 1; netSend({ k: 'void', w: Object.keys(w).join(', ') }); vsVoid(Object.keys(w).join(', ')); } }
-function vsVoid(why) { if (!VS.live) return; VS.live = false; VS.last = { none: true, why: String(why || '').slice(0, 60), score: G.match.score.slice() }; VS.ready = [false, false]; G.mode = 'result'; G.paused = false; SFX.hush(0.3); updateTouchVis(); vsView('lobby'); }
+function vsVoid(why) { if (!VS.live) return; if (VS.mode === 'ranked') { rkNone('What arrived did not fit the rules of the game several times. A very bad connection can cause this, too.'); return; } VS.live = false; VS.last = { none: true, why: String(why || '').slice(0, 60), score: G.match.score.slice() }; VS.ready = [false, false]; G.mode = 'result'; G.paused = false; SFX.hush(0.3); updateTouchVis(); vsView('lobby'); }
 // the keys of the guest: whole numbers that go up, only keys that exist, a direction no longer than one
 let vsKeyN = 0, vsKeyT = 0;
 function vsCleanKeys(L) {

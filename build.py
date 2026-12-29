@@ -762,6 +762,14 @@ for n in ['cornflower', 'oxeye_daisy', 'poppy', 'lever']: items.setdefault('i:' 
 items['i:noteblock'] = tex('block/note_block'); items['i:lantern'] = tex('item/lantern'); items['i:happy_ghast_spawn_egg'] = tex('item/happy_ghast_spawn_egg'); items['i:ender_chest'] = items['x:ender_chest']; items['p:glint'] = tex('particle/glitter_4'); items['p:firework'] = tex('particle/spark_3')
 
 # ---------- animated blocks: the strip stays whole in the atlas; the map entry names one frame, how many there are, how long each lasts and in which order ----------
+for n in ('stone_sword', 'copper_sword', 'iron_sword', 'golden_sword', 'diamond_sword', 'netherite_sword'):   # the ranks
+    if 'i:' + n not in items: items['i:' + n] = tex('item/' + n)
+for n in ('smithing_table_top', 'smithing_table_side'): items['b:' + n] = tex('block/' + n)   # what the figure on the trim page stands on
+# armor trims: the smithing templates of the 18 patterns and the 11 materials, as icons
+TRIMS = ['sentry', 'dune', 'coast', 'wild', 'ward', 'eye', 'vex', 'tide', 'snout', 'rib', 'spire', 'wayfinder', 'shaper', 'silence', 'raiser', 'host', 'flow', 'bolt']
+TRMATS = ['quartz', 'iron', 'netherite', 'redstone', 'copper', 'gold', 'emerald', 'diamond', 'lapis', 'amethyst', 'resin']
+for n in [t + '_armor_trim_smithing_template' for t in TRIMS] + ['quartz', 'iron_ingot', 'netherite_ingot', 'redstone', 'copper_ingot', 'gold_ingot', 'emerald', 'diamond', 'lapis_lazuli', 'amethyst_shard', 'resin_brick'] + [m + '_' + q for m in ('netherite', 'diamond', 'iron', 'golden') for q in ('helmet', 'chestplate', 'leggings', 'boots')]:
+    if 'i:' + n not in items: items['i:' + n] = tex('item/' + n)
 strip = {}
 for k, im in items.items():
     if k[:2] != 'b:' or im.height <= im.width or im.height % im.width: continue
@@ -1072,6 +1080,21 @@ for k, a in {'ffn': (NE, NE, NE, NE), 'ffd': (DI, NE, DI, DI), 'ffh': (NE, NE, D
 cl = trimmed(hu, 'trims/entity/humanoid/wild', 'quartz'); a6 = trimmed(hu, 'trims/entity/humanoid/spire', 'redstone'); b6 = trimmed(hu, 'trims/entity/humanoid/eye', 'quartz'); cl.paste(a6.crop((0, 0, 64, 16)), (0, 0)); cl.paste(b6.crop((0, 16, 16, 32)), (0, 16))
 eq['clownset'] = uri(cl); eq['clownset_legs'] = uri(trimmed('entity/equipment/humanoid_leggings/netherite', 'trims/entity/humanoid_leggings/spire', 'redstone'))
 A['equip'] = eq
+# armor trims: every pattern for armor (left) and leggings (right) in the grey steps of trim_base, then the four item overlays; the colors come from the palettes
+_tb = [tex('palettes/trim_base').getpixel((i, 0))[:3] for i in range(8)]; _ti = Image.new('RGBA', (128, 32 * len(TRIMS) + 16), (0, 0, 0, 0))
+for _i, _t in enumerate(TRIMS):
+    for _j, _d in enumerate(('humanoid', 'humanoid_leggings')): _ti.paste(tex('trims/entity/%s/%s' % (_d, _t)).convert('RGBA'), (64 * _j, 32 * _i))
+for _i, _q in enumerate(('helmet', 'chestplate', 'leggings', 'boots')): _ti.paste(tex('trims/items/%s_trim' % _q).convert('RGBA'), (16 * _i, 32 * len(TRIMS)))
+_px = _ti.load(); _bad = 0
+for _y in range(_ti.height):
+    for _x in range(_ti.width):
+        _r, _g, _b, _a = _px[_x, _y]
+        if not _a: _px[_x, _y] = (0, 0, 0, 0); continue
+        if (_r, _g, _b) not in _tb: _bad += 1; continue
+        _px[_x, _y] = (_tb.index((_r, _g, _b)) * 32, 0, 0, 255)   # the red channel says which of the eight steps
+if _bad: print('trim pixels off the palette:', _bad)
+_pal = lambda n: [('%02x%02x%02x' % tex('palettes/trim/' + n).getpixel((i, 0))[:3]) for i in range(8)]
+A['trims'] = {'d': uri(_ti), 'pat': TRIMS, 'mat': TRMATS, 'pal': {n: _pal(n) for n in TRMATS + ['iron_darker', 'gold_darker', 'diamond_darker', 'netherite_darker', 'copper_darker']}}
 
 # ---------- sounds ----------
 snd = {}
@@ -1201,8 +1224,8 @@ if LA:
     tot = lambda *k: sum(total.get(q, 0) for q in k); own = gz(shell('', '').encode()); mb = lambda n: 'Downloads about %d MB' % -(-n // 1000000)
     total['pick'] = os.path.getsize(LP) + os.path.getsize(SP); small = own + tot('core', 'snd', 'pick'); big = small + tot('lib', 'eps')
     open(os.path.join(WEB, 'index.html'), 'w', encoding='utf-8').write(shell(mb(small), mb(big)))
-    open(os.path.join(WEB, '_headers'), 'w').write('/f/*\n  Cache-Control: public, max-age=31536000, immutable\n/keyboard-helper.py\n  Content-Type: text/x-python; charset=utf-8\n  Content-Disposition: attachment; filename="keyboard-helper.py"\n')
-    _kb = os.path.join(ROOT, 'tools', 'keyboards', 'keyboard-helper.py')   # two keyboards on one PC: the game offers this file for download
-    if os.path.exists(_kb): open(os.path.join(WEB, 'keyboard-helper.py'), 'w', newline='\n').write(open(_kb).read())
+    open(os.path.join(WEB, '_headers'), 'w').write('/f/*\n  Cache-Control: public, max-age=31536000, immutable\n/Unstable-2-players.py\n  Content-Type: text/x-python; charset=utf-8\n  Content-Disposition: attachment; filename="Unstable-2-players.py"\n')
+    _kb = os.path.join(ROOT, 'tools', 'keyboards', 'Unstable-2-players.py')   # two keyboards on one PC: the game offers this file for download
+    if os.path.exists(_kb): open(os.path.join(WEB, 'Unstable-2-players.py'), 'w', newline='\n').write(open(_kb).read())
     print('website: page', own, 'to the simple menu', own + tot('core'), 'with its sounds', small, 'library', big, {k: v for k, v in total.items()})
 print('atlas', W, 'x', H, 'sprites', len(placed), 'sounds', len(snd), 'html bytes', len(html))

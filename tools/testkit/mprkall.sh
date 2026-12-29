@@ -1,0 +1,2 @@
+# all parts of the ranked test at the same time. mprkall.sh [LAG LOSS]
+cd /tmp/t; for p in flow race leave far; do (timeout 115 node mprk.js $p $1 $2 > /tmp/q/mprk_$p.txt 2>&1 &); sleep 2; done; (OFF=1 timeout 115 node mprk.js race $1 $2 > /tmp/q/mprk_race2.txt 2>&1 &); sleep 20; for i in $(seq 1 80); do pgrep -f "node mprk.js" > /dev/null || break; sleep 1; done; for p in flow race race2 leave far; do echo "== $p"; cat /tmp/q/mprk_$p.txt; done

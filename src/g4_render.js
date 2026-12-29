@@ -125,6 +125,7 @@ function mobSprite(key, hpx) {
   return { img: c, hurt: u, face: c, w: SPR.W, h: SPR.H, cx: SPR.W / 2 };
 }
 function buildSprite(img, slim, armor) {
+  const src = [img, slim, armor];
   if (!(armor && armor.empty)) img = opaqueBase(img);
   const S = SPR.S, c = document.createElement('canvas'); c.width = SPR.W * S; c.height = SPR.H * S;
   const g = c.getContext('2d'); g.imageSmoothingEnabled = false;
@@ -166,7 +167,7 @@ function buildSprite(img, slim, armor) {
   const f = document.createElement('canvas'); f.width = 72; f.height = 72; const fg = f.getContext('2d'); fg.imageSmoothingEnabled = false;
   fg.drawImage(img, 8, 8, 8, 8, 4, 4, 64, 64); fg.drawImage(img, 40, 8, 8, 8, 0, 0, 72, 72);
   if (armor && armor.empty) { fg.fillStyle = '#17131f'; fg.fillRect(0, 0, 72, 72); fg.drawImage(armor.tex, 8, 8, 8, 8, 12, 2, 48, 48); fg.drawImage(armor.chestTex, 20, 20, 8, 6, 8, 44, 56, 42); }
-  return { img: c, hurt: h, face: f, w: SPR.W, h: SPR.H, cx: SPR.W / 2 };
+  return { img: c, hurt: h, face: f, w: SPR.W, h: SPR.H, cx: SPR.W / 2, src };
 }
 
 // ===== RENDER =====
@@ -362,7 +363,7 @@ function drawSwordAt(p, hx, hy, u, fs, len) {
 }
 // the vanilla bitmap font: only whole multiples of its 8 px grid, so it stays sharp
 function hudFont(px) { const k = Math.max(1, Math.round(px / 8 + 0.12)); R.fpx = k; return `${k * 8}px UPix,ui-monospace,Menlo,monospace`; }
-function skinOf(p) { return R.skins[p.skin] || R.skins.default_steve; }
+function skinOf(p) { const sk = R.skins[p.skin] || R.skins.default_steve, code = trimOf(p); return code ? trimmed(sk.src && !sk.src[2] && trShown(p) || sk, code) : sk; }
 function drawPlayer(p, alpha) {
   const g = R.g, s = R.s;
   if (!p.alive || p.gone) return;

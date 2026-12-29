@@ -4,7 +4,8 @@ A 2D story-mode fan game about the Unstable SMP. Live: https://uustorymode2d.net
 
 - `src/` game code, joined in name order by `build.py`
 - `src/g7zz_tower*.js` the Tower: twenty floors, three rewards to choose from after each one
-- `src/g8e_duo.js` the Tower for two, `src/g8g_local.js` two players on one PC, with `tools/keyboards/keyboard-helper.py` to tell two keyboards apart
+- `src/g8e_duo.js` the Tower for two, `src/g8g_local.js` two players on one PC with two keyboards, with the launcher `tools/keyboards/Unstable-2-players.py` that tells the keyboards apart and opens the game
+- `src/g4c_trims.js`, `src/g8h_trimpage.js` armor trims (three sets of your own), `src/g8i_ranked.js` ranked games: a rating for every PvP kit, the endless run against bots, finding an opponent
 - `library/` the 3D library (main menu), `library/PLAN.md` history and working notes, `library/BUILDS.md` builds against the real pictures
 - `flame/` research for the FlameFrags episodes
 - `assets/` skins, covers, sounds; `site/` an older published page in one file, playable as it is; `build.py` writes the current website to `dist/web`

@@ -1,14 +1,14 @@
 // ===== PLAY WITH A FRIEND, 3: the menus =====
 // Built like the game's own options: a title, one column of buttons, Done at the bottom. A setting changes with a click ("Who can join: Private"); whatever needs room opens a page of its own.
-const VSUP = { name: 'home', how: 'home', new: 'home', find: 'home', join: 'home', kit: 'new', place: 'new', rules: 'new' };
+const VSUP = { get name() { return VS.nameFrom === 'rk' ? 'rk' : 'home'; }, how: 'home', new: 'home', find: 'home', join: 'home', kit: 'new', place: 'new', rules: 'new' };
 const VSTITLE = { home: 'Multiplayer', name: 'Your name', how: 'How it works', new: 'Create game', kit: 'Kit', place: 'Place', rules: 'Rules', find: 'Find games', join: 'Join with code' };
 function vsView(v) {
-  if (playing() && !VS.live) pauseGame(); const was = VS.view, top = was !== v || !overlayOpen('mp'); VS.view = v; VS.anim = !top ? '' : VSUP[was] === v ? 'up' : 'in'; if (VSUP[was] === v) VS.focus = { name: 'mpWho', how: 'mpHow', loc: 'mpLoc', lpk: 'lpBoards', lpb: 'lpKit', lpe0: 'lpc0', lpe1: 'lpc1', new: 'mpNew', find: 'mpFind', join: 'mpJoin', kit: 'mpKit', place: 'mpPlace', rules: 'mpRules' }[was];
+  if (playing() && !VS.live) pauseGame(); const was = VS.view, top = was !== v || !overlayOpen('mp'); VS.view = v; VS.anim = !top ? '' : VSUP[was] === v ? 'up' : 'in'; if (VSUP[was] === v) VS.focus = { name: 'mpWho', how: 'mpHow', loc: 'mpLoc', rk: 'mpRk', lpk: 'lpBoards', lpb: 'lpKit', lpe0: 'lpc0', lpe1: 'lpc1', new: 'mpNew', find: 'mpFind', join: 'mpJoin', kit: 'mpKit', place: 'mpPlace', rules: 'mpRules' }[was];
   if (v !== 'find') netUnwatch(); vsDraw(); if (!overlayOpen('mp')) openOverlay('mp', VS.live || G.mode === 'result'); if (top) for (const e of document.querySelectorAll('#mp .panel, #mp .mcbody')) e.scrollTop = 0;
 }
 // Escape goes one page back, not out of the menu. A game that waits or a lobby is only left with its button
 function vsEsc() {
-  const v = VS.view; if (v === 'lpp') lpResume(); else if (/^lpe/.test(v) && LPX.bind) { LPX.bind = null; vsDraw(); } else if (v === 'lpl' || v === 'lpo') { /* only with its buttons */ } else if (VSUP[v]) vsView(VSUP[v]); else if (v === 'busy' || v === 'err') { const b = document.getElementById('mpBack'); if (b) b.click(); } else if (v === 'pause') { if (VS.pause !== 'lost') { netSend({ k: 'resume' }); vsPause(false); } } else if (v === 'home') vsOut(); return true;
+  const v = VS.view; if (/^rk./.test(v) && rkEsc(v)) return true; if (v === 'lpp') lpResume(); else if (/^lpe/.test(v) && LPX.bind) { LPX.bind = null; vsDraw(); } else if (v === 'lpl' || v === 'lpo') { /* only with its buttons */ } else if (VSUP[v]) vsView(VSUP[v]); else if (v === 'busy' || v === 'err') { const b = document.getElementById('mpBack'); if (b) b.click(); } else if (v === 'pause') { if (VS.pause !== 'lost') { netSend({ k: 'resume' }); vsPause(false); } } else if (v === 'home') vsOut(); return true;
 }
 const vsOut = () => { VS.err = ''; if (G.mode === 'duel' || G.mode === 'result') { G.paused = false; toMenu(); } else backOverlay(); };
 const vsKeep = () => { VS.rules = vsRules(VS.rules); netSaved.rules = VS.rules; netStore(); };
@@ -35,10 +35,11 @@ function vsDraw() {
     add(mcBtn('Try the exact address', async () => { try { netLetGo(await netExact()); NET.exact = true; VS.err = VS.errK = ''; if (v === 'wait') { VS.note = 'Ready. Your friend\u2019s next try uses it.'; vsDraw(); } else if (VS.again) VS.again(); else vsDraw(); } catch (e) { VS.err = e.message; VS.errK = e.k; vsDraw(); } })); say('For two devices on the same Wi-Fi. The browser will ask for the microphone: only then does it tell a page the address. The game does not listen.');
   };
   if (v === 'lobby') coLobby(add, say, end, title);
+  else if (/^rk/.test(v)) rkPage(v, { add, say, end, title, col });
   else if (/^(loc|lp)/.test(v)) lpPage(v, { add, say, end, title, col });
   else if (v === 'home') {
-    add(mcBtn('Create game', () => vsView('new'), { id: 'mpNew' }), mcBtn('Find games', vsFind, { id: 'mpFind' }), mcBtn('Join with code', () => vsView('join'), { id: 'mpJoin' })); if (!G.touch) add(mcBtn('Two players, this PC', () => vsView('loc'), { id: 'mpLoc' }));
-    const two = kbE('div', 'mcrow gap'); two.append(mcBtn(VS.me.name === 'Player' ? 'Set your name' : 'Name: ' + VS.me.name, () => vsView('name'), { id: 'mpWho' }), mcBtn('How it works', () => vsView('how'), { id: 'mpHow' })); add(two); end(mcBtn('Done', vsOut));
+    add(mcBtn('Ranked', () => vsView('rk'), { id: 'mpRk', cls: 'primary', pics: ['i:diamond_sword'] }), mcBtn('Create game', () => vsView('new'), { id: 'mpNew' }), mcBtn('Find games', vsFind, { id: 'mpFind' }), mcBtn('Join with code', () => vsView('join'), { id: 'mpJoin' })); if (!G.touch) add(mcBtn('Two players, this PC', () => vsView('loc'), { id: 'mpLoc' }));
+    const two = kbE('div', 'mcrow gap'); two.append(mcBtn(VS.me.name === 'Player' ? 'Set your name' : 'Name: ' + VS.me.name, () => { VS.nameFrom = ''; vsView('name'); }, { id: 'mpWho' }), mcBtn('How it works', () => vsView('how'), { id: 'mpHow' })); add(two); end(mcBtn('Done', vsOut));
   } else if (v === 'name') {
     const w = kbE('label', 'mcfield'), n = kbE('input', 'mcin'); w.append(kbE('span', '', 'Your friend and the list of games show it'), n); Object.assign(n, { id: 'mpName', maxLength: 16, value: VS.me.name === 'Player' ? '' : VS.me.name, autocomplete: 'off', spellcheck: false }); n.oninput = () => { VS.me = vsClean(Object.assign({}, VS.me, { name: n.value })); netSaved.me = VS.me; netStore(); }; n.onkeydown = e => { if (e.key === 'Enter') up(); }; add(w);
     const R0 = netSaved.rec; if (R0) say('Against friends: ' + R0.w + ' won, ' + R0.l + ' lost', 'mid'); end(mcBtn('Done', up)); if (!G.touch) setTimeout(() => { if (VS.view === 'name') n.focus(); }, 40);
@@ -88,7 +89,7 @@ function vsList(add, end) {
   const b = kbE('div', 'mpgames'); b.id = 'mpGames'; b.setAttribute('aria-live', 'polite'); add(b); end(mcBtn('Refresh', () => { if (NETL.state === 'err') NETL.state = 'load'; netFetch(); vsRows(); }, { id: 'mpRefresh' }), mcBtn('Back', () => { VS.err = ''; vsView('home'); })); VS.listKey = ''; setTimeout(vsRows);
 }
 function vsRows() {
-  const b = document.getElementById('mpGames'); if (!b) return; const L = netGames(), key = NETL.state + '|' + (NETL.err ? NETL.err.k : '') + L.map(q => [q.r.$id, q.r.seat, q.gone ? 1 : 0, q.r.hostName, q.r.detail].join()).join('|'); if (VS.listKey === key) return; VS.listKey = key; const had = document.activeElement && b.contains(document.activeElement) && document.activeElement.dataset.id, out = [], E = kbE;
+  const b = document.getElementById('mpGames'); if (!b) return; const L = netGames().filter(q => q.r.gameMode !== 'ranked'), key = NETL.state + '|' + (NETL.err ? NETL.err.k : '') + L.map(q => [q.r.$id, q.r.seat, q.gone ? 1 : 0, q.r.hostName, q.r.detail].join()).join('|'); if (VS.listKey === key) return; VS.listKey = key; const had = document.activeElement && b.contains(document.activeElement) && document.activeElement.dataset.id, out = [], E = kbE;
   if (NETL.state === 'load') out.push(E('p', 'mcbig', 'Looking for games'), mcDots());
   else if (NETL.state === 'err') { const p = E('p', 'mcsay mperr', NETL.err ? NETL.err.message : NETMSG.nodir); p.setAttribute('role', 'alert'); out.push(p, mcBtn('Try again', () => { NETL.state = 'load'; vsRows(); netFetch(); })); }
   else if (!L.length) out.push(E('p', 'mcbig', 'Nobody is waiting right now'), E('p', 'mcsay mid', 'New games appear here by themselves'), mcBtn('Create a public game', () => { netSaved.pub = true; netStore(); vsOpen(); }, { id: 'mpPub' }));

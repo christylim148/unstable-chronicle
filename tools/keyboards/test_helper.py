@@ -1,7 +1,9 @@
-"""Tests for keyboard-helper.py. Run: python3 -I test_helper.py (the helper must not be running)"""
+"""Tests for Unstable-2-players.py. Run: python3 -I test_helper.py (the launcher must not be running)"""
 import base64
+import contextlib
 import ctypes
 import importlib.util
+import io
 import json
 import os
 import queue
@@ -10,13 +12,16 @@ import statistics
 import struct
 import subprocess
 import sys
+import tempfile
 import threading
 import time
+import types
 import unittest
+from unittest import mock
 
 sys.dont_write_bytecode = True
-FILE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "keyboard-helper.py")
-spec = importlib.util.spec_from_file_location("keyboard_helper", FILE)
+FILE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "Unstable-2-players.py")
+spec = importlib.util.spec_from_file_location("launcher", FILE)
 kh = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(kh)
 
@@ -146,9 +151,10 @@ class Game:
         self.sync()
 
 
-class Fake(unittest.TestCase):
-    def start(self, *options):
-        proc = subprocess.Popen([sys.executable, "-I", FILE, "--fake", *options], text=True,
+class Running(unittest.TestCase):
+    def start(self, *options, command=None, until="Close this window to stop."):
+        command = command or [sys.executable, "-I", FILE, "--fake", *options]
+        proc = subprocess.Popen(command, text=True,
                                 stdin=subprocess.PIPE, stdout=subprocess.PIPE, bufsize=1)
         self.lines = queue.Queue()
         self.said = []
@@ -167,7 +173,7 @@ class Fake(unittest.TestCase):
             proc.stdout.close()
         self.addCleanup(stop)
         self.proc = proc
-        self.wait_line("Close this window to stop.")
+        self.wait_line(until)
 
     def wait_line(self, text):
         while True:
@@ -188,6 +194,8 @@ class Fake(unittest.TestCase):
     def key(self, kb, code, down, repeat=False):
         return {"t": "key", "id": kb, "code": code, "down": down, "repeat": repeat}
 
+
+class Fake(Running):
     def test_handshake(self):
         self.start("--dev-origin", "http://localhost:5173")
         for origin in ("https://evil.example", None, ORIGIN + "/", "null", ORIGIN.upper()):
@@ -305,6 +313,244 @@ class Fake(unittest.TestCase):
                                 capture_output=True, timeout=5)
         self.assertIn("already running", second.stdout)
         self.assertEqual(second.returncode, 1)
+
+
+# Runs the launcher with stand-ins for the Windows parts. Each step is printed.
+DRIVER = r"""
+import argparse, importlib.util, sys, types
+sys.dont_write_bytecode = True
+spec = importlib.util.spec_from_file_location("launcher", sys.argv[1])
+kh = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(kh)
+kh.CLOSE_AFTER = float(sys.argv[2])
+kh.windows_reader = kh.fake_reader
+kh.set_up_shortcut = lambda: print("ASKED", flush=True)
+kh.find_edge = lambda: "edge.exe"
+kh.subprocess = types.SimpleNamespace(
+    DEVNULL=None, Popen=lambda command, **options: print("STARTED", command, flush=True))
+if "nosleep" in sys.argv:
+    kh.time.sleep = lambda seconds: print("SLEPT", seconds, flush=True)
+sys.exit(kh.run(argparse.Namespace(check=False, fake=False, dev_origin=[],
+                                   no_open="noopen" in sys.argv)))
+"""
+STARTED = "STARTED ['edge.exe', '--new-window', '%s/?menu=simple&play=2']" % ORIGIN
+
+
+class Launcher(Running):
+    def launch(self, seconds, *words, until="STARTED"):
+        self.start(command=[sys.executable, "-I", "-c", DRIVER, FILE, str(seconds), *words],
+                   until=until)
+
+    def test_opens_then_closes_after_leaving(self):
+        self.launch(1.5)
+        self.assertEqual(self.said[0], "ASKED")
+        self.assertEqual(self.said[-1], STARTED)
+        self.assertIn("choose Allow", " ".join(self.said))
+        time.sleep(2.2)
+        self.assertIsNone(self.proc.poll())  # never before the first connection
+        game = self.game()
+        game.get()
+        time.sleep(2.2)
+        self.assertIsNone(self.proc.poll())
+        game.sock.close()
+        self.wait_line("has left")
+        self.wait_line("closes in")
+        game = self.game()  # a quick return
+        self.assertEqual(game.get()["t"], "hello")
+        time.sleep(2.2)
+        self.assertIsNone(self.proc.poll())
+        game.sock.close()
+        left = time.monotonic()
+        self.assertEqual(self.proc.wait(5), 0)
+        self.assertGreater(time.monotonic() - left, 1.4)
+
+    def test_port_taken_opens_the_game(self):
+        self.start()
+        second = subprocess.run([sys.executable, "-I", "-c", DRIVER, FILE, "45", "nosleep"],
+                                input="", text=True, capture_output=True, timeout=5)
+        self.assertEqual(second.returncode, 0, second.stderr)
+        self.assertIn("running already", second.stdout)
+        self.assertEqual(second.stdout.splitlines()[-2:], [STARTED, "SLEPT 6"])
+
+    def stays_quiet(self):
+        game = self.game()
+        game.get()
+        game.sock.close()
+        self.wait_line("has left")
+        time.sleep(1.2)
+        self.assertIsNone(self.proc.poll())
+        self.proc.kill()
+        self.proc.wait()
+        time.sleep(0.1)
+        text = " ".join(self.said + list(self.lines.queue))
+        for word in ("ASKED", "STARTED", "closes in", "shortcut", "Opening"):
+            self.assertNotIn(word, text)
+
+    def test_no_open(self):
+        self.launch(0.1, "noopen", until="Close this window to stop.")
+        self.stays_quiet()
+
+    def test_fake_is_like_no_open(self):
+        # The same stand-ins, but started with --fake through main().
+        code = DRIVER.split("sys.exit(")[0] + 'sys.argv[1:] = ["--fake"]\nsys.exit(kh.main())\n'
+        self.start(command=[sys.executable, "-I", "-c", code, FILE, "0.1"])
+        self.stays_quiet()
+
+
+class Countdown(unittest.TestCase):
+    def test_texts(self):
+        core, out = kh.Core(lambda text: None), io.StringIO()
+        with mock.patch.object(kh.time, "monotonic") as now, contextlib.redirect_stdout(out):
+            countdown = kh.Countdown(core, kh.CLOSE_AFTER)
+            now.return_value = 1000
+            self.assertFalse(countdown.finished())
+            core.left_at = 1000
+            for second in range(45):
+                now.return_value = 1000 + second
+                self.assertFalse(countdown.finished())
+            now.return_value = 1045
+            self.assertTrue(countdown.finished())
+        self.assertEqual(out.getvalue().split("\n")[:-1],
+                         ["This window closes in %d seconds." % n for n in (45, 30, 15, 5)])
+
+
+class Windows(unittest.TestCase):
+    """Edge and the shortcut, with stand-ins."""
+
+    def setUp(self):
+        temp = tempfile.TemporaryDirectory()
+        self.addCleanup(temp.cleanup)
+        self.dir = os.path.join(temp.name, "it's a $HOME \u00e9")
+        self.app = os.path.join(self.dir, "local", "Unstable2Players")
+        self.copy = os.path.join(self.app, "Unstable-2-players.py")
+        self.me = self.write("downloads/Unstable-2-players (1).py", b"one")
+        self.registry = {}
+        self.typed = []
+        self.use(mock.patch.dict(os.environ, {
+            "LOCALAPPDATA": os.path.join(self.dir, "local"), "SystemRoot": self.dir,
+            "ProgramFiles": os.path.join(self.dir, "pf"),
+            "ProgramFiles(x86)": os.path.join(self.dir, "pf86")}))
+
+        def query(hive, path):
+            assert path == r"SOFTWARE\Microsoft\Windows\CurrentVersion\App Paths\msedge.exe"
+            if hive not in self.registry:
+                raise FileNotFoundError
+            return self.registry[hive]
+        self.use(mock.patch.dict(sys.modules, {
+            "winreg": types.SimpleNamespace(HKEY_CURRENT_USER="user", HKEY_LOCAL_MACHINE="machine",
+                                            QueryValue=query),
+            "msvcrt": types.SimpleNamespace(kbhit=lambda: False,
+                                            getwch=lambda: self.typed.pop(0))}))
+        self.use(mock.patch.object(kh, "__file__", self.me))
+        self.run_ = self.use(mock.patch.object(kh.subprocess, "run"))
+        self.popen = self.use(mock.patch.object(kh.subprocess, "Popen"))
+        self.browser = self.use(mock.patch.object(kh.webbrowser, "open", return_value=True))
+
+    def use(self, patch):
+        self.addCleanup(patch.stop)
+        return patch.start()
+
+    def write(self, name, data=b""):
+        path = os.path.join(self.dir, *name.split("/"))
+        os.makedirs(os.path.dirname(path), exist_ok=True)
+        with open(path, "wb") as f:
+            f.write(data)
+        return path
+
+    def read(self, path):
+        with open(path, "rb") as f:
+            return f.read()
+
+    def set_up(self):
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out):
+            kh.set_up_shortcut()
+        return out.getvalue()
+
+    def test_find_edge(self):
+        self.assertIsNone(kh.find_edge())
+        pf = self.write("pf/Microsoft/Edge/Application/msedge.exe")
+        self.assertEqual(kh.find_edge(), pf)
+        pf86 = self.write("pf86/Microsoft/Edge/Application/msedge.exe")
+        self.assertEqual(kh.find_edge(), pf86)
+        self.registry["machine"] = self.write("machine/msedge.exe")
+        self.assertEqual(kh.find_edge(), self.registry["machine"])
+        user = self.write("user/msedge.exe")
+        self.registry["user"] = '"%s"' % user
+        self.assertEqual(kh.find_edge(), user)
+        self.registry["user"] = "gone.exe"
+        self.assertEqual(kh.find_edge(), self.registry["machine"])
+
+    def test_open_game(self):
+        address = "https://uustorymode2d.netlify.app/?menu=simple&play=2"
+        kh.open_game()
+        self.browser.assert_called_once_with(address)
+        self.popen.assert_not_called()
+        edge = self.registry["user"] = self.write("user/msedge.exe")
+        kh.open_game()
+        self.assertEqual(self.popen.call_args.args, ([edge, "--new-window", address],))
+        self.assertFalse(self.popen.call_args.kwargs.get("shell"))
+        self.assertEqual(self.popen.return_value.mock_calls, [])  # not waited for
+        self.assertEqual(self.browser.call_count, 1)
+        self.popen.side_effect = OSError
+        kh.open_game()
+        self.assertEqual(self.browser.call_count, 2)
+
+    def test_shortcut_yes(self):
+        self.typed = ["y"]
+        self.assertIn("Y or N", self.set_up())
+        self.assertEqual(self.read(self.copy), b"one")
+        icon = self.read(os.path.join(self.app, "mace.ico"))
+        self.assertEqual(icon[:6], b"\0\0\1\0\4\0")
+        self.assertEqual([icon[6 + 16 * i] for i in range(4)], [16, 32, 48, 0])
+        command = self.run_.call_args.args[0]
+        self.assertTrue(command[0].endswith("powershell.exe"))
+        self.assertEqual(command[1:], ["-NoProfile", "-NonInteractive", "-Command",
+                                       kh.SHORTCUT_SCRIPT])
+        self.assertNotIn(self.dir, kh.SHORTCUT_SCRIPT)
+        env = self.run_.call_args.kwargs["env"]
+        self.assertEqual(env["UNSTABLE_NAME"], "Unstable, 2 players.lnk")
+        self.assertEqual(env["UNSTABLE_PYTHON"], sys.executable)
+        self.assertEqual(env["UNSTABLE_ARGUMENTS"], '"%s"' % os.path.realpath(self.copy))
+        self.assertEqual(self.set_up(), "")  # not asked twice
+        self.assertEqual(self.run_.call_count, 1)
+        with mock.patch.object(kh, "__file__", self.copy):
+            self.assertEqual(self.set_up(), "")
+            os.remove(os.path.join(self.app, "shortcut.txt"))
+            self.assertEqual(self.set_up(), "")  # the copy itself never asks
+
+    def test_copy_is_updated_only_by_a_newer_file(self):
+        self.typed = ["Y"]
+        self.set_up()
+        date = os.stat(self.me).st_mtime
+        self.write("downloads/Unstable-2-players (1).py", b"two")
+        os.utime(self.me, (date - 60, date - 60))
+        self.assertEqual(self.set_up(), "")
+        self.assertEqual(self.read(self.copy), b"one")
+        os.utime(self.me, (date + 60, date + 60))
+        self.assertEqual(self.set_up(), "")
+        self.assertEqual(self.read(self.copy), b"two")
+
+    def test_shortcut_no(self):
+        for key in ("n", "\r"):
+            self.typed = [key]
+            self.assertIn("Y or N", self.set_up())
+            self.assertEqual(self.set_up(), "")
+            self.assertFalse(os.path.exists(self.copy))
+            os.remove(os.path.join(self.app, "shortcut.txt"))
+        self.run_.assert_not_called()
+
+    def test_shortcut_fails(self):
+        for problem in (OSError(), subprocess.CalledProcessError(1, "x"),
+                        subprocess.TimeoutExpired("x", 30)):
+            self.run_.side_effect = problem
+            self.typed = ["y"]
+            lines = self.set_up().splitlines()  # asked again, because there is no shortcut yet
+            self.assertEqual(len(lines), 2)
+            self.assertIn("could not", lines[1])
+        with mock.patch.dict(os.environ):
+            del os.environ["LOCALAPPDATA"]
+            self.assertIn("could not", self.set_up())
 
 
 if __name__ == "__main__":

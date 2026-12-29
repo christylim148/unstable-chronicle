@@ -15,11 +15,12 @@ function towerPic(run, best) {
   if (run) { const [, y0, h] = rows[Math.min(TOPF, at) - 1], sk = R.skins[CAST[run.who].skin]; if (sk) { const Q = sk.img, s = Q.width / 16; g.drawImage(Q, 4 * s, 0, 8 * s, 8 * s, 0, (Hh - y0 - 1 - h) * P + (h * P - 16) / 2 + 2, 16, 16); } const s2 = run.who2 && R.skins[CAST[run.who2].skin]; if (s2) { const Q = s2.img, s = Q.width / 16; g.drawImage(Q, 4 * s, 0, 8 * s, 8 * s, BW * P - 16, (Hh - y0 - 1 - h) * P + (h * P - 16) / 2 + 2, 16, 16); } }
   c.setAttribute('role', 'img'); c.setAttribute('aria-label', run ? 'You are on floor ' + at + ' of ' + TOPF : 'The tower. Highest floor so far: ' + best); return c;
 }
+const co9own = r => !VS.co || r === VS.co.runs[coMe()];
 // everything you carry, in one row
 function towerHave(r) {
   const w = kbE('div', 'twhave'), it = (key, n, t) => { const i = kbE('i'); i.title = t || ''; i.append(mcPic(key)); if (n != null) i.append(String(n)); w.append(i); }, sep = () => { if (w.lastChild && w.lastChild.className !== 'sep') w.append(kbE('span', 'sep')); };
   for (const k in SUP9) if (r[k] > 0) it(k === 'orbitals' ? 'c:tnt' : SUP9[k][0], r[k], SUP9[k][2]); if (r.box.length) { sep(); const N = {}; for (const k of r.box) N[k] = (N[k] || 0) + 1; for (const k in N) it(BOX9[k].pic, N[k] > 1 ? N[k] : null, BOX9[k].name + ': ' + BOX9[k].say); } sep();
-  it('i:' + r.mat + '_chestplate', null, r.mat + ' armor'); for (const [k, i, t] of [['mace', 'i:mace', 'Mace'], ['axe', 'i:netherite_axe', 'Axe'], ['spear', 'i:netherite_spear', 'Spear'], ['wind', 'i:wind_charge', 'Wind charges'], ['pearl', 'i:ender_pearl', 'Ender pearls'], ['elytra', 'i:elytra', 'Elytra']]) if (r.k[k]) it(i, null, t);
+  it('i:' + r.mat + '_chestplate', null, r.mat + ' armor'); { const t = trimPieces(co9own(r) ? myTrim() : '')[1], k = w.lastChild.querySelector('canvas'); if (t && k) drawTrimItem(k.getContext('2d'), 1, myTrim(), r.mat, 1, 1, 16); } for (const [k, i, t] of [['mace', 'i:mace', 'Mace'], ['axe', 'i:netherite_axe', 'Axe'], ['spear', 'i:netherite_spear', 'Spear'], ['wind', 'i:wind_charge', 'Wind charges'], ['pearl', 'i:ender_pearl', 'Ender pearls'], ['elytra', 'i:elytra', 'Elytra']]) if (r.k[k]) it(i, null, t);
   const U = Object.keys(r.up).filter(k => r.up[k]); if (U.length) { sep(); for (const k of U) { const C9 = CARDS9[k]; it(C9.pics[C9.pics.length - 1] === 'i:netherite_sword' ? 'i:enchanted_book' : C9.pics[C9.pics.length - 1], r.up[k] > 1 ? r.up[k] : null, C9.name); } } w.setAttribute('aria-label', 'What you carry'); return w;
 }
 function towerView(v) {

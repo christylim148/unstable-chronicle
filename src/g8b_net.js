@@ -43,7 +43,7 @@ function netPeer() {
 }
 function netShut(pc) { pc.onconnectionstatechange = pc.ondatachannel = null; try { pc.close(); } catch (e) { /* is closed */ } }
 function netChannel(pc, ch) {
-  NET[ch.label] = ch; ch.onmessage = e => { if (NET.pc !== pc) return; NET.seen = performance.now(); let m; try { m = JSON.parse(e.data); } catch (x) { return; } if (window.__MP_LAG) { if (ch.label === 'u' && Math.random() < window.__MP_LAG[1]) return; setTimeout(() => netGot(m), window.__MP_LAG[0] * (ch.label === 'u' ? 0.6 + Math.random() * 0.8 : 1)); } else netGot(m); };
+  NET[ch.label] = ch; ch.onmessage = e => { if (NET.pc !== pc) return; NET.seen = performance.now(); let m; try { m = JSON.parse(e.data); } catch (x) { return; } if (window.__MP_LAG) { if (ch.label === 'u' && Math.random() < window.__MP_LAG[1]) return; const g = NET.gen; setTimeout(() => { if (NET.gen === g) netGot(m); }, window.__MP_LAG[0] * (ch.label === 'u' ? 0.6 + Math.random() * 0.8 : 1)); } else netGot(m); };
   ch.onclose = () => { if (NET.pc === pc) netLost(); }; ch.onopen = () => { if (NET.pc === pc && NET.u && NET.r && NET.u.readyState === 'open' && NET.r.readyState === 'open') netOpen(); }; if (ch.readyState === 'open') ch.onopen();
 }
 // Browsers hide a device's own address behind a random name that only its neighbours on the same network can look up. Two different browsers on ONE computer often cannot:

@@ -61,10 +61,10 @@ function dress(key, mat, mask) {
   R.skins[id].face = (R.skins[key] || R.skins[id]).face; return id;
 }
 function drawGear(p, x, y, h) {
-  const g = R.g, G_ = p.gear, w = Math.round(12 * h), T = { netherite: 'netherite', diamond: 'diamond', iron: 'iron' }[G_.mat]; let cx = x;
+  const g = R.g, G_ = p.gear, w = Math.round(12 * h), T = { netherite: 'netherite', diamond: 'diamond', iron: 'iron' }[G_.mat], tr = trimOf(p); let cx = x;
   for (let i = 0; i < 4; i++) {
     const d = G_.d[i]; g.fillStyle = 'rgba(0,0,0,.6)'; g.fillRect(cx, y, w, w + 3 * h); g.fillStyle = 'rgba(150,150,158,.62)'; g.fillRect(cx + h * 0.6, y + h * 0.6, w - 1.2 * h, w - 1.2 * h);
-    g.globalAlpha = d > 0 ? 1 : 0.18; if (d > 0 && d < 0.3 && (G.tick >> 3) % 2) g.globalAlpha = 0.55; spr('i:' + T + '_' + PIECE[i], cx + h, y + h, w - 2 * h, w - 2 * h); g.globalAlpha = 1;
+    g.globalAlpha = d > 0 ? 1 : 0.18; if (d > 0 && d < 0.3 && (G.tick >> 3) % 2) g.globalAlpha = 0.55; spr('i:' + T + '_' + PIECE[i], cx + h, y + h, w - 2 * h, w - 2 * h); drawTrimItem(g, i, tr, G_.mat, cx + h, y + h, w - 2 * h); g.globalAlpha = 1;
     if (d > 0) { g.fillStyle = '#000'; g.fillRect(cx + h, y + w, w - 2 * h, 1.6 * h); g.fillStyle = `hsl(${Math.round(120 * d)},100%,45%)`; g.fillRect(cx + h, y + w, (w - 2 * h) * d, 1.6 * h); }
     else { g.strokeStyle = '#ff5a5a'; g.lineWidth = 1.2 * h; g.beginPath(); g.moveTo(cx + 3 * h, y + 3 * h); g.lineTo(cx + w - 3 * h, y + w - 3 * h); g.stroke(); }
     cx += w + h;
