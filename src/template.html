@@ -262,7 +262,10 @@ input[type=range]:focus-visible{outline:var(--u) solid #fff}
 .crtop{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0}.crtop a{display:block;padding:12px 14px;background:var(--pbg2);border:2px solid var(--line);color:var(--ink);text-decoration:none}.crtop b{display:block;font-size:19px}.crtop a:hover,.crtop a:focus-visible{border-color:var(--ac)}.crlist{columns:3 170px;column-gap:18px;list-style:none;margin:8px 0;padding:0}.crlist li{break-inside:avoid;margin:0}.crlist a{display:block;padding:5px 0;min-height:30px}#credits a,#ending a,#chapters a{color:var(--ac)}@media (max-width:520px){.crtop{grid-template-columns:1fr}}
 /* the multiplayer menus, after the game's own option pages: --g is one dot of its interface, everything is a multiple of it */
 #mp{--g:2px}@media (min-width:700px) and (min-height:620px){#mp{--g:3px}}@media (min-width:1500px) and (min-height:900px){#mp{--g:4px}}
-#mp.mcw{padding:0;background:rgba(9,6,13,.78);--u:var(--g);--mcink:#fff;--mcdim:#b9b3bf}
+#mp.mcw{padding:0;background:rgba(9,6,13,.78);--u:var(--g);--mcink:#fff;--mcdim:#b9b3bf;font-family:var(--txt)}
+/* opened from the library, too: the library dresses the other dialogs in paper, these pages keep the game's letters, stone and colours */
+body.lib #mp.mcw{--ink:#f3eef8;--ink2:#b3a9c0;--pbg:#130916;--pbg2:#1f1326;--slot:#0c0610;--line:#3d2b49;--good:#6fe06a;--bad:#ff6b5e;--gold:#ffcf3f;--btnink:#fff;--btnsh:#3f3f3f;--ac:#c59aff;--pix:UPix,ui-monospace,Menlo,Consolas,monospace;--txt:Rubik,"Segoe UI",system-ui,-apple-system,sans-serif}
+body.lib #mp.mcw .panel{animation:none;border-radius:0;font:400 16px/1.5 var(--txt)}body.lib #mp.mcw h2{font:400 calc(8*var(--g))/1.2 var(--pix)}
 #mp.mcw .panel{width:100%;max-width:none;height:100%;max-height:none;padding:env(safe-area-inset-top) 0 0;border:0;border-image:none;background:none;box-shadow:none;overflow:hidden;display:flex;flex-direction:column;color:var(--mcink)}
 #mp.mcw h2{flex:none;margin:0;height:calc(26*var(--g));display:grid;place-items:center;text-align:center;font-size:calc(8*var(--g));color:#fff;text-shadow:var(--g) var(--g) 0 #3f3f3f;padding:0 12px}
 #mp.mcw #mpBox{flex:1;min-height:0;margin:0;display:flex;flex-direction:column}

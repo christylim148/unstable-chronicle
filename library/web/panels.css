@@ -84,22 +84,22 @@ body.lib .ov.show>.panel{animation:lib-in .5s var(--lp-ease)}
 @keyframes lib-in{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
 body.lib .panel,html[data-theme="light"] body.lib .panel{background:var(--lp-paper);color:var(--lp-ink);border:0;border-image:none;border-radius:5px;padding:34px 40px 32px;box-shadow:0 1px 0 rgba(255,255,255,.55) inset,0 2px 5px rgba(34,20,10,.22),0 26px 70px rgba(34,20,10,.42);font:400 17px/1.55 var(--lp-text);-webkit-font-smoothing:antialiased;scrollbar-width:thin;scrollbar-color:var(--lp-hair) transparent;overscroll-behavior:contain}
 body.lib .panel::-webkit-scrollbar{width:10px}body.lib .panel::-webkit-scrollbar-track{background:transparent}body.lib .panel::-webkit-scrollbar-thumb{background:var(--lp-hair);border:3px solid var(--lp-paper);border-radius:6px}
-body.lib .panel h2{font:400 34px/1.15 var(--lp-disp);margin:0 0 8px;color:var(--lp-ink)}
-body.lib .panel h3{font:600 18px/1.4 var(--lp-text);margin:28px 0 10px;color:var(--lp-ink)}
+body.lib .panel h2:where(:not(.mcw *)){font:400 34px/1.15 var(--lp-disp);margin:0 0 8px;color:var(--lp-ink)}
+body.lib .panel h3:where(:not(.mcw *)){font:600 18px/1.4 var(--lp-text);margin:28px 0 10px;color:var(--lp-ink)}
 body.lib .sub{color:var(--lp-soft);font-size:16px;line-height:1.55}
-body.lib b,body.lib strong{font-weight:600}
+body.lib b:where(:not(.mcw *)),body.lib strong:where(:not(.mcw *)){font-weight:600}
 /* buttons: a word on paper with a hairline; the one that matters is solid ink */
-body.lib .btn{border:1px solid var(--lp-line);border-image:none;border-radius:6px;background:transparent;color:var(--lp-ink);text-shadow:none;font:400 17px/1.2 var(--lp-text);min-height:44px;padding:8px 18px;transition:background .2s,border-color .2s}
-body.lib .btn:hover:not([disabled]),body.lib .btn:focus-visible{border-image:none;background:var(--lp-ac-soft);border-color:var(--lp-ac);color:var(--lp-ink)}
-body.lib .btn:active:not([disabled]){filter:none;background:rgba(93,58,31,.18)}
-body.lib .btn.primary,body.lib .btn.primary:hover:not([disabled]),body.lib .btn.primary:focus-visible{background:var(--lp-ac);border-color:var(--lp-ac);color:#fbf4e6;font-weight:600}
-body.lib .btn.primary:hover:not([disabled]){background:#4c2e17}
-body.lib .btn.on,body.lib .btn.on:hover,body.lib .btn.on:focus-visible{border:1.5px solid var(--lp-ac);color:var(--lp-ac);font-weight:600;background:transparent}
-body.lib .btn.small{min-height:44px;padding:6px 14px;font-size:16px}
-body.lib .btn[disabled]{border-color:var(--lp-hair);color:#94887a;background:transparent}
-body.lib .btn.primary[disabled]{background:var(--lp-paper2);border-color:var(--lp-hair);font-weight:400}
-body.lib .btn.danger{color:var(--lp-bad);border-color:rgba(143,42,28,.5)}
-body.lib .btn:focus-visible,body.lib .seg button:focus-visible,body.lib .stp button:focus-visible,body.lib .ov input[type=range]:focus-visible,body.lib .fighter:focus-visible{outline:2px solid var(--lp-ac);outline-offset:3px}
+body.lib .btn:where(:not(.mcw *)){border:1px solid var(--lp-line);border-image:none;border-radius:6px;background:transparent;color:var(--lp-ink);text-shadow:none;font:400 17px/1.2 var(--lp-text);min-height:44px;padding:8px 18px;transition:background .2s,border-color .2s}
+body.lib .btn:where(:not(.mcw *)):hover:not([disabled]),body.lib .btn:where(:not(.mcw *)):focus-visible{border-image:none;background:var(--lp-ac-soft);border-color:var(--lp-ac);color:var(--lp-ink)}
+body.lib .btn:where(:not(.mcw *)):active:not([disabled]){filter:none;background:rgba(93,58,31,.18)}
+body.lib .btn:where(:not(.mcw *)).primary,body.lib .btn:where(:not(.mcw *)).primary:hover:not([disabled]),body.lib .btn:where(:not(.mcw *)).primary:focus-visible{background:var(--lp-ac);border-color:var(--lp-ac);color:#fbf4e6;font-weight:600}
+body.lib .btn:where(:not(.mcw *)).primary:hover:not([disabled]){background:#4c2e17}
+body.lib .btn:where(:not(.mcw *)).on,body.lib .btn:where(:not(.mcw *)).on:hover,body.lib .btn:where(:not(.mcw *)).on:focus-visible{border:1.5px solid var(--lp-ac);color:var(--lp-ac);font-weight:600;background:transparent}
+body.lib .btn:where(:not(.mcw *)).small{min-height:44px;padding:6px 14px;font-size:16px}
+body.lib .btn:where(:not(.mcw *))[disabled]{border-color:var(--lp-hair);color:#94887a;background:transparent}
+body.lib .btn:where(:not(.mcw *)).primary[disabled]{background:var(--lp-paper2);border-color:var(--lp-hair);font-weight:400}
+body.lib .btn:where(:not(.mcw *)).danger{color:var(--lp-bad);border-color:rgba(143,42,28,.5)}
+body.lib .btn:where(:not(.mcw *)):focus-visible,body.lib .seg button:focus-visible,body.lib .stp button:focus-visible,body.lib .ov input[type=range]:focus-visible,body.lib .fighter:focus-visible{outline:2px solid var(--lp-ac);outline-offset:3px}
 /* choices */
 body.lib .set{gap:14px 24px}body.lib .set label{font-size:17px}body.lib .set .hint,body.lib .dset .hint{font-size:15px;line-height:1.45;color:var(--lp-soft)}
 body.lib .seg,html[data-theme="light"] body.lib .seg{background:transparent;border:0;gap:2px;margin-right:-4px}
@@ -114,6 +114,9 @@ body.lib .ov input[type=range]::-moz-range-track{height:2px;background:var(--lp-
 body.lib .ov input[type=range]::-webkit-slider-thumb{width:22px;height:22px;margin-top:-10px;border-radius:50%;background:var(--lp-paper);border:3px solid var(--lp-ac);box-shadow:0 1px 3px rgba(34,20,10,.3)}
 body.lib .ov input[type=range]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;background:var(--lp-paper);border:3px solid var(--lp-ac)}
 body.lib .tabs{gap:8px;margin-bottom:20px}
+/* the kit book lies straight on the blurred room, not on a sheet of its own */
+body.lib .panel.kbwin,html[data-theme="light"] body.lib .panel.kbwin{background:none;box-shadow:none;border-radius:0;padding:0;overflow:visible;color:#2b1a12}
+body.lib .kbwin .btn:not(.primary){background:var(--lp-paper)}body.lib .kbwin .btn:not(.primary):hover:not([disabled]),body.lib .kbwin .btn:not(.primary):focus-visible{background:var(--lp-paper2)}
 body.lib .kb{gap:4px 18px}body.lib .kb>span{font-size:17px;line-height:1.4}body.lib .kb .k{min-width:132px}body.lib .kb .k.wait{border:1.5px solid var(--lp-ac);background:var(--lp-ac-soft);color:var(--lp-ac)}
 /* duels */
 body.lib .fighters{gap:0 34px;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr))}
@@ -137,8 +140,8 @@ body.lib kbd{font:400 15px/1 var(--lp-text);background:transparent;color:var(--l
 body.lib a{color:var(--lp-ac)}
 body.lib #toast{font:400 17px/1.45 var(--lp-text);background:rgba(38,26,17,.86);border:0;box-shadow:0 10px 34px rgba(34,20,10,.35);border-radius:8px;color:#f8efdf;padding:12px 22px}
 body.lib #result{background:rgba(38,25,15,.5);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
-@media (max-width:640px){body.lib .ov{padding:10px}body.lib .panel{padding:24px 20px 22px;max-width:100%;max-height:calc(100vh - 20px)}body.lib .panel h2{font-size:29px}body.lib .dfoot{margin:22px -20px 0;padding:14px 20px}body.lib .set{gap:4px 16px}body.lib .set>.seg{margin-left:-12px}body.lib .row{gap:8px}body.lib .kb .k{min-width:104px}body.lib .dr .seg{margin-left:-10px}}
-@media (max-height:480px){body.lib .panel{padding:20px 30px 18px;max-height:calc(100vh - 20px)}body.lib .ov{padding:10px}body.lib .dfoot{margin-left:-30px;margin-right:-30px;padding:9px 30px}body.lib .panel h2{font-size:28px}}
+@media (max-width:640px){body.lib .ov{padding:10px}body.lib .panel{padding:24px 20px 22px;max-width:100%;max-height:calc(100vh - 20px)}body.lib .panel h2:where(:not(.mcw *)){font-size:29px}body.lib .dfoot{margin:22px -20px 0;padding:14px 20px}body.lib .set{gap:4px 16px}body.lib .set>.seg{margin-left:-12px}body.lib .row{gap:8px}body.lib .kb .k{min-width:104px}body.lib .dr .seg{margin-left:-10px}}
+@media (max-height:480px){body.lib .panel{padding:20px 30px 18px;max-height:calc(100vh - 20px)}body.lib .ov{padding:10px}body.lib .dfoot{margin-left:-30px;margin-right:-30px;padding:9px 30px}body.lib .panel h2:where(:not(.mcw *)){font-size:28px}}
 @media (prefers-reduced-motion:reduce){.lib-root *,.lib-load,.lib-load *,body.lib .ov.show>.panel{animation:none!important;transition-duration:.01s!important}}
 
 /* ---------- places in the room, walking, the way out of a book (web/main.js) ---------- */
