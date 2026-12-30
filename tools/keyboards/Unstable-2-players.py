@@ -23,9 +23,9 @@ import traceback
 import webbrowser
 
 HOST, PORT = "127.0.0.1", 38917
-GAME_ORIGIN = "https://uustorymode2d-ten.vercel.app"
+GAME_ORIGIN = "https://uustorymode2d.vercel.app"
 # the other two addresses of the same game: the second one that Vercel gave it, and the old one
-GAME_ORIGINS = (GAME_ORIGIN, "https://uustorymode2d.vercel.app", "https://uustorymode2d.netlify.app")
+GAME_ORIGINS = (GAME_ORIGIN, "https://uustorymode2d-ten.vercel.app", "https://uustorymode2d.netlify.app")
 GAME_URL = GAME_ORIGIN + "/?menu=simple&play=2"
 TITLE = "Unstable, 2 players"
 CLOSE_AFTER = 45  # seconds after the game has left

@@ -1,6 +1,6 @@
 # Unstable Chronicle
 
-A 2D story-mode fan game about the Unstable SMP. Live: https://uustorymode2d-ten.vercel.app
+A 2D story-mode fan game about the Unstable SMP. Live: https://uustorymode2d.vercel.app
 
 - `src/` game code, joined in name order by `build.py`
 - `src/g7zz_tower*.js` the Tower: twenty floors, three rewards to choose from after each one

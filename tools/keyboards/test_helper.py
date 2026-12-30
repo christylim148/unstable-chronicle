@@ -482,7 +482,7 @@ class Windows(unittest.TestCase):
         self.assertEqual(kh.find_edge(), self.registry["machine"])
 
     def test_open_game(self):
-        address = "https://uustorymode2d-ten.vercel.app/?menu=simple&play=2"
+        address = "https://uustorymode2d.vercel.app/?menu=simple&play=2"
         kh.open_game()
         self.browser.assert_called_once_with(address)
         self.popen.assert_not_called()
