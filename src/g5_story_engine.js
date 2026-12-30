@@ -334,7 +334,7 @@ function partComplete() {
   if (PROGRESS.part + 1 < C.parts.length) { startPart(PROGRESS.ch, PROGRESS.part + 1); return; }
   // chapter done
   const next = PROGRESS.ch + 1;
-  G.save.done[C.id] = true; { const P = prog(); P.unlocked = Math.max(P.unlocked || 1, next + 1); } persist();
+  coins(G.save.done[C.id] ? 6 : 20); G.save.done[C.id] = true; { const P = prog(); P.unlocked = Math.max(P.unlocked || 1, next + 1); } persist();
   if (next >= CHAPTERS.length) { G.mode = 'ending'; MUSIC.play('sad'); showEpisodeText(); { const e = epAfter(EP()), b = document.getElementById('endNext'); b.style.display = e ? '' : 'none'; if (e) b.textContent = 'Play ' + e.tab; } openOverlay('ending', true); return; }
   startPart(next, 0);
 }

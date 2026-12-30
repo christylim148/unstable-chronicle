@@ -103,7 +103,7 @@ function duelRound() {
   const h = spawnHero(112, { dir: 1, noMace: !M.mace, webs: M.webs, boxes: M.boxes, rockets: M.rockets, spd: M.speed ? 1.18 : 1 });
   h.totems = M.totems; h.gaps = M.gaps; h.orbitals = M.orbitals; h.axe = !!M.axe; h.slot = M.mace || M.axe ? 0 : 1; h.elytra = M.elytra !== false; h.no = kitNo(normKit(M)); h.canWeb = M.webs > 0;
   h.kitMax = { totems: M.totems, gaps: M.gaps, webs: M.webs, rockets: M.rockets };
-  h.dressKey = 'Wemmbu'; setGear(h, M.mat || 'netherite'); if (c.wear) h.wearRate = DUEL_WEAR; else h.wearsDown = false;   // armor wears out, yours and theirs; a restock repairs it
+  h.dressKey = shSkin(); h.name = fighterName(shD(VS.me.who)); setGear(h, M.mat || 'netherite'); if (c.wear) h.wearRate = DUEL_WEAR; else h.wearsDown = false;   // armor wears out, yours and theirs; a restock repairs it
   const spots = duelSpots(m.list.length), seen = {};
   m.list.forEach((D, i) => {
     const kit = F.weapon === 'own' ? D.kit || CAST[D.key].kit || 'mace' : F.weapon, k = seen[D.key] = (seen[D.key] || 0) + 1, base = CAST[D.key];

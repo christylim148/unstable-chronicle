@@ -202,3 +202,11 @@ Send the preview; then the FlameFrags episodes (41 videos, mace only when he has
 - The endless run against the bots stays as a game of its own and no longer gives a rating.
 - New kit: Skyfall (`VSKITS`).
 - Tests: `pltest.js OUT W H [touch] [kit] [skill]`, `skshot.js OUT W H [touch]`, `plsim.js` (does the test find the right rating?).
+
+## Coins and the shop (added on 30 Dec)
+- `src/g8o_shop.js`. Coins come from beating enemies (`coinKill`, called where somebody falls): story, duels, tower, boss rush, bots of the ranked page; also from finished chapters, tower floors, boss rushes, ranked and friend games, and new bests in practice. A duel pays by how strong the other one was and how fair the kits were; whoever takes everything and leaves the other nothing gets little.
+- Coins buy looks only: skins (219, five prices by how good the fighter is: `SHSKIN`), trim patterns (`SHPAT`), trim materials (`SHMAT`). Free: Wemmbu, FlameFrags, Sentry, Coast, Iron, Copper. Trying on is free; `shTrim` keeps what is not owned from being worn in the game, `myTrim` goes through it.
+- The skin (`VS.me.who`) is worn in duels, practice, boss rush, ranked, online and by the tower's third climber, "Your skin". The story and the tower for two keep their heroes.
+- Whoever has played before gets coins for it once (`normShop`), and keeps what they were wearing. The cheat does not pay.
+- The purse (`#purse`): top right on the menu pages, a click opens the shop; in the game it slides in for three seconds when something was earned.
+- Tests: `shop.js OUT W H [touch]` (all pages and all ways to earn), `shstory.js K OF` (every part of the story), `shshot.js`, `cover.js W H` (does the purse lie over a button?).

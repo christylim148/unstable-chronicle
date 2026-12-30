@@ -52,7 +52,7 @@ function plDeath(p) { const won = !p.human; plEnd(won, plGap(won), false); }
 function plEnd(won, g, time) { const m = G.match, T = RK.run.test; m.phase = 'end'; m.t = 0; m.won = won; m.late = time; m.score[won ? 0 : 1]++; m.left = won ? G.hero.totems : m.bot.totems; T.open = false; plBook(RK.run.kit, T, m.nx, won, g); persist(); for (const p of G.players) p.invuln = 400; }
 function plDone() {
   const R0 = RK.run, T = R0.test, q = rkOf(R0.kit), S = plSum(T), learn = clamp(S.learn, -200, 250), to = clamp(rkClamp(S.m + PLKEEP * learn), 150, 1700); if (G.match) G.match.phase = 'over'; G.mode = 'result'; SFX.hush(.3); updateTouchVis(); q.r = to; q.top = Math.max(q.top, to); q.how = 'test'; q.u = Math.round(S.sd); q.test = null; rkSave().last = R0.kit; persist();
-  RK.res = { kit: R0.kit, run: true, pl: true, n: T.L.length, first: true, best: false, from: 0, to, t: R0.t, won: T.L.filter(z => z.won).length, by: T.order.map(id => ({ id, y: Math.round(S.by[id]), a: T.L.find(z => z.st === id && !z.re), b: T.L.find(z => z.st === id && z.re) })), learn: Math.round(learn) }; vsView('rkr');
+  coins(50); RK.res = { kit: R0.kit, run: true, pl: true, n: T.L.length, first: true, best: false, from: 0, to, t: R0.t, won: T.L.filter(z => z.won).length, by: T.order.map(id => ({ id, y: Math.round(S.by[id]), a: T.L.find(z => z.st === id && !z.re), b: T.L.find(z => z.st === id && z.re) })), learn: Math.round(learn) }; vsView('rkr');
 }
 // ---------- what stands in the picture ----------
 const plFit = (t, px) => { const g = R.g; for (let k = px; ; k *= .88) { g.font = hudFont(k); if (g.measureText(t).width < R.W * .94 || k < 5) return; } };   // the largest letters with which it fits into the picture

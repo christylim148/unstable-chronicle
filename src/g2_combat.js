@@ -84,7 +84,7 @@ function killPlayer(p, by, cause) {
   fxDeath(p); SFX.play('hurt', { x: p.x, vol: 1 });
   // on the Unstable SMP every ban is marked by the sound of a wither
   if (G.tick - lastWitherSnd > 25 || p.human || p.role === 'ally' || p.boss) { SFX.play('witherdeath', { x: p.x, vol: p.human || p.role === 'ally' ? 0.9 : 0.28 }); lastWitherSnd = G.tick; }
-  if (by && by !== p) by.stats.kills++; funKill(p, by);
+  if (by && by !== p) by.stats.kills++; funKill(p, by); coinKill(p, by);
   if (p.xpDrop && by && by.human) gainXP(by, p.xpDrop);
   if (p.gaps > 0 && p.dropApples !== false) { G.items.push({ x: p.x, y: p.y, px: p.x, py: p.y, vx: (rnd() - 0.5) * 3, vy: 5, count: Math.min(p.gaps, 2), age: 0 }); p.gaps = 0; }
   if (p.dropTotem && rnd() < p.dropTotem && p.team === 1) G.items.push({ x: p.x, y: p.y, px: p.x, py: p.y, vx: (rnd() - 0.5) * 3, vy: 6, count: 1, kind: 'totem', age: 0 });

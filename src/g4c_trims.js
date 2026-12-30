@@ -48,7 +48,7 @@ function trimKey(key, code) { const sk = R.skins[key]; if (!code || !sk) return 
 // ---------- whose trim is it? ----------
 const TRSETS = ['ward.gold,silence.gold,silence.gold,silence.gold', 'eye.amethyst,spire.quartz,spire.quartz,eye.amethyst', 'snout.redstone,rib.redstone,rib.redstone,vex.redstone'];
 function normTrims(d) { d = d && typeof d === 'object' ? d : {}; const S = Array.isArray(d.sets) ? d.sets : TRSETS; return { on: [0, 1, 2, 3].includes(d.on) ? d.on : 0, sets: [0, 1, 2].map(i => trimClean(typeof S[i] === 'string' ? S[i] : TRSETS[i])) }; }
-const trimSet = n => n > 0 && G.save && G.save.trims ? G.save.trims.sets[n - 1] || '' : '', myTrim = () => G.save && G.save.trims ? trimSet(G.save.trims.on) : '';
+const trimSet = n => n > 0 && G.save && G.save.trims ? shTrim(G.save.trims.sets[n - 1] || '') : '', myTrim = () => G.save && G.save.trims ? trimSet(G.save.trims.on) : '';
 // yours for whoever you steer; what a friend wears is told by his game (trim9)
 function trimOf(p) { if (p.trim9 != null) return p.trim9; if (p.human && !p.remote) return p.lp ? lpTrim(p.lp - 1) : myTrim(); if (G.mode === 'menu' && (p.castKey === 'Wemmbu' && !EP().ff || p.castKey === 'FlameFrags' && EP().ff)) return myTrim(); return ''; }
 // ---------- icons of single pieces: the game lays a small colored trim over the item, the same for every pattern ----------

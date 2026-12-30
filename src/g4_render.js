@@ -661,7 +661,7 @@ function drawParts(alpha) {
       const t = f.label || '-' + f.v.toFixed(1);
       g.fillStyle = 'rgba(0,0,0,.6)'; g.fillText(t, SX(f.x) + s, SY(f.y) + s);
       g.fillStyle = f.col || f.label ? f.col || '#ffe680' : f.crit ? '#ffd23f' : '#ff5a5a'; g.fillText(t, SX(f.x), SY(f.y));
-      const w = 10 * s, tw = g.measureText(t).width; spr(f.icon || (f.label ? 'i:golden_apple' : 'h:full'), SX(f.x) + tw / 2 + s, SY(f.y) - w * 0.85, w, w);
+      const w = 10 * s, tw = g.measureText(t).width; if (f.nug) spr('i:gold_nugget', SX(f.x) + tw / 2 - 3.6 * s, SY(f.y) - 15.6 * s, 22 * s, 22 * s); else spr(f.icon || (f.label ? 'i:golden_apple' : 'h:full'), SX(f.x) + tw / 2 + s, SY(f.y) - w * 0.85, w, w);
     });
     g.globalAlpha = 1;
   }

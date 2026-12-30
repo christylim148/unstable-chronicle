@@ -180,7 +180,7 @@ function prEnter() { if (LIB.on) libHide(); if (LIB.ok) LIB.back = null; closeAl
 function prShow(id, again) { if (id !== PR.move) PR.res = null; const same = !again && id === PR.move && prDemo(); PR.move = id; prSave().last = id; persist(); if (!same) prScene(id, true); AR.show = true; prDraw9(); if (!overlayOpen('arena')) arOpen(); arFocus('prGo'); }
 function prStart() { const id = PR.move; PR.res = null; closeAllOverlays(); tapped.clear(); down.clear(); prScene(id, false); updateTouchVis(true); }
 function prOver() {
-  const P = G.match.pr, S = prSave(), was = prBest(P.id), best = P.n > was; if (best) S.best[P.id] = P.n; { const K = skSave().pr; skKeep(K[P.id] = K[P.id] || [], [P.n, P.bad], 8); } PR.res = { id: P.id, n: P.n, was, best, row: P.top, fresh: true }; G.players.forEach(p => { p.pilot = null; }); prShow(P.id, true);
+  const P = G.match.pr, S = prSave(), was = prBest(P.id), best = P.n > was; if (best) { S.best[P.id] = P.n; coins(was ? 10 : 6); } { const K = skSave().pr; skKeep(K[P.id] = K[P.id] || [], [P.n, P.bad], 8); } PR.res = { id: P.id, n: P.n, was, best, row: P.top, fresh: true }; G.players.forEach(p => { p.pilot = null; }); prShow(P.id, true);
 }
 // a key cap on the page: it lights up while the one in the picture presses it
 function prCap([a, t]) { const w = kbE('span', 'arkey'); if (G.touch && TOUCH_TEX[a]) w.append(mcPic(TOUCH_TEX[a])); const c = kbE('kbd', '', G.touch ? { use: 'Big button', jump: 'Stick up', left: 'Stick left', right: 'Stick right', s1: 'Axe', s2: 'Sword' }[a] || TOUCH_LABEL[a] || a : keyName(G.keys[a])); w.append(c, kbE('span', '', t)); AR.caps.push([a, c]); return w; }

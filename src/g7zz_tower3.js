@@ -66,7 +66,8 @@ function offer9(r) {
   return out;
 }
 // ---------- the run ----------
-const WHO9 = { Wemmbu: 'Wemmbu', FlameFrags: 'FlameFrags' }, FOLKS9 = { Wemmbu: '@Wemmbu', FlameFrags: 'FlameFrags' };
+const WHO9 = { Wemmbu: 'Wemmbu', FlameFrags: 'FlameFrags', You: 'Your skin' }, FOLKS9 = { Wemmbu: '@Wemmbu', FlameFrags: 'FlameFrags', get You() { return VS.me.who; } };
+CAST.You = { get name() { return fighterName(shD(VS.me.who)); }, get skin() { return shSkin(); }, color: '#9fd0ff' };
 // three ways up. dmg: how hard they hit; shift: how well they fight; more: how many more of them attack at once; hp, tot: for bosses; own: what you start with on top
 const DIFF9 = {
   easy: { name: 'Explorer', say: 'They hit softer, think slower and come at you one after another. You start with two totems.', pics: ['i:compass_00'], dmg: .72, shift: -1, more: -1, hp: -2, tot: 0, own: { totems: 1 } },
@@ -133,7 +134,7 @@ function floorOn9() { G.cam.init = false; G.fade = 1; G.fadeTo = 0; G.fadeSpeed 
 function climber9(r, c, name) {
   const h = spawnHero(c, { dir: 1, noMace: !r.k.mace, webs: r.webs, boxes: r.box.length, rockets: r.rockets, spd: 1.18 }); Object.assign(h, { totems: r.totems, gaps: r.gaps + 2 * up9(r, 'farm'), webs: r.webs + 8 * up9(r, 'spider'), orbitals: r.orbitals, orb9: r.orbitals > 0, axe: r.k.axe, slot: r.k.mace || r.k.axe ? 0 : 1, elytra: r.k.elytra, canWeb: true, tbox: r.box.slice(), boxSel: 0 });
   h.speedT = up9(r, 'speed') ? 1e9 : 0; h.maxH = 10 + 2 * up9(r, 'heart'); h.health = h.maxH; h.abs = 3 * up9(r, 'gold'); h.dmg0 = h.dmgDealt = 1 + .08 * up9(r, 'sharp'); h.smashMul = 1 + .2 * up9(r, 'density'); if (up9(r, 'blast')) h.blast = 8; h.boxT = up9(r, 'quick') ? 34 : 66; towerKeys(h, r);
-  h.name = name || r.who; const sk = CAST[r.who].skin; h.skin = sk; h.dressKey = r.who === 'Wemmbu' ? 'Wemmbu' : sk; h.noHelm = r.who !== 'Wemmbu'; setGear(h, r.mat); h.wearRate = DUEL_WEAR * (up9(r, 'unbreak') ? .5 : 1); return h;
+  h.name = name || CAST[r.who].name; const sk = CAST[r.who].skin; h.skin = sk; h.dressKey = r.who === 'Wemmbu' ? 'Wemmbu' : sk; h.noHelm = r.who !== 'Wemmbu'; setGear(h, r.mat); h.wearRate = DUEL_WEAR * (up9(r, 'unbreak') ? .5 : 1); return h;
 }
 const towerKeys = (h, r) => { h.no = [[!r.k.spear, 'lunge'], [!r.k.wind, 'wind'], [!r.k.pearl, 'vpearl'], [!r.k.pearl, 'apearl'], [!r.k.pearl, 'fpearl'], [!r.k.elytra, 'rocket']].filter(q => q[0]).map(q => q[1]); };
 // the next ones come in: the first wave stands there already, later ones step out of the door that is farther away from you

@@ -25,7 +25,7 @@ export function createPanels(api) {
 
   // ---------- the strip
   const strip = el('div', 'lib-strip'); strip.setAttribute('role', 'toolbar'); strip.setAttribute('aria-label', 'Library');
-  const S = {}; for (const [id, t] of [['sound', ''], ['weather', 'Weather and light'], ['trims', 'Armor trims'], ['settings', 'Settings'], ['help', 'Help']]) { const b = S[id] = el('button', '', t); b.type = 'button'; b.dataset.id = id; b.onclick = () => { soft(); id === 'sound' ? setSound(!state.sound) : id === 'settings' || id === 'trims' ? (close(), api.open && api.open(id)) : cur === id ? close() : open(id); }; strip.append(b); }
+  const S = {}; for (const [id, t] of [['sound', ''], ['weather', 'Weather and light'], ['shop', 'Shop'], ['settings', 'Settings'], ['help', 'Help']]) { const b = S[id] = el('button', '', t); b.type = 'button'; b.dataset.id = id; b.onclick = () => { soft(); id === 'sound' ? setSound(!state.sound) : id === 'settings' || id === 'shop' ? (close(), api.open && api.open(id)) : cur === id ? close() : open(id); }; strip.append(b); }
   S.weather.setAttribute('aria-expanded', 'false'); S.help.setAttribute('aria-expanded', 'false');
   const paintSound = () => { S.sound.textContent = state.sound ? 'Sound on' : 'Sound off'; S.sound.setAttribute('aria-pressed', state.sound); };
   function setSound(v) { state.sound = v; paintSound(); emit(); }

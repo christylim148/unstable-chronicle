@@ -47,7 +47,7 @@ function brDeath(p) {
 function brStart(one) { const i = one ? BR.sel : 0; BR.res = null; closeAllOverlays(); tapped.clear(); down.clear(); if (!one) { brSave().runs++; persist(); } brScene(i, false, { i, t: 0, own: 0, split: [], falls: 0, one: !!one }); updateTouchVis(true); }
 function brOver() {
   const B = G.match.br, S = brSave(); if (B.one) { BR.res = { one: true, i: B.i, t: B.last, was: B.was, best: !B.was || B.last < B.was, falls: B.falls, fresh: true }; }
-  else { const was = S.best, best = !was || B.t < was; BR.res = { t: B.t, was, best, split: B.split.slice(), old: S.split.slice(), falls: B.falls, fresh: true }; if (best) { S.best = B.t; S.split = B.split.slice(); S.falls = B.falls; } skKeep(skSave().ru, [Math.round(B.t / 60), B.falls], 8); }
+  else { const was = S.best, best = !was || B.t < was; BR.res = { t: B.t, was, best, split: B.split.slice(), old: S.split.slice(), falls: B.falls, fresh: true }; if (best) { S.best = B.t; S.split = B.split.slice(); S.falls = B.falls; } skKeep(skSave().ru, [Math.round(B.t / 60), B.falls], 8); coins(best && was ? 100 : 60); }
   BR.sel = B.i; brScene(B.i, true); brDraw(true); arOpen(); arFocus('brGo');
 }
 

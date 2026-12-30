@@ -24,6 +24,7 @@ function towerHave(r) {
   const U = Object.keys(r.up).filter(k => r.up[k]); if (U.length) { sep(); for (const k of U) { const C9 = CARDS9[k]; it(C9.pics[C9.pics.length - 1] === 'i:netherite_sword' ? 'i:enchanted_book' : C9.pics[C9.pics.length - 1], r.up[k] > 1 ? r.up[k] : null, C9.name); } } w.setAttribute('aria-label', 'What you carry'); return w;
 }
 function towerView(v) {
+  if (v === 'pick' || v === 'top') { const q = VS.co ? VS.co.runs[coMe()] : TWR().run; if (q) coinFloor(q, !!VS.co); }
   if (playing()) pauseGame(); const top = TV.view !== v || !overlayOpen('tower'); TV.anim = !top ? '' : v === 'home' && ['how', 'diff', 'duo'].includes(TV.view) || v === 'duo' && TV.view === 'diff' ? 'up' : 'in'; TV.fresh = true; if (v === 'diff') TV.up = TV.view === 'duo' ? 'duo' : 'home'; TV.view = v; TV.sure = false; TV.busy = false; TV.hot = 0; towerDraw(); if (!overlayOpen('tower')) openOverlay('tower', G.mode === 'duel' || G.mode === 'result');
 }
 function towerDraw() {
@@ -32,7 +33,7 @@ function towerDraw() {
   // the two settings of a climb, side by side
   const own = () => { const w = kbE('div', 'mcrow'); w.append(mcCycle('Climber', Object.keys(WHO9).map(k => [k, WHO9[k]]), () => t.who, x => { t.who = x; persist(); }), mcBtn(DIFF9[t.diff].name, () => towerView('diff'), { id: 'twDiff', pics: DIFF9[t.diff].pics })); w.lastChild.setAttribute('aria-label', 'Difficulty: ' + DIFF9[t.diff].name); return w; };
   if (v === 'home') {
-    map(r, t.best); if (r) { add(mcBtn(r.f === 0 ? 'Go on: choose your first tool' : r.offer ? 'Go on after floor ' + r.f : 'Go on: floor ' + r.f, () => r.offer ? towerView(r.f === TOPF ? 'top' : 'pick') : towerFloor(), { id: 'twGo', cls: 'primary' })); say(r.who + ', ' + DIFF9[r.diff].name + ', ' + r.kills + (r.kills === 1 ? ' enemy' : ' enemies') + ' beaten'); add(towerHave(r)); add(mcBtn(TV.sure ? 'Really give up this climb?' : 'Start again from floor 1', () => { if (!TV.sure) { TV.sure = true; towerDraw(); return; } t.run = null; persist(); TV.sure = false; towerDraw(); }, { cls: 'gap', id: 'twNew' })); }
+    map(r, t.best); if (r) { add(mcBtn(r.f === 0 ? 'Go on: choose your first tool' : r.offer ? 'Go on after floor ' + r.f : 'Go on: floor ' + r.f, () => r.offer ? towerView(r.f === TOPF ? 'top' : 'pick') : towerFloor(), { id: 'twGo', cls: 'primary' })); say(CAST[r.who].name + ', ' + DIFF9[r.diff].name + ', ' + r.kills + (r.kills === 1 ? ' enemy' : ' enemies') + ' beaten'); add(towerHave(r)); add(mcBtn(TV.sure ? 'Really give up this climb?' : 'Start again from floor 1', () => { if (!TV.sure) { TV.sure = true; towerDraw(); return; } t.run = null; persist(); TV.sure = false; towerDraw(); }, { cls: 'gap', id: 'twNew' })); }
     else add(mcBtn('Start climbing', () => { t.run = newRun9(t); t.runs++; t.run.f = 0; t.run.offer = offer9(t.run); persist(); towerView('pick'); }, { id: 'twGo', cls: 'primary' }), own());
     const w = kbE('div', 'mcrow gap'); w.append(mcBtn('Two players', () => towerView('duo'), { id: 'twDuo', cls: coOpen9() ? '' : 'locked' }), mcBtn('How it works', () => towerView('how'))); add(w);
     say(t.best ? 'Highest floor: ' + t.best + (t.tops ? '. Top reached ' + (t.tops > 1 ? t.tops + ' times' : 'once') : '') : 'Twenty floors. Nobody has been to the top yet.'); end(mcBtn(inGame ? 'Main menu' : 'Done', () => inGame ? leave() : backOverlay()));
