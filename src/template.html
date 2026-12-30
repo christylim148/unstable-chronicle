@@ -469,16 +469,12 @@ window.needPart=(function(){
   return function(k){if(here(k))return Promise.resolve(true);if(!F||!how[k])return Promise.resolve(false);
     return P[k]||(B[k]=[0,sum(F[k])||1],P[k]=how[k]().then(function(){return true},function(e){console.warn('Could not load '+k,e);P[k]=null;return false}))}
 })();
-/* the game has moved from Netlify to Vercel. What you have saved belongs to an address, so the old one hands it over and the new one takes it in, once.
-   It travels behind the # of the address, which never reaches a server. The guest pass for online games stays behind: the new address gets one of its own */
-window.__HOME='https://uustorymode2d-ten.vercel.app';
-(function(){var K=['unstable_story_v1','unstable_library_v1','unstable_friend_v1','unstable_menu'],L;try{L=localStorage;
-  if(location.hostname==='uustorymode2d.netlify.app'||window.__OLD){var o={},n=0;K.forEach(function(k){var v=L.getItem(k);if(v==null)return;if(k===K[2]){try{v=JSON.parse(v);delete v.uid;delete v.fb;v=JSON.stringify(v)}catch(e){return}}o[k]=v;n++});
-    var h=n?'#save='+btoa(unescape(encodeURIComponent(JSON.stringify(o)))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,''):'';window.__MOVED=1;location.replace(window.__HOME+'/'+location.search+h);return}
-  var m=/^#save=([\w-]+)$/.exec(location.hash);if(!m)return;history.replaceState(null,'',location.pathname+location.search);if(L.getItem('unstable_moved'))return;
+/* the game has two addresses: the one on Netlify stays as it is, the one on Vercel gets the updates. What you have saved belongs to an address.
+   Whoever wants to take it along opens this page with #save=... once (tools/testkit/move.js has the line for it). What is behind the # never reaches a server */
+(function(){var K=['unstable_story_v1','unstable_library_v1','unstable_friend_v1','unstable_menu'],L;try{L=localStorage;var m=/^#save=([\w-]+)$/.exec(location.hash);if(!m)return;history.replaceState(null,'',location.pathname+location.search);
   var d=JSON.parse(decodeURIComponent(escape(atob(m[1].replace(/-/g,'+').replace(/_/g,'/'))))),mine=L.getItem(K[0]);
-  if(mine&&d[K[0]]&&mine!==d[K[0]]&&!confirm('You have played on the old address, too. Take the progress from there and replace the one on this page?')){L.setItem('unstable_moved','1');return}
-  K.forEach(function(k){if(typeof d[k]==='string'&&d[k].length<4e6)L.setItem(k,d[k])});L.setItem('unstable_moved','1')}catch(e){}})();
+  if(mine&&d[K[0]]&&mine!==d[K[0]]&&!confirm('Take the progress from the other address and replace the one on this page?'))return;
+  K.forEach(function(k){if(typeof d[k]==='string'&&d[k].length<4e6)L.setItem(k,d[k])})}catch(e){}})();
 /* the two buttons. __pick: 'simple' or 'library'. ?menu=simple or ?menu=library goes straight there, and so does the switch in the menus (once) */
 window.__pick=new Promise(function(ok){
   var H=document.documentElement,box=document.getElementById('pick'),can=false,was=null,go=null,m=/[?&]menu=(simple|old|library)/.exec(location.search);

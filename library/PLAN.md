@@ -175,4 +175,11 @@ Send the preview; then the FlameFrags episodes (41 videos, mace only when he has
 ## Vercel (since 30 Dec)
 - The website is published by Vercel from GitHub. The built site is on the branch `web`, always one single commit, so the repository stays small. `vercel.json` on `main` fetches that branch while building and sets the headers. A push to `main` publishes.
 - Order: build, `web` first, then `main`.
-- What is saved belongs to an address. `src/template.html` has the hand-over from the old address (behind the #, so no server sees it); test `move.js`.
+- **Two addresses.** Netlify (`uustorymode2d.netlify.app`) stays online as it was on 29 Dec and gets no more updates: do not run `dep.sh`. Only Vercel moves on. The version is a fingerprint of the game's code, and everything online asks for it (join by code, Find games, ranked), so Netlify only meets Netlify and Vercel only Vercel; test `mpver.js`. Appwrite needs every address as a web app of its own.
+- What is saved belongs to an address, too. Taking it along by hand: the line in `move.js`.
+
+## The armor stand (added on 30 Dec)
+- `library/web/stand.js`: Minecraft's own model (the boxes of the armor stand and of worn armor, folded as in the game), 1.80 m tall, in the corner between the door and the window. It wears netherite with the set you wear (`api.armor` -> `standArmor` in `src/g4c_trims.js`), looked up every .4 s. A second picture tells for each dot how rough and metallic it is, so gold shines and quartz does not.
+- That corner has no measured light, so it borrows the one at the big plant with front and back swapped.
+- Ways to it: the button "Armor trims", "Armor stand" in the list of places, a click, or walking up and E.
+- Tests: `standflow.js PORT W H [touch]`, pictures with `lcam.js`.

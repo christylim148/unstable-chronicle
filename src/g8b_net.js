@@ -8,7 +8,7 @@ const netStore = () => { try { localStorage.setItem(NET_KEY, JSON.stringify(netS
 class NetError extends Error { constructor(k) { super(NETMSG[k] || k); this.k = k; } }
 const NETMSG = {
   offline: 'No connection to the internet. Check your Wi-Fi and try again.', busy: 'Too many tries in a short time. Wait a minute, then try again.', server: 'The meeting point does not answer. Try again in a moment.',
-  code: 'A code has six letters or numbers.', none: 'There is no game with this code. Check it, or ask your friend for a new one.', full: 'Somebody is already playing in this game.', old: 'You have two different versions of the game. Both of you: reload the page.',
+  code: 'A code has six letters or numbers.', none: 'There is no game with this code. Check it, or ask your friend for a new one.', full: 'Somebody is already playing in this game.', old: 'You have two different versions of the game. Open the same address on both devices, then reload the page.',
   blocked: 'You found each other, but the two devices could not reach each other. Use the same Wi-Fi (not a guest network). If the browser asks whether this page may look for devices on your network, allow it. A VPN on one of the devices can also be in the way.', nomic: 'Without this permission the browser keeps the address to itself. You can allow it in the address bar and try again.', silent: 'Your friend does not answer. Is the game still open on the other device?', nortc: 'This browser cannot connect to other players. Try Safari or Chrome.', gone: 'The connection is gone.' };
 // ---------- the server ----------
 async function netCall(method, path, body, o) {
