@@ -762,7 +762,7 @@ for n in ['cornflower', 'oxeye_daisy', 'poppy', 'lever']: items.setdefault('i:' 
 items['i:noteblock'] = tex('block/note_block'); items['i:lantern'] = tex('item/lantern'); items['i:happy_ghast_spawn_egg'] = tex('item/happy_ghast_spawn_egg'); items['i:ender_chest'] = items['x:ender_chest']; items['p:glint'] = tex('particle/glitter_4'); items['p:firework'] = tex('particle/spark_3')
 
 # ---------- animated blocks: the strip stays whole in the atlas; the map entry names one frame, how many there are, how long each lasts and in which order ----------
-for n in ('stone_sword', 'copper_sword', 'iron_sword', 'golden_sword', 'diamond_sword', 'netherite_sword'):   # the ranks
+for n in ('stone_sword', 'copper_sword', 'iron_sword', 'golden_sword', 'diamond_sword', 'netherite_sword', 'blaze_powder'):   # the ranks
     if 'i:' + n not in items: items['i:' + n] = tex('item/' + n)
 for n in ('smithing_table_top', 'smithing_table_side'): items['b:' + n] = tex('block/' + n)   # what the figure on the trim page stands on
 # armor trims: the smithing templates of the 18 patterns and the 11 materials, as icons
@@ -1098,7 +1098,7 @@ A['trims'] = {'d': uri(_ti), 'pat': TRIMS, 'mat': TRMATS, 'pal': {n: _pal(n) for
 
 # ---------- sounds ----------
 snd = {}
-for d in ['snd_engine', 'snd']:
+for d in ['snd_engine', 'snd', 'snd_ranked']:   # snd_ranked: real recordings, CC0, see tools/sounds
     p = os.path.join(ROOT, 'assets', d)
     for f in sorted(os.listdir(p)):
         if f.endswith('.mp3') and not f.startswith('m_'):

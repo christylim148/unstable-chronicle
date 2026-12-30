@@ -23,7 +23,9 @@ import traceback
 import webbrowser
 
 HOST, PORT = "127.0.0.1", 38917
-GAME_ORIGIN = "https://uustorymode2d.netlify.app"
+GAME_ORIGIN = "https://uustorymode2d-ten.vercel.app"
+# the other two addresses of the same game: the second one that Vercel gave it, and the old one
+GAME_ORIGINS = (GAME_ORIGIN, "https://uustorymode2d.vercel.app", "https://uustorymode2d.netlify.app")
 GAME_URL = GAME_ORIGIN + "/?menu=simple&play=2"
 TITLE = "Unstable, 2 players"
 CLOSE_AFTER = 45  # seconds after the game has left
@@ -786,7 +788,7 @@ def run(args):
                 output.put("Go back to the game and press Connect keyboards.")
             output.put("Keys are passed to the game only while the game asks for them.")
             threading.Thread(target=accept_loop, daemon=True,
-                             args=(server, core, {GAME_ORIGIN, *args.dev_origin})).start()
+                             args=(server, core, {*GAME_ORIGINS, *args.dev_origin})).start()
         if launch:
             output.put("Opening the game in Edge.")
             output.put("If Edge asks whether the page may reach apps on this device, choose Allow.")

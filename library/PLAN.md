@@ -165,3 +165,14 @@ Send the preview; then the FlameFrags episodes (41 videos, mace only when he has
 - Finding: the table `games` as it is, `gameMode` "ranked", `detail` "kit rating", so nothing had to be changed in Appwrite. "Find games" leaves these out. Same kit, rating within `rkWide(seconds)` (90 at first, 460 after 45 s, then anybody). Who finds nobody goes on the list and looks on; of two who both wait, the younger entry goes to the older one. An entry without a sign of life for 26 s does not count, and without an answer for 12 s it looks on.
 - The match: friend duel, first to 3, the kit exactly, no pause. A window out of sight waits 30 s in all, then it is lost. Giving up or closing the page is a loss (`open` in the save is counted the next time). A line that is gone for good counts for nobody.
 - Tests: `rkcurve.js` (chance to win each round), `rkbal.js` (whole runs), `rkrun.js`, `rkui.js`, `mprk.js flow|race|leave|far [lag loss]` or all together `mprkall.sh`, `newlib.js` (trims and ranked from the library).
+
+## Ranked, the show (added on 30 Dec)
+- `src/g8j_rankfx.js`: particles (`RF`, one canvas over the page, painted only while something flies), the emblem as a solid turning item (`rfGem`), and one timeline for each scene (`rfResult`, `rfFound`, `rfKits`, `rfShuffle`). A click skips to the end, leaving a page stops everything, reduced motion shows the end at once.
+- Sounds: `tools/sounds` (README there). 18 files from real CC0 recordings, played with their exact pitch by `rfSnd`. Their big moments are in `RFHIT`, the pictures wait for them.
+- Sounds of the rounds are started while painting (`rfMatch`), never from the steps of the game, which both sides must agree on.
+- Tests: `rkfx.js` (right sound, right time, skip, leave, mute, calm mode, speed), `rkshow.js OUT W H [touch] [scenes]` (filmstrips to look at).
+
+## Vercel (since 30 Dec)
+- The website is published by Vercel from GitHub. The built site is on the branch `web`, always one single commit, so the repository stays small. `vercel.json` on `main` fetches that branch while building and sets the headers. A push to `main` publishes.
+- Order: build, `web` first, then `main`.
+- What is saved belongs to an address. `src/template.html` has the hand-over from the old address (behind the #, so no server sees it); test `move.js`.

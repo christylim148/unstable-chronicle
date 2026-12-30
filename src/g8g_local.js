@@ -2,7 +2,7 @@
 // Two people, one screen, two keyboards, no line: both fighters run through the game's normal steps, each with keys of his own.
 // The browser never says which keyboard a key came from. A small program on the PC (tools/keyboards/Unstable-2-players.py) does: it reads which keyboard it was and tells the game.
 // It is also the launcher: a double click starts it and opens the game on this page (?play=2).
-const LPURL = 'ws://127.0.0.1:38917', LPFILE = 'https://uustorymode2d.netlify.app/Unstable-2-players.py';
+const LPURL = 'ws://127.0.0.1:38917', LPFILE = (/^https:/.test(location.protocol) && /\.(vercel|netlify)\.app$/.test(location.hostname) ? '' : 'https://uustorymode2d-ten.vercel.app') + '/Unstable-2-players.py';
 const LPACT = ACTIONS.filter(a => a !== 'xp'), lpIn = () => ({ down: new Set(), tapped: new Set() }), lpCam = () => ({ x: 0, y: 0, s: 2, init: false, focus: null, zoom: 1 });
 const LPX = { in: [lpIn(), lpIn()], cams: [lpCam(), lpCam()], cv: [null, null], msg: [null, null], lit: [null, null], P: [], ws: null, st: 'off', why: '', dev: [], ask: -1, hold: null, note: '', bind: null, tried: false, listen: false, n: 0, part: '', split: false };
 // ---------- what is kept ----------

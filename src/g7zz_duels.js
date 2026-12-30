@@ -184,7 +184,8 @@ function drawDuelHUD() {
   if (m.rk) { rkTop(h, q, ty); drawChat(); drawHotbar(p); return; }
   if (m.tower) { towerTop(h, q, ty, alive); towerTitle(h); drawChat(); drawHotbar(p); return; }
   g.textAlign = 'center'; g.font = hudFont(10 * q); hudText(m.score[m.loc ? p.vs : 0] + '  -  ' + m.score[m.loc ? 1 - p.vs : 1], R.W / 2, ty + 10 * q, '#fff');
-  g.font = hudFont(6.5 * q); hudText((m.ranked ? 'Ranked   ' : '') + (m.need > 1 ? 'Round ' + m.round + '   First to ' + m.need : 'One round') + (one ? '' : '   Enemies ' + alive.length + '/' + m.total), R.W / 2, ty + 20 * q, '#cbb8e6');
+  if (m.ranked) rfMatch(m, 0, m.need); const mp9 = m.ranked && Math.max(m.score[0], m.score[1]) === m.need - 1;
+  g.font = hudFont(6.5 * q); hudText(mp9 ? 'Ranked   ' + (m.score[0] === m.score[1] ? 'Last round, everything counts' : 'Match point') : (m.ranked ? 'Ranked   ' : '') + (m.need > 1 ? 'Round ' + m.round + '   First to ' + m.need : 'One round') + (one ? '' : '   Enemies ' + alive.length + '/' + m.total), R.W / 2, ty + 20 * q, mp9 ? '#ffe27a' : '#cbb8e6');
   if (m.phase === 'count' || (m.phase === 'fight' && m.t < 40)) {
     const n = m.phase === 'fight' ? 'FIGHT' : String(3 - Math.floor(m.t / 50));
     g.font = hudFont(34 * h); hudText(n, R.W / 2, R.H * 0.38, n === 'FIGHT' ? '#ffd75e' : '#fff');
