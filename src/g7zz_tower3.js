@@ -180,7 +180,7 @@ function towerCleared() {
   const m = G.match, r = m.tower, h = G.hero, t = TWR(); for (const k in SUP9) r[k] = h[k]; r.box = h.tbox.slice(); t.best = Math.max(t.best, r.f); t.by[r.diff] = Math.max(t.by[r.diff], r.f); if (r.f === TOPF) t.tops++; r.offer = offer9(r); m.phase = 'over'; G.paused = true; persist(); boxStrip(); towerView(r.f === TOPF ? 'top' : 'pick');
 }
 function towerTake(id) { const r = TWR().run; if (!r || !r.offer || !r.offer.includes(id)) return; CARDS9[id].take(r); r.got.push(id); r.offer = null; r.f++; persist(); towerFloor(); }
-function towerOver() { const m = G.match, t = TWR(), r = m.tower; m.phase = 'over'; G.mode = 'result'; t.last = { f: r.f, kills: r.kills, t: r.t, got: r.got.slice(), by: G.hero.lastHitBy && G.hero.lastHitBy.name || '', who: r.who }; t.run = null; persist(); updateTouchVis(); boxStrip(); towerView('over'); }
+function towerOver() { const m = G.match, t = TWR(), r = m.tower; m.phase = 'over'; G.mode = 'result'; t.last = { f: r.f, kills: r.kills, t: r.t, got: r.got.slice(), by: G.hero.lastHitBy && G.hero.lastHitBy.name || '', who: r.who }; t.run = null; skKeep(skSave().tw, [SKDIFF.indexOf(r.diff), Math.max(0, r.f - 1)], 10); updateTouchVis(); boxStrip(); towerView('over'); }
 const time9 = t => { const s = Math.floor(t / 60); return s < 60 ? s + ' s' : Math.floor(s / 60) + ' min ' + String(s % 60).padStart(2, '0') + ' s'; };
 // ---------- what is written on the picture ----------
 function towerTop(h, q, ty, alive) {

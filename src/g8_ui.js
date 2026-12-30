@@ -9,14 +9,14 @@ function loadSave() {
   G.keys = Object.assign({}, KEYS_DEFAULT, d.keys || {});
   // actions added since that save: if their default key is already taken by something else, take a free one
   for (const a of ACTIONS) if (d.keys && !d.keys[a] && ACTIONS.some(b => b !== a && G.keys[b] === G.keys[a])) G.keys[a] = ['KeyV', 'KeyB', 'KeyH', 'KeyZ', 'KeyY', 'KeyN'].find(k => !ACTIONS.some(b => G.keys[b] === k)) || '';
-  G.save = { done: d.done || {}, duels: d.duels || {}, duelAll: !!d.duelAll, fun: d.fun || {}, tower: normTower(d.tower), trims: normTrims(d.trims), ranked: normRanked(d.ranked), duelCfg: normDuel(d.duelCfg), ep: EPISODES.some(e => e.id === d.ep) ? d.ep : d.unlocked ? 'ep154' : 'ep3', eps: {} };
+  G.save = { done: d.done || {}, duels: d.duels || {}, duelAll: !!d.duelAll, fun: d.fun || {}, tower: normTower(d.tower), trims: normTrims(d.trims), ranked: normRanked(d.ranked), practice: normPractice(d.practice), rush: normRush(d.rush), skill: normSkill(d.skill), duelCfg: normDuel(d.duelCfg), ep: EPISODES.some(e => e.id === d.ep) ? d.ep : d.unlocked ? 'ep154' : 'ep3', eps: {} };
   // each episode keeps its own progress; saves from before there was a second one hold Episode 49's in `unlocked`
   for (const e of EPISODES) G.save.eps[e.id] = { unlocked: Math.max(1, (d.eps && d.eps[e.id] && d.eps[e.id].unlocked) || (e.id === 'ep154' && d.unlocked) || 1) };
   if (!epOpen(EP())) G.save.ep = epNext().id;
   CHAPTERS = EP().list;
 }
 function persist() {
-  const json = JSON.stringify({ v: 1, settings: G.settings, keys: G.keys, unlocked: G.save.eps.ep154.unlocked, ep: G.save.ep, eps: G.save.eps, done: G.save.done, duels: G.save.duels, duelCfg: G.save.duelCfg, duelAll: G.save.duelAll, fun: G.save.fun, tower: G.save.tower, trims: G.save.trims, ranked: G.save.ranked });
+  const json = JSON.stringify({ v: 1, settings: G.settings, keys: G.keys, unlocked: G.save.eps.ep154.unlocked, ep: G.save.ep, eps: G.save.eps, done: G.save.done, duels: G.save.duels, duelCfg: G.save.duelCfg, duelAll: G.save.duelAll, fun: G.save.fun, tower: G.save.tower, trims: G.save.trims, ranked: G.save.ranked, practice: G.save.practice, rush: G.save.rush, skill: G.save.skill });
   try { localStorage.setItem(SAVE_KEY, json); } catch (e) { /* storage blocked: progress lasts for this visit only */ }
 }
 function resetSceneKeepScript() { const m = MUSIC.want, f = G.fade; resetScene(); G.fade = f; G.fadeTo = f; MUSIC.play(m); }
@@ -26,7 +26,7 @@ const down = new Set();
 const tapped = new Set();   // keys pressed since the last tick, so a very quick tap still counts
 const touchKeys = {};
 function normCode(c) { return c && c.startsWith('Numpad') && /\d$/.test(c) ? 'Digit' + c.slice(-1) : c; }
-const playing = () => (G.mode === 'play' || G.mode === 'duel') && !G.paused;
+const playing = () => (G.mode === 'play' || G.mode === 'duel') && !G.paused && !arShows();   // a page over the arena (practice, boss rush): the picture moves, but nobody plays
 function readInput(p) {
   if (p.lp) { lpRead(p); return; }   // two players on this PC
   const k = {};
@@ -53,6 +53,7 @@ window.addEventListener('keydown', e => {
     if (playing() && !overlayStack.length) { pauseGame(); e.preventDefault(); return; }
     if (code === 'Escape' && G.paused && overlayStack[overlayStack.length - 1] === 'pause') { resumeGame(); e.preventDefault(); return; }
     if (code === 'Escape' && overlayStack[overlayStack.length - 1] === 'mp' && !e.repeat && vsEsc()) { e.preventDefault(); return; }
+    if (code === 'Escape' && overlayStack[overlayStack.length - 1] === 'arena' && !e.repeat) { e.preventDefault(); arEsc(); return; }
     if (code === 'Escape' && overlayStack[overlayStack.length - 1] === 'tower' && towerKey(code, e)) { e.preventDefault(); return; }
     if (code === 'Escape' && overlayStack.length > 1) { backOverlay(); e.preventDefault(); return; }
     if (code === 'Escape' && overlayStack.length === 1 && G.mode === 'menu' && overlayStack[0] !== 'title') { backOverlay(); e.preventDefault(); return; }
@@ -188,12 +189,12 @@ function pauseGame() {
   SFX.hush(0.15);
   G.paused = true; down.clear(); G.mouseHeld = false; for (const k in touchKeys) touchKeys[k] = false; if (G.joy) G.joy.on = false;
   const C = CHAPTERS[PROGRESS.ch];
-  document.getElementById('pauseSub').textContent = G.mode === 'duel' ? G.match.rk ? 'Round ' + RK.run.n + ' against the bots. If you leave now, this run ends' + (rkOf(RK.run.kit).r == null ? ' without a rating.' : '.') : G.match.tower ? 'Floor ' + G.match.tower.f + ': ' + FLOORS9[G.match.plan.map].name + '. If you leave, you start this floor again next time.' : 'Duel against ' + duelNames(G.match.list) : 'Chapter ' + (PROGRESS.ch + 1) + ': ' + C.title + (C.parts.length > 1 ? ' (part ' + (PROGRESS.part + 1) + ' of ' + C.parts.length + ')' : '');
-  document.querySelector('#pause [data-act="restart"]').textContent = G.mode === 'duel' ? 'Restart the duel' : 'Restart this part'; const tw = !!(G.match && (G.match.tower || G.match.rk)); document.getElementById('pauseSetup').style.display = G.mode === 'duel' && !tw ? '' : 'none'; document.querySelector('#pause [data-act="restart"]').style.display = tw ? 'none' : '';
+  document.getElementById('pauseSub').textContent = G.mode === 'duel' ? G.match.pr ? 'Practice: ' + G.match.pr.M.name + '.' : G.match.br ? (G.match.br.one ? 'Boss rush: only ' + brName(G.match.q) + '.' : 'Boss rush: ' + (G.match.br.i + 1) + ' of ' + BOSSES.length + ', ' + brTime(G.match.br.t) + '. The clock waits while you are here.') : G.match.pl ? 'Skill test, fight ' + G.match.round + ' of ' + plTotal(RK.run.test) + '. ' + (G.match.phase === 'end' ? 'You can stop here and go on another time.' : 'If you leave now, this fight counts as lost. You can go on with the next one whenever you like.') : G.match.rk ? 'Round ' + RK.run.n + ' against the bots. If you leave now, this run ends.' : G.match.tower ? 'Floor ' + G.match.tower.f + ': ' + FLOORS9[G.match.plan.map].name + '. If you leave, you start this floor again next time.' : 'Duel against ' + duelNames(G.match.list) : 'Chapter ' + (PROGRESS.ch + 1) + ': ' + C.title + (C.parts.length > 1 ? ' (part ' + (PROGRESS.part + 1) + ' of ' + C.parts.length + ')' : '');
+  document.querySelector('#pause [data-act="restart"]').textContent = G.mode === 'duel' ? G.match.pr ? 'Begin again' : G.match.br ? G.match.br.one ? 'Begin again' : 'Start over from the first one' : 'Restart the duel' : 'Restart this part'; const ar = !!(G.match && (G.match.pr || G.match.br)), su = document.getElementById('pauseSetup'); su.textContent = ar ? G.match.pr ? 'All moves' : 'All bosses' : 'Change the setup'; su.dataset.act = ar ? 'arback' : 'duels'; const tw = !!(G.match && (G.match.tower || G.match.rk)); document.getElementById('pauseSetup').style.display = G.mode === 'duel' && !tw ? '' : 'none'; document.querySelector('#pause [data-act="restart"]').style.display = tw ? 'none' : '';
   updateTouchVis(); openOverlay('pause', true);
 }
 function resumeGame() { closeAllOverlays(); G.paused = false; updateTouchVis(); }
-function retry() { if (G.match && G.match.tower) towerView('home'); else if (G.lastKind === 'duel' && G.match) startDuel(G.match.cfg); else retryPart(); }
+function retry() { if (G.match && G.match.pr) prStart(); else if (G.match && G.match.br) { BR.sel = G.match.br.i; brStart(G.match.br.one); } else if (G.match && G.match.tower) towerView('home'); else if (G.lastKind === 'duel' && G.match) startDuel(G.match.cfg); else retryPart(); }
 function startStory() {
   const n = CHAPTERS.length, allDone = CHAPTERS.every(c => G.save.done[c.id]);
   G.lastKind = 'story';
@@ -265,12 +266,12 @@ function tick() {
   if (G.mode === 'play') { scriptTick(); dlgTick(); if (G.objTimer != null && !G.cine && G.objTimer > 0) G.objTimer--; if (!G.cine) directorTick(); }
   VS.inTick = VS.live; if (G.mode === 'duel') duelTick();
   if (VS.live) vsHostTick(); else {
-  for (const p of G.players) { if (p.gone) continue; if (p.human && !(window.__AUTO && p.bot)) readInput(p); else { botTick(p); if (G.icarts.length) cartDodge(p); } if (p.human && window.__AUTO && G.cine) p.key = {}; if (p.human && window.__KEYS && !G.cine) p.key = window.__KEYS(p); }
+  for (const p of G.players) { if (p.gone) continue; if (p.pilot) { p.key = p.pilot(p) || {}; continue; } if (p.human && !(window.__AUTO && p.bot)) readInput(p); else { botTick(p); if (G.icarts.length) cartDodge(p); } if (p.human && window.__AUTO && G.cine) p.key = {}; if (p.human && window.__KEYS && !G.cine) p.key = window.__KEYS(p); }
   G.clickUse = false; tapped.clear();
   if (!fightOn()) for (const p of G.players) p.key = {};
   for (const p of G.players) if (!p.gone) physics(p);
   const loc = lpOn(); if (loc) { lpPush(); for (const I of LPX.in) I.tapped.clear(); } else separate();
-  for (const p of loc && G.tick % 2 ? G.players.slice().reverse() : G.players) if (!p.gone) { actions(p); }
+  for (const p of (loc ? G.tick % 2 : G.players.some(q => q.twin) && mix32(G.tick, 3) & 1) ? G.players.slice().reverse() : G.players) if (!p.gone) { actions(p); }
   updateProj(); if (G.icarts.length) cartsTick(); updateItems(); updateStrikes(); updateWebs(); ep30Tick(); ep3Tick();
   for (const p of G.players) { if (!p.gone) { voidCheck(p); timers(p); } p.prev = p.key; if (p.hitFlash > 0) p.hitFlash--; }
   }
@@ -298,13 +299,13 @@ function frame(t) {
   if (dt > 0.25) dt = 0.25;
   if (!G.paused && G.mode !== 'boot' && !LIB.on) {
     acc += dt; let n = 0;
-    while (acc >= STEP && n < 5) { if (!funHold()) tick(); acc -= STEP; n++; }
+    while (acc >= STEP && n < 5) { if (!funHold()) tick(); acc -= STEP; n++; } SFX.demo = false;
     if (n >= 5) acc = 0;
   }
   MUSIC.update(); SFX.update();
   if (LIB.on) return;
   updateTouchVis();
-  if (G.mode !== 'boot' && G.players.length && !(G.lagT > 0 && G.tick % 17 > 1)) { const net = VS.live && (vsHost() ? vsShowGuest(last * 1000) : (vsShow(last * 1000), null)); (lpOn() ? lpDraw : drawWorld)(G.paused ? 1 : acc / STEP); if (net) net(); }
+  arCaps(); if (G.mode !== 'boot' && G.players.length && !(G.lagT > 0 && G.tick % 17 > 1)) { const net = VS.live && (vsHost() ? vsShowGuest(last * 1000) : (vsShow(last * 1000), null)); (lpOn() ? lpDraw : drawWorld)(G.paused ? 1 : acc / STEP); if (net) net(); }
   fpsN++; fpsT += dt;
   if (fpsT >= 0.5) { const el = document.getElementById('fps'); el.style.display = G.settings.fps ? 'block' : 'none'; if (G.settings.fps) el.textContent = Math.round(fpsN / fpsT) + ' fps'; fpsT = 0; fpsN = 0; }
 }
@@ -351,6 +352,9 @@ document.addEventListener('click', e => {
   else if (['chapters', 'duels', 'books', 'how', 'settings', 'keys', 'credits'].includes(a)) openOverlay(a);
   else if (a === 'back') backOverlay();
   else if (a === 'tower') towerView('home');
+  else if (a === 'practice') prView();
+  else if (a === 'rush') brView();
+  else if (a === 'arback') { if (G.match && G.match.br) brView(BR.from); else prShow(PR.move, true); }
   else if (a === 'trims') trimView();
   else if (a === 'friend') vsView(NET.on ? VS.view : 'home');
   else if (a === 'mute') soundOn(!!G.settings.mute);
@@ -524,7 +528,7 @@ async function boot() {
 }
 // test hooks
 window.__G = G;
-window.__T = { get RF() { return RF; }, get rfSkip() { return rfSkip; }, get rfStop() { return rfStop; }, get rfSnd() { return rfSnd; }, get vsClean() { return vsClean; }, get vsGone() { return vsGone; }, get rkQuit() { return rkQuit; }, get RK() { return RK; }, get rkFind() { return rkFind; }, get rkRun() { return rkRun; }, get rkBot() { return rkBot; }, get RKPOW() { return RKPOW; }, get rkBotSpec() { return rkBotSpec; }, get rkRules() { return rkRules; }, get rkRound() { return rkRound; }, get rkCount() { return rkCount; }, get rkWide() { return rkWide; }, get rkOf() { return rkOf; }, get normRanked() { return normRanked; }, get skinOf() { return skinOf; }, get gearStats() { return gearStats; }, get trimKey() { return trimKey; }, get trimmed() { return trimmed; }, get trimClean() { return trimClean; }, get myTrim() { return myTrim; }, get trMat() { return trMat; }, get LPX() { return LPX; }, get LS9() { return LS9; }, lpStart: () => lpStart(), lpOn: () => lpOn(), lpDraw: a => lpDraw(a), get VSKITS() { return VSKITS; }, get vsRules() { return vsRules; }, get normKit() { return normKit; },  lpKeys: i => lpKeys(i), lpFrom: (...a) => lpFrom(...a), get CO() { return VS.co; }, floor9, climber9, get coBegin() { return coBegin; }, get coEyes() { return coEyes; }, get coGive() { return coGive; }, get coNext() { return coNext; }, towerPlan, get coHostTick() { return coHostTick; }, get coOver() { return coOver; }, vsWire: () => vsWire(), get kmList() { return () => kmList(kmScope()); }, get kmAfter() { return kmAfter; }, get KM() { return KM; }, get coFloor() { return coFloor; }, get coTurns() { return coTurns; }, get coTake() { return coTake; }, get coClean() { return coClean; }, get coCleared() { return coCleared; }, duelGround, T9, FLOORS9, TWR, get TV() { return TV; }, towerFloor, towerView, towerPlan, towerTake, towerStart, climbTick, CARDS9, BOX9, newRun9, offer9, normTower, boxPick, startRestock, BIOMES, lieOf, get NET() { return NET; }, vsPath, get VS() { return VS; }, netHost, netJoin, netEnd, netLost, vsLeave, vsView, drawWorld, get CAST() { return CAST; }, FUN, cartKit, CART, cartHearts, placeRail, instaCart, cartsClear, railSpot, 
+window.__T = { get twinBrain() { return twinBrain; }, get twinMargin() { return twinMargin; }, get TWX() { return TWX; }, get rkBotSpec() { return rkBotSpec; }, get realDuel() { return startDuel; }, get rkBot() { return rkBot; }, get skPart() { return skPart; }, get vsDraw() { return vsDraw; }, get skKnow() { return skKnow; }, get skEvidence() { return skEvidence; }, get SKCAL() { return SKCAL; }, get plRun() { return plRun; }, get plSum() { return plSum; }, get plNew() { return plNew; }, get plBook() { return plBook; }, get plNext() { return plNext; }, get plTotal() { return plTotal; }, get rkTwin() { return rkTwin; }, get twinElo() { return twinElo; }, get twinSkill() { return twinSkill; }, get TWINSTYLES() { return TWINSTYLES; }, get TWINELO() { return TWINELO; }, get normSkill() { return normSkill; }, get normRush() { return normRush; }, get normPractice() { return normPractice; }, get PRMOVES() { return PRMOVES; }, get PR() { return PR; }, get prView() { return prView; }, get prShow() { return prShow; }, get prStart() { return prStart; }, get prCatchAt() { return prCatchAt; }, get BOSSES() { return BOSSES; }, get BR() { return BR; }, get brView() { return brView; }, get brStart() { return brStart; }, get brScene() { return brScene; }, get brTime() { return brTime; }, get WORLDS() { return WORLDS; }, get resetScene() { return resetScene; }, get solidAt() { return solidAt; }, get W() { return W; }, get RF() { return RF; }, get rfSkip() { return rfSkip; }, get rfStop() { return rfStop; }, get rfSnd() { return rfSnd; }, get vsClean() { return vsClean; }, get vsGone() { return vsGone; }, get rkQuit() { return rkQuit; }, get RK() { return RK; }, get rkFind() { return rkFind; }, get rkRun() { return rkRun; }, get rkBot() { return rkBot; }, get RKPOW() { return RKPOW; }, get rkRules() { return rkRules; }, get rkRound() { return rkRound; }, get rkCount() { return rkCount; }, get rkWide() { return rkWide; }, get rkOf() { return rkOf; }, get normRanked() { return normRanked; }, get skinOf() { return skinOf; }, get gearStats() { return gearStats; }, get trimKey() { return trimKey; }, get trimmed() { return trimmed; }, get trimClean() { return trimClean; }, get myTrim() { return myTrim; }, get trMat() { return trMat; }, get LPX() { return LPX; }, get LS9() { return LS9; }, lpStart: () => lpStart(), lpOn: () => lpOn(), lpDraw: a => lpDraw(a), get VSKITS() { return VSKITS; }, get vsRules() { return vsRules; }, get normKit() { return normKit; },  lpKeys: i => lpKeys(i), lpFrom: (...a) => lpFrom(...a), get CO() { return VS.co; }, floor9, climber9, get coBegin() { return coBegin; }, get coEyes() { return coEyes; }, get coGive() { return coGive; }, get coNext() { return coNext; }, towerPlan, get coHostTick() { return coHostTick; }, get coOver() { return coOver; }, vsWire: () => vsWire(), get kmList() { return () => kmList(kmScope()); }, get kmAfter() { return kmAfter; }, get KM() { return KM; }, get coFloor() { return coFloor; }, get coTurns() { return coTurns; }, get coTake() { return coTake; }, get coClean() { return coClean; }, get coCleared() { return coCleared; }, duelGround, T9, FLOORS9, TWR, get TV() { return TV; }, towerFloor, towerView, towerPlan, towerTake, towerStart, climbTick, CARDS9, BOX9, newRun9, offer9, normTower, boxPick, startRestock, BIOMES, lieOf, get NET() { return NET; }, vsPath, get VS() { return VS; }, netHost, netJoin, netEnd, netLost, vsLeave, vsView, drawWorld, get CAST() { return CAST; }, FUN, cartKit, CART, cartHearts, placeRail, instaCart, cartsClear, railSpot, 
   WORLDS, BL, pirate, addWither, addLoot, setGear, mend, dress, zombie, resetScene, W, PROGRESS, EPISODES, selectEpisode, epOpen, partComplete, WEB, placeWeb, putWeb, predictPos, websOn, startRestock, spawn, spawnHero, SwordAddon, SLOTS, SW_A, get CHAPTERS() { return CHAPTERS; }, partySize: () => G.players.filter(q => q.team === 0 && q.alive && !q.gone && !q.npc).length, mkBrain, makeBot, DUELS, spawnAlly, mafia, setB, clearWebs, hurt, killPlayer, dlgAdvance, placeFighter, groundTop, OPS, startPart, startDuel: quickDuel, customDuel: c => startDuel(Object.assign(normDuel(c), { test: true })), normDuel, duelList, startStrike: callOrbital, toMenu, XC, C, foes, CFG, R, SFX, DLG,
   rowY, tick, G, keyDown: c => { down.add(c); tapped.add(c); }, keyUp: c => down.delete(c),
   skip() { if (G.mode !== 'play' || !G.script) return; dlgClose(); G.script.done = true; G.cine = false; G.objective = ''; partComplete(); },

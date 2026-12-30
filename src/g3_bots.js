@@ -52,6 +52,7 @@ function botTick(b) {
   if (b.brain23) { b.brain23(); return; }
   if (b.bot.ai === 'creeper') { creeperThink(b); return; }
   b.bot.pick = pickTarget(b);
+  if (b.twin) { twinThink(b); return; }   // the placement test (g3c)
   if (ep23Bot(b)) return;
   if (b.bot.ai === 'archer') { archerThink(b); return; }
   if (b.kit === 'cart' && b.bot.pick) { cartThink(b); return; }
@@ -255,7 +256,7 @@ function navigate(b, K) {
   if (solidAt(nc, fr) && !solidAt(nc, fr + 1) && !solidAt(nc, fr + 2)) K.jump = true;
   // at the bottom of a blast crater: if walking and wind charges do not get them out, they pearl up to the rim
   if (Math.abs(b.x - (br.pitX == null ? -1e9 : br.pitX)) > 2.5 * T32) { br.pitX = b.x; br.pitT = 0; }
-  else if (++br.pitT > 200 && br.pick && br.pick.y - b.y > 3 * T32) { const c = clamp(cellC(b.x) + s * 3, 2, CFG.COLS - 3), t = topRow(c); if (t >= 0) { fxPearl(b.x, b.y); placeFighter(b, colX(c), rowY(t) + T32 / 2); fxPearl(b.x, b.y); SFX.play('pearlland', { x: b.x, vol: 0.6 }); br.pitX = null; return; } }
+  else if (!b.twin && ++br.pitT > 200 && br.pick && br.pick.y - b.y > 3 * T32) { const c = clamp(cellC(b.x) + s * 3, 2, CFG.COLS - 3), t = topRow(c); if (t >= 0) { fxPearl(b.x, b.y); placeFighter(b, colX(c), rowY(t) + T32 / 2); fxPearl(b.x, b.y); SFX.play('pearlland', { x: b.x, vol: 0.6 }); br.pitX = null; return; } }
   if (Math.abs(b.x - br.lastX) < 0.4) br.stuck++; else br.stuck = 0;
   br.lastX = b.x;
   if (br.stuck > 12) K.jump = true;

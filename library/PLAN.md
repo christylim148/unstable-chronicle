@@ -175,7 +175,7 @@ Send the preview; then the FlameFrags episodes (41 videos, mace only when he has
 ## Vercel (since 30 Dec)
 - The website is published by Vercel from GitHub. The built site is on the branch `web`, always one single commit, so the repository stays small. `vercel.json` on `main` fetches that branch while building and sets the headers. A push to `main` publishes.
 - Order: build, `web` first, then `main`.
-- **Two addresses.** Netlify (`uustorymode2d.netlify.app`) stays online as it was on 29 Dec and gets no more updates: do not run `dep.sh`. Only Vercel moves on. The version is a fingerprint of the game's code, and everything online asks for it (join by code, Find games, ranked), so Netlify only meets Netlify and Vercel only Vercel; test `mpver.js`. Appwrite needs every address as a web app of its own.
+- **Two addresses.** Netlify (`uustorymode2d.netlify.app`) is not updated from here: do not run `dep.sh`. The owner may let another helper copy the branch `web` there every two days. Only Vercel gets every update. The version is a fingerprint of the game's code, and everything online asks for it (join by code, Find games, ranked), so Netlify only meets Netlify and Vercel only Vercel; test `mpver.js`. Appwrite needs every address as a web app of its own.
 - What is saved belongs to an address, too. Taking it along by hand: the line in `move.js`.
 
 ## The armor stand (added on 30 Dec)
@@ -183,3 +183,22 @@ Send the preview; then the FlameFrags episodes (41 videos, mace only when he has
 - That corner has no measured light, so it borrows the one at the big plant with front and back swapped.
 - Ways to it: the button "Armor trims", "Armor stand" in the list of places, a click, or walking up and E.
 - Tests: `standflow.js PORT W H [touch]`, pictures with `lcam.js`.
+
+## Practice (added on 30 Dec)
+- `src/g8k_practice.js`. The page lies over the real arena (`#arena`, shared with the boss rush): a list on the left, a card on the right, and in the free part of the picture somebody shows the chosen move in the game itself. `PRMOVES`: every move has start(), pal() (the partner), what counts, and auto() (the one who shows it, which is also the test that it can be done).
+- Whoever shows a move is an ordinary fighter with a `pilot` (a function that returns the keys). While a page is open `playing()` is false and `SFX.demo` keeps the fight silent. `arCam` puts the action into the free part of the page.
+- Kept: `G.save.practice` = best of each move and how strong the partner of the free fight is. From ranked: "Warm up", only the moves of that kit, with exactly that kit.
+- Tests: `prauto.js` (every move can be done), `prplay.js W H [touch]`, `prshot.js OUT W H [touch] [scale] [moves]`, `skcal.js` (what a shaky player reaches).
+
+## Boss rush (added on 30 Dec)
+- `src/g8l_rush.js`. `BOSSES`: ten enemies in the places of their episodes, stronger one by one. Everybody has the same kit (`BRKIT`) and gets it back before every fight. A fall costs only time: totems that have been popped stay gone, so everybody gets to the end. The clock stands still in the pause menu and between two fights.
+- The end of a place is Minecraft's world border, seen when you come close.
+- Tests: `brsim.js RUNS TIERS [clear]` (whole runs by bots; `clear`: ceilings and gaps of the places), `brplay.js W H [touch]`, `brshot.js`.
+
+## Ranked, the first rating (changed on 30 Dec)
+- **The skill test** (`src/g8n_test.js`): five fights in five ways of fighting, then two return matches against the hardest two. The bots carry exactly what the player carries (`rkTwin` in `src/g3c_twins.js`), and their ratings are measured by simulation for every kit (`TWINELO`). Who comes next: about as good as the player seems to be. The result of a fight is turned into points by how much the winner had left. All fights together are weighed exactly (Bayes); a little of what was learned in the return matches is added.
+- **Start right away** (`src/g8m_skill.js`): the same kind of sum over everything that was ever played: tower, boss rush, practice, duels, story, bot runs, other kits. `SKCAL` holds what somebody of a rating reaches there, measured with bots. The page shows what it goes by. "Everything unlocked" by the cheat does not count as skill.
+- The less sure the first rating is, the faster the first ten ranked games move it.
+- The endless run against the bots stays as a game of its own and no longer gives a rating.
+- New kit: Skyfall (`VSKITS`).
+- Tests: `pltest.js OUT W H [touch] [kit] [skill]`, `skshot.js OUT W H [touch]`, `plsim.js` (does the test find the right rating?).

@@ -24,7 +24,7 @@ const SFX = {
   hush(t) { if (!this.ctx) return; const n = this.ctx.currentTime; for (const q of this.live) if (q.end - n > 0.35) this.fade(q, t || 0.35); for (const k in this.holds) { this.fade(this.holds[k], 0.15); delete this.holds[k]; } },
   // a sound that lasts exactly as long as the action: call it every tick, it fades by itself when the calls stop
   hold(key, name, vol, rate) {
-    if (this.muted || !this.ctx || this.ctx.state !== 'running') return; const b = this.buf[name]; if (!b) return; let q = this.holds[key]; const n = this.ctx.currentTime;
+    if (this.muted || this.demo || !this.ctx || this.ctx.state !== 'running') return; const b = this.buf[name]; if (!b) return; let q = this.holds[key]; const n = this.ctx.currentTime;
     if (!q) { try { const s = this.ctx.createBufferSource(), g = this.ctx.createGain(); s.buffer = b; s.loop = true; s.loopStart = Math.min(0.6, b.duration * 0.2); s.loopEnd = b.duration * 0.92; g.gain.value = 0; s.connect(g); g.connect(this.master); s.start(0, s.loopStart); q = this.holds[key] = { s, g, n: name }; } catch (e) { return; } }
     q.t = performance.now(); q.g.gain.setTargetAtTime(vol, n, 0.06); q.s.playbackRate.setTargetAtTime(rate || 1, n, 0.1);
   },
@@ -44,7 +44,7 @@ const SFX = {
   unlock() { if (this.ctx && this.ctx.state !== 'running') this.ctx.resume().catch(() => {}); MUSIC.unlock(); },
   play(name, o) {
     if (VS.sim) { if (VS.sim === 2) return null; vsOwe('s' + name); } else if (VS.inTick && !VS.deep) VS.out.push(['s', name, o, VS.by]);
-    if (this.muted) return null;
+    if (this.muted || this.demo) return null;   // demo: somebody shows a move behind a page
     o = o || {};
     if (this.alias[name]) name = this.alias[name];
     let b = this.buf[name];
@@ -192,14 +192,14 @@ function updateCamera(snap) {
   else { const h = G.hero || G.players[0]; tx = h.x + facingS(h) * 60; ty = h.y + 40; }
   let ts = baseScale() * (C.zoom || 1);
   if (G.mode === 'menu' && R.W > R.H * 1.15) tx -= R.W * 0.17 / ts;                    // the menu covers the left: keep the scene to the right of it
-  if (dc) ts = Math.max((G.match.total > 1 ? 0.55 : 0.4) * R.dpr, Math.min(ts, R.W / dc.w, R.H / dc.h));
+  if (dc) ts = dc.s || Math.max((G.match.total > 1 ? 0.55 : 0.4) * R.dpr, Math.min(ts, R.W / dc.w, R.H / dc.h));
   const k = snap || !C.init ? 1 : (f ? 0.06 : 0.15);
   C.s += (ts - C.s) * (snap || !C.init ? 1 : 0.05); if (Math.abs(ts - C.s) < 0.0004) C.s = ts; C.init = true;
   R.s = C.s;
   C.x += (tx - C.x) * k; C.y += (ty - C.y) * k;
   const hw = R.W / 2 / C.s, hh = R.H / 2 / C.s;
   C.x = clamp(C.x, X0 + hw, -X0 - hw);
-  C.y = clamp(C.y, Y0 - (W.voidBelow ? 420 : 60) + hh, TOP + 300 - hh);
+  C.y = clamp(C.y, Y0 - (dc && dc.s ? 4000 : W.voidBelow ? 420 : 60) + hh, TOP + 300 - hh);   // dc.s: a page covers what lies below
   // shown on whole pixels: the blocks were rounded to them anyway
   C.ux = C.x; C.uy = C.y; C.x = C.px = X0 + (R.W / 2 - Math.round(R.W / 2 + (X0 - C.x) * C.s)) / C.s; C.y = C.py = Y0 - (R.H / 2 - Math.round(R.H / 2 - (Y0 - C.y) * C.s)) / C.s;
 }
@@ -293,14 +293,14 @@ function drawWorld(alpha) {
     gr.addColorStop(0, `rgba(255,40,30,${a})`); gr.addColorStop(1, 'rgba(255,40,30,0)');
     g.fillStyle = gr; g.fillRect(gx - w, gy - w, w * 2, w * 2);
   }
-  drawMarkers();
+  drawMarkers(); if (G.match && G.match.pr && G.mode === 'duel') prDraw();
   drawProps();
   if (G.loot.length) drawLoot(); if (G.mode === 'play' && !G.hideHud) drawFun();
   if (G.withers.length) drawWithers();
   draw3Back();
   for (const p of G.players) if (!p.front) drawPlayer(p, alpha);
   for (const p of G.players) if (p.front) drawPlayer(p, alpha);
-  drawWebs();
+  drawWebs(); if (G.match && G.match.br && G.mode === 'duel') brBorder();
   drawItems(alpha);
   drawProj(alpha);
   draw3Front();

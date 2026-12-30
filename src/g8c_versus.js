@@ -10,7 +10,8 @@ const VSKITS = [
   { id: 'elytra', name: 'Elytra mace', say: 'Mace, elytra, rockets, wind charges', icon: ['i:elytra', 'i:mace'], k: { rockets: 32, spear: false, pearl: false } },
   { id: 'sword', name: 'Sword only', say: 'Nothing but the sword', icon: ['i:netherite_sword'], k: { mace: false, spear: false, wind: false, pearl: false, elytra: false } },
   { id: 'axe', name: 'Axe and sword', say: 'Axe, sword, ender pearls', icon: ['i:netherite_axe', 'i:netherite_sword'], k: { axe: true, mace: false, spear: false, wind: false, elytra: false } },
-  { id: 'all', name: 'Everything', say: 'All of it, and orbital strikes', icon: ['i:mace', 'b:tnt_side'], k: { rockets: 16, webs: 64, boxes: 2, orbitals: 3 } }];
+  { id: 'all', name: 'Everything', say: 'All of it, and orbital strikes', icon: ['i:mace', 'b:tnt_side'], k: { rockets: 16, webs: 64, boxes: 2, orbitals: 3 } },
+  { id: 'skyfall', name: 'Skyfall', say: 'Speed II, endless restocks and endless orbital strikes', icon: ['i:elytra', 'b:tnt_side'], k: { speed: true, gaps: 64, webs: 64, rockets: 2, boxes: INF, orbitals: INF } }];
 const vsKit = id => VSKITS.find(k => k.id === id) || VSKITS[0];
 // rules from the other side or from an older version of the game: only what this one knows
 const vsRules = r => { r = r && typeof r === 'object' ? r : {}; const old = r.a ? null : Object.assign({}, vsKit(r.kit).k, r.mat ? { mat: r.mat } : 0, r.totems ? { totems: +r.totems, gaps: +r.totems * 4 } : 0); return { a: normKit(r.a || old), b: r.b ? normKit(r.b) : null, rounds: [1, 2, 3, 5].includes(r.rounds) ? r.rounds : 2, wear: r.wear !== false, dmg: DUEL_SEG.dmg.some(q => q[0] === r.dmg) ? r.dmg : 1, field: fieldClean(r.field), land: landClean(r.land) }; };
@@ -82,9 +83,9 @@ function vsShow(now) {
   if (VS.zt !== Z.t) { VS.zt = Z.t; for (const q of ['items', 'strikes']) G[q] = (Z[q] || []).map(o => vsUnpack(Object.assign({}, o))); }
 }
 // a hint for one of the two: shown to the one it is meant for
-function toastFor(p, t, ms) { if (p && p.lp && lpOn()) lpToast(p, t, ms); else if (VS.live && p && p.remote) { if (vsHost()) VS.out.push(['t', t, ms]); } else toast(t, ms); }
+function toastFor(p, t, ms) { if (p && (p.pilot || p.twin)) return; if (p && p.lp && lpOn()) lpToast(p, t, ms); else if (VS.live && p && p.remote) { if (vsHost()) VS.out.push(['t', t, ms]); } else toast(t, ms); }
 // ---------- rounds ----------
-function vsTick() { const m = G.match; if (m.phase === 'end' && m.t >= 130) { if (m.score[0] >= m.need || m.score[1] >= m.need) { m.phase = 'over'; vsSpeak(); vsOver(); } else { m.round++; vsField(); VS.sent = [{}, {}]; VS.grid = null; m.phase = 'count'; m.t = 0; netSend({ k: 'round', n: m.round }); } } }
+function vsTick() { const m = G.match; if (VS.mode === 'ranked' && m.phase === 'fight' && m.t >= RKROUND * 60) { const [a, b] = VS.P, d = rkLost(a) - rkLost(b); if (Math.abs(d) > .02) vsDeath(d > 0 ? a : b); } if (m.phase === 'end' && m.t >= 130) { if (m.score[0] >= m.need || m.score[1] >= m.need) { m.phase = 'over'; vsSpeak(); vsOver(); } else { m.round++; vsField(); VS.sent = [{}, {}]; VS.grid = null; m.phase = 'count'; m.t = 0; netSend({ k: 'round', n: m.round }); } } }
 function vsDeath(p) { const m = G.match; if (m.phase !== 'fight') return; m.phase = 'end'; m.t = 0; m.score[p.vs ? 0 : 1]++; if (VS.mode !== 'ranked') SFX.play(vsMine(p) ? 'lose' : 'win', { vol: 0.6 }); }
 function vsOver() { const m = G.match, won = m.score[0] > m.score[1]; if (VS.mode === 'ranked') { rkOver(won, ''); return; } VS.live = false; VS.last = { won, score: m.score.slice() }; const r = netSaved.rec || (netSaved.rec = { w: 0, l: 0 }); if (won) r.w++; else r.l++; netStore(); G.mode = 'result'; SFX.hush(0.3); updateTouchVis(); vsView('lobby'); }
 function vsPause(on, who) { if (!VS.live) return; if (on) { VS.pause = who; G.paused = true; SFX.hush(0.15); down.clear(); G.mouseHeld = false; for (const k in touchKeys) touchKeys[k] = false; if (G.joy) G.joy.on = false; updateTouchVis(); vsView('pause'); } else { VS.pause = null; VS.snaps = []; vsGhostReset(); closeAllOverlays(); G.paused = false; updateTouchVis(); } }

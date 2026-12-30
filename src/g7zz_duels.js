@@ -120,8 +120,8 @@ function duelRound() {
   m.phase = 'count'; m.t = 0; m.total = m.list.length; G.cam.init = false; paintTouchIcons();
 }
 function duelTick() {
-  const m = G.match; m.t++;
-  if (m.phase === 'count' && m.t >= (m.tower ? 100 : m.rk ? 110 : 150)) { m.phase = 'fight'; m.t = 0; SFX.play('levelup', { vol: 0.4, rate: 1.4 }); }
+  const m = G.match; m.t++; if (m.pr) { prTick(); return; } if (m.br) { brTick(); return; }
+  if (m.phase === 'count' && m.t >= (m.tower ? 100 : m.pl ? 190 : m.rk ? 110 : 150)) { m.phase = 'fight'; m.t = 0; SFX.play('levelup', { vol: 0.4, rate: 1.4 }); }
   // taking turns: only so many come at you, each until they are down; the rest wait on their side
   if (m.co) { if (m.phase === 'fight' && m.t % 20 === 1) coTurns(); }
   else if (m.phase === 'fight' && m.cfg.turns && m.t % 20 === 1) {
@@ -135,7 +135,7 @@ function duelTick() {
   }
 }
 function duelDeath(p) {
-  const m = G.match; if (!m || m.phase !== 'fight') return; if (m.loc) { lpDeath(p); return; } if (m.rk) { rkDeath(p); return; } if (m.tower) { towerDeath(p); return; } if (m.net) { vsDeath(p); return; }
+  const m = G.match; if (!m || m.phase !== 'fight') return; if (m.br) { brDeath(p); return; } if (m.pr) return; if (m.loc) { lpDeath(p); return; } if (m.rk) { rkDeath(p); return; } if (m.tower) { towerDeath(p); return; } if (m.net) { vsDeath(p); return; }
   if (!p.human && foes().some(f => f !== p)) { chat(p.name + ' is down', p.nameColor); return; }
   m.phase = 'end'; m.t = 0; m.score[p.human ? 1 : 0]++;
   SFX.play(p.human ? 'lose' : 'win', { vol: 0.6 });
@@ -143,7 +143,7 @@ function duelDeath(p) {
 function duelFinish() {
   const m = G.match, won = m.score[0] > m.score[1], key = duelRec(m.list);
   m.phase = 'over'; G.mode = 'result';
-  const rec = G.save.duels[key] || { w: 0, l: 0 }; if (won) rec.w++; else rec.l++; G.save.duels[key] = rec; persist();
+  skDuel(m, won); const rec = G.save.duels[key] || { w: 0, l: 0 }; if (won) rec.w++; else rec.l++; G.save.duels[key] = rec; persist();
   document.getElementById('resTitle').textContent = won ? 'Victory' : 'Defeat';
   document.getElementById('resTitle').style.color = won ? 'var(--good)' : 'var(--bad)';
   document.getElementById('resSub').textContent = (won ? 'You beat ' : 'You lost to ') + duelNames(m.list) + ', ' + Math.max(...m.score) + ' - ' + Math.min(...m.score) + '. ' + (m.list.length > 1 ? 'Group fights: ' : 'Record: ') + rec.w + 'W / ' + rec.l + 'L.';
@@ -152,7 +152,7 @@ function duelFinish() {
 
 // ---------- HUD ----------
 function drawDuelHUD() {
-  const g = R.g, h = R.hs, m = G.match, p = G.hero; if (!m || !p) return;
+  const g = R.g, h = R.hs, m = G.match, p = G.hero; if (!m || !p) return; if (m.pr) { prHud(); return; } if (m.br && brHud()) return;
   const E = m.loc ? G.players.filter(q => q !== p) : G.players.filter(q => q.team === 1 && !(m.tower && q.boss)), alive = E.filter(q => q.alive);
   const sz = Math.round(9 * h), pad = Math.round(7 * h) + 4 * R.dpr;
   let y = pad;
@@ -181,21 +181,24 @@ function drawDuelHUD() {
   if (!one && alive.length > room) { g.textAlign = 'right'; g.font = hudFont(6.2 * h); hudText('and ' + (alive.length - room) + ' more', rx, ey + 6 * h, '#ddd'); }
   const ty = Math.max(pad, pauseLow());
   const q = G.touch ? Math.max(h, 1.35 * R.dpr) : h;   // readable on a phone held upright, too
+  if (m.free9) { drawHotbar(p); g.textAlign = 'center'; g.font = hudFont(10 * q); hudText(m.score[0] + '  -  ' + m.score[1], R.W / 2, ty + 10 * q, '#fff'); g.font = hudFont(6.5 * q); hudText('Totems popped', R.W / 2, ty + 20 * q, '#cbb8e6'); return; }
+  if (m.br) { brTop(h, q, ty); drawChat(); drawHotbar(p); return; }
   if (m.rk) { rkTop(h, q, ty); drawChat(); drawHotbar(p); return; }
   if (m.tower) { towerTop(h, q, ty, alive); towerTitle(h); drawChat(); drawHotbar(p); return; }
   g.textAlign = 'center'; g.font = hudFont(10 * q); hudText(m.score[m.loc ? p.vs : 0] + '  -  ' + m.score[m.loc ? 1 - p.vs : 1], R.W / 2, ty + 10 * q, '#fff');
   if (m.ranked) rfMatch(m, 0, m.need); const mp9 = m.ranked && Math.max(m.score[0], m.score[1]) === m.need - 1;
-  g.font = hudFont(6.5 * q); hudText(mp9 ? 'Ranked   ' + (m.score[0] === m.score[1] ? 'Last round, everything counts' : 'Match point') : (m.ranked ? 'Ranked   ' : '') + (m.need > 1 ? 'Round ' + m.round + '   First to ' + m.need : 'One round') + (one ? '' : '   Enemies ' + alive.length + '/' + m.total), R.W / 2, ty + 20 * q, mp9 ? '#ffe27a' : '#cbb8e6');
+  g.font = hudFont(6.5 * q); hudText(mp9 ? 'Ranked   ' + (m.score[0] === m.score[1] ? 'Last round, everything counts' : 'Match point') : (m.ranked ? m.phase === 'fight' && m.t > (RKROUND - 30) * 60 ? m.t < RKROUND * 60 ? Math.ceil(RKROUND - m.t / 60) + ' seconds left   ' : 'Next life decides   ' : 'Ranked   ' : '') + (m.need > 1 ? 'Round ' + m.round + '   First to ' + m.need : 'One round') + (one ? '' : '   Enemies ' + alive.length + '/' + m.total), R.W / 2, ty + 20 * q, mp9 ? '#ffe27a' : '#cbb8e6');
   if (m.phase === 'count' || (m.phase === 'fight' && m.t < 40)) {
     const n = m.phase === 'fight' ? 'FIGHT' : String(3 - Math.floor(m.t / 50));
     g.font = hudFont(34 * h); hudText(n, R.W / 2, R.H * 0.38, n === 'FIGHT' ? '#ffd75e' : '#fff');
   }
-  if (m.phase === 'end') { g.font = hudFont(20 * h); const won = p.alive; hudText(won ? 'Round won' : 'Round lost', R.W / 2, R.H * 0.38, won ? '#7dff9a' : '#ff7a7a'); }
+  if (m.phase === 'count') m.s0 = m.score[0]; if (m.phase === 'end') { g.font = hudFont(20 * h); const won = m.ranked && m.s0 != null ? m.score[0] > m.s0 : p.alive; hudText(won ? 'Round won' : 'Round lost', R.W / 2, R.H * 0.38, won ? '#7dff9a' : '#ff7a7a'); }
   if (m.loc) lpHud(h); drawChat(); drawHotbar(p);
 }
 // one enemy: both in view. A group: you in the middle, zoomed out to hold the ones around you
 function duelCamera() {
   const h = coEyes(), L = G.players.filter(q => q.team === 1 && (q.alive || G.match.total === 1));
+  if (G.match.pr) return prCam(); if (G.match.br) { const c = brCam(); if (c) return c; }
   if (G.match.loc && h && LPX.split && h.lp) return lpView(h);
   if (!h || !L.length) return null;
   const near = G.match.total === 1 ? L : L.filter(q => Math.abs(q.x - h.x) < 16 * T32 && Math.abs(q.y - h.y) < 14 * T32);

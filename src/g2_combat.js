@@ -30,7 +30,7 @@ function hurt(v, hearts, attacker, o) {
   v.abs -= soak; v.health -= hearts - soak;
   if (!o.noIframes) { v.invuln = hitIv(); v.invHit = true; }
   v.hurtT = 0; v.natT = 0;
-  if (attacker) { attacker.stats.dealt += hearts; v.lastHitBy = attacker; } funHurt(v, attacker, hearts, o);
+  if (attacker) { attacker.stats.dealt += hearts; v.lastHitBy = attacker; } if (G.match && G.match.pr) prHurt(v, attacker, hearts, o); funHurt(v, attacker, hearts, o);
   if (v.invis) v.revealT = 30;
   if (o.dir) {
     v.kvx = o.dir * CFG.kb.x * (o.burst ? CFG.kb.burstX : 1) * (o.kb || 1) * (v.kbMul || 1) * edgeKb(v, o.dir);
@@ -173,8 +173,8 @@ function actions(p) {
     if (++p.eat >= CFG.apple.eat) finishApple(p);
     return;
   }
-  if (p.human && G.restockOn && (ed('box') || (ed('orbital') && !orbOn(p)))) { startRestock(p); if (p.restock) return; }
-  else if (p.human && ed('orbital')) callOrbital(p);
+  if ((p.human || p.twin) && G.restockOn && (ed('box') || (ed('orbital') && !orbOn(p)))) { startRestock(p); if (p.restock) return; }
+  else if ((p.human || p.twin) && ed('orbital')) callOrbital(p);
   if (ed('eat')) { startApple(p); if (p.eat >= 0) return; }
   if (ed('wind')) { if (p.glide) stopGlide(p); windJump(p); }
   if (ed('lunge')) lunge(p);
@@ -521,7 +521,7 @@ function updateProj(guest) {
       if (vp) {
         const cy = (q.y + vp.y) / 2;
         teleport(o, q.x, cy); fxWind(q.x, cy); SFX.play('wind', { x: q.x, vol: 0.8 });
-        o.stats.catches++; q.dead = vp.dead = true; continue;
+        o.stats.catches++; q.dead = vp.dead = true; if (G.match && G.match.pr) prCaught(o, cy); continue;
       }
       if (q.vy < -4 || cellR(q.y) >= CFG.ROWS || solidAt(cellC(q.x), cellR(q.y))) { fxWind(q.x, q.y); q.dead = true; }
       continue;
@@ -533,7 +533,7 @@ function updateProj(guest) {
     if (solidAt(c, r)) {
       let lx = q.px, ly = q.py;
       for (let i = 1; i <= 8; i++) { const t = i / 8, x = q.px + (q.x - q.px) * t, y = q.py + (q.y - q.py) * t; if (solidAt(cellC(x), cellR(y))) break; lx = x; ly = y; }
-      teleport(o, lx, ly - 2); q.dead = true;
+      teleport(o, lx, ly - 2); q.dead = true; if (G.match && G.match.pr) prTele(o, lx);
     }
   }
   G.proj = G.proj.filter(q => !q.dead);

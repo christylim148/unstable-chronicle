@@ -29,8 +29,8 @@ function hitWeb(w, n) {
 const webNeed = p => Math.round(75 - 45 * Math.min(1, p.bot.D.skill));
 function cutWebs(p) {
   if (VS.sim) return false;
-  if (G.tick - (p.webCutT == null ? -99 : p.webCutT) < (p.human ? 20 : 36) && p.webCutT <= G.tick) return false;    // clicking faster does not cut faster (a sword breaks a web in 0.4 s)
-  if (!p.human && p.webT < webNeed(p)) return false;                       // stuck first: they fight on for a moment, then cut themselves out
+  if (G.tick - (p.webCutT == null ? -99 : p.webCutT) < (p.human || p.twin ? 20 : 36) && p.webCutT <= G.tick) return false;    // clicking faster does not cut faster (a sword breaks a web in 0.4 s)
+  if (!p.human && !p.twin && p.webT < webNeed(p)) return false;                       // stuck first: they fight on for a moment, then cut themselves out
   const on = websOn(p); if (on.length) { p.webCutT = G.tick; on.forEach(w => hitWeb(w)); return true; }
   return false;
 }
@@ -64,7 +64,7 @@ function webTarget(p) {
 function placeWeb(p) {
   if (VS.sim) return false;                                                                    // the host puts it
   if (p.cd.web > 0) return false;
-  if (p.human && p.webs <= 0) { toastFor(p, 'Out of cobwebs'); return false; }
+  if ((p.human || p.twin) && p.webs <= 0) { toastFor(p, 'Out of cobwebs'); return false; }
   const e = webTarget(p);
   let c, r;
   if (e) {
@@ -82,7 +82,7 @@ function placeWeb(p) {
     for (const [x, y] of [[c, r + 1], [c, r + 2], [c + s, r], [c - s, r], [c, r - 1], [hc + s * 2, hr], [hc + s * 2, hr + 1], [hc + s, hr], [hc + s, hr + 1], [hc - s, hr], [hc, hr]]) if (!ok && putWeb(x, y, p)) ok = true;
     if (!ok) return false;
   }
-  p.cd.web = WEB.cd; p.swing = Math.max(p.swing, 8); if (p.human) p.webs--;
+  p.cd.web = WEB.cd; p.swing = Math.max(p.swing, 8); if (p.human || p.twin) p.webs--;
   p.stats.webs = (p.stats.webs || 0) + 1;
   return true;
 }
@@ -122,11 +122,11 @@ function restockTick(p) {
   SFX.play('boxclose', { x: p.x, vol: 0.9 }); SFX.play('equip1', { x: p.x, vol: 0.7 });
   if (p.tbox) { p.health = Math.min(p.maxH, p.health + 2); p.regenN = 4; p.regenT = 40; p.abs = Math.max(p.abs, 2); fxSparkle(p.x, p.y, [150, 220, 255], 14); towerOpen(p); return false; }   // the tower: what is written on the box, not a refill
   const M = p.kitMax;                                                      // duels: back to what you started the round with
-  const worn = p.wearsDown; if (worn || p.human) repairAll(p);              // every piece, the broken ones too
-  if (M) { p.totems = Math.max(p.totems, M.totems); p.gaps = Math.max(p.gaps, M.gaps); if (p.human) { p.webs = Math.max(p.webs, M.webs); p.rockets = Math.max(p.rockets, M.rockets); toastFor(p, worn ? 'Restocked, armor repaired' : 'Restocked', 1300); } else chat(p.name + ' restocked', p.nameColor); }
+  const worn = p.wearsDown, me = p.human || p.twin; if (worn || me) repairAll(p);              // every piece, the broken ones too
+  if (M) { p.totems = Math.max(p.totems, M.totems); p.gaps = Math.max(p.gaps, M.gaps); if (me) { p.webs = Math.max(p.webs, M.webs); p.rockets = Math.max(p.rockets, M.rockets); toastFor(p, worn ? 'Restocked, armor repaired' : 'Restocked', 1300); } if (!p.human) chat(p.name + ' restocked', p.nameColor); }
   else if (p.human) { p.totems = Math.max(p.totems, 3); p.gaps = Math.max(p.gaps, 10); p.webs = 64; p.rockets = Math.max(p.rockets, 4); if (p.spd > 1) p.speedT = 60 * 480; toast('Restocked: totems, apples, cobwebs, armor, Speed II', 1800); }
   else { p.gaps = Math.max(p.gaps, 2); }
-  p.health = Math.min(p.maxH, p.health + (p.human ? 2 : p.maxH * 0.45)); p.regenN = 4; p.regenT = 40; p.abs = Math.max(p.abs, 2);
+  p.health = Math.min(p.maxH, p.health + (me ? 2 : p.maxH * 0.45)); p.regenN = 4; p.regenT = 40; p.abs = Math.max(p.abs, 2);
   fxSparkle(p.x, p.y, [150, 220, 255], 14);
   if (p.ct) { p.ct.n = p.ct.max; p.ct.said = 0; }
   if (p.onRestock) p.onRestock(p);

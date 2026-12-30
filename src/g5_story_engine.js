@@ -330,7 +330,7 @@ function startPart(ch, part) {
 }
 function partComplete() {
   const C = CHAPTERS[PROGRESS.ch];
-  if (G.hero && !G.hero.alive && G.mode === 'dead') return;
+  if (G.hero && !G.hero.alive && G.mode === 'dead') return; skPart(true);
   if (PROGRESS.part + 1 < C.parts.length) { startPart(PROGRESS.ch, PROGRESS.part + 1); return; }
   // chapter done
   const next = PROGRESS.ch + 1;
@@ -339,6 +339,7 @@ function partComplete() {
   startPart(next, 0);
 }
 function heroDied(p, by, cause) {
+  skPart(false);
   G.objective = ''; G.objTimer = null;
   const name = by && by !== p ? (by.label || by.name) : null;
   const msg = cause === 'void' ? p.name + ' fell out of the world' : cause === 'wither' ? p.name + ' was withered away' : cause === 'orbital' || cause === 'explosion' ? p.name + ' was blown up' + (name ? ' by ' + name : '') :

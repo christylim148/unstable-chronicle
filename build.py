@@ -266,6 +266,7 @@ def ov(b, x, y):
 ov(wa.crop((18, 20, 24, 29)).rotate(90, expand=True), 10, 3); ov(wa.crop((21, 7, 28, 13)), 4, 3); items['x:wolf131'] = w6
 # sun, moon and the beam of a beacon
 items['x:sun'] = tex('environment/celestial/sun'); items['x:moon'] = tex('environment/celestial/moon/full_moon'); items['x:beam'] = tex('entity/beacon/beacon_beam')
+_ff = tex('misc/forcefield').convert('RGBA'); items['x:border'] = Image.merge('RGBA', [Image.new('L', _ff.size, v) for v in (64, 196, 255)] + [_ff.split()[3]])
 # episode 50: a strider from the front, and the pieces of the chess game
 st0 = tex('entity/strider/strider'); st1 = Image.new('RGBA', (16, 25), (0, 0, 0, 0)); st1.paste(st0.crop((4, 36, 8, 47)), (2, 14)); st1.paste(st0.crop((4, 36, 8, 47)), (10, 14)); st1.paste(st0.crop((16, 16, 32, 30)), (0, 0)); items['x:strider'] = st1
 CH = {'p': ['........', '...##...', '..####..', '..####..', '...##...', '..####..', '.######.', '.######.'], 'n': ['..#.#...', '.#####..', '##.####.', '#######.', '...####.', '..####..', '.######.', '.######.'], 'b': ['...##...', '..#.##..', '..####..', '..####..', '...##...', '..####..', '.######.', '.######.'], 'r': ['.#.##.#.', '.######.', '..####..', '..####..', '..####..', '..####..', '.######.', '.######.'], 'q': ['#..##..#', '#.####.#', '########', '.######.', '..####..', '..####..', '.######.', '.######.'], 'k': ['...##...', '.######.', '...##...', '..####..', '.######.', '..####..', '.######.', '.######.']}

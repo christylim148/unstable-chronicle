@@ -228,7 +228,7 @@ function physics(p) {
     if (p.grounded && move) { const fr = footRow(p), nc = cellC(p.x + move * 18); if (solidAt(nc, fr) && !solidAt(nc, fr + 1) && !solidAt(nc, fr + 2)) { p.vy = CFG.jumpVel; p.grounded = false; } }
   }
   const sp = (p.walkTo != null && p.walkFast ? CFG.moveSpeed * 1.25 : CFG.moveSpeed) * (p.spdMul || 1) * (p.spdZ || 1) * (p.spd > 1 && p.speedT > 0 ? p.spd : 1) * (p.webT > 0 ? WEB.slow : 1) * (p.swAir > 0 ? 0.35 : 1) * (p.human && !p.isBot ? funSprint(p, move) * nearUse(p, move) : 1);   // swAir: flying from a sword hit, little air control as in 1.8 (this is what makes combos)
-  const fa = p.glide && p.human ? flyAim(p) : null; if (!p.glide) p.mfly = null; p.aimV = fa;
+  const fa = p.glide && (p.human || p.twin) ? flyAim(p) : null; if (!p.glide) p.mfly = null; p.aimV = fa;
   if (p.glide && p.human && !p.remote && !G.cine) { const v = Math.hypot(p.vx, p.vy); SFX.hold('fly', 'elytra', 0.06 + 0.34 * clamp((v - 3) / 11, 0, 1), 0.85 + v * 0.02); }
   if (fa) { aimFly(p, fa); p.fallH = p.y; }
   else if (p.glide) {
@@ -264,13 +264,14 @@ function physics(p) {
 function startGlide(p) {
   if (!p.elytra || p.grounded || p.glide) return;
   p.glide = true; p.wallT = 0; p.vx = facingS(p) * Math.max(Math.abs(p.vx), 4); if (p.vy < -4) p.vy = -4;
-  if (p.human && !p.remote && !p.lp && !G.cine && !G.flyTip) { G.flyTip = true; toast(G.touch ? 'Push the stick where you want to fly. Attack folds the wings' : 'You fly toward your mouse. Click folds the wings', 3400); }
+  if (p.human && !p.remote && !p.lp && !p.pilot && !G.cine && !G.flyTip) { G.flyTip = true; toast(G.touch ? 'Push the stick where you want to fly. Attack folds the wings' : 'You fly toward your mouse. Click folds the wings', 3400); }
   SFX.play('elytra', { x: p.x, vol: 0.35 });
 }
 function stopGlide(p) { p.glide = false; p.rocketT = 0; p.fallH = p.y; p.aimV = null; }
 // where the player wants to fly: toward the mouse, or where the stick points. null: neither is in use, so the keys turn him around
 const mirD = v => G.mir ? -v : v;   // left and right as this player sees them (see "The mirror" in g4_render)
 function flyAim(p) {
+  if (p.pilot || p.twin) return p.flyTo || null;   // somebody shows it, or a twin (g3c) steers
   if (p.lp) return null;   // two on one PC: the wings are steered with the keys
   if (p.remote) return p.netAim || null; if (G.cine) return null;
   if (G.touch) { const j = G.joy, d = j && j.on ? Math.hypot(j.x, j.y) : 0; return d > 0.25 ? [mirD(j.x / d), j.y / d] : null; }
@@ -299,7 +300,7 @@ function useRocket(p) {
 function separate(L) {
   if (G.cine) return;
   const ps = (L || G.players).filter(p => p.alive && !p.gone && !p.glide && !p.noBody), W2 = CFG.halfW * 2;
-  for (const p of ps) if (p.human && p.slipT > 0) p.slipT--;
+  for (const p of ps) if ((p.human || p.twin) && p.slipT > 0) p.slipT--;
   for (let pass = 0; pass < 2; pass++) for (let i = 0; i < ps.length; i++) for (let j = i + 1; j < ps.length; j++) {
     const a = ps[i], c = ps[j];
     const overlapX = W2 - Math.abs(a.x - c.x);
@@ -308,7 +309,8 @@ function separate(L) {
     // friends make way for you, they never push you around
     if (a.team === c.team && (a.human || c.human)) { const h = a.human ? a : c, o = a.human ? c : a; moveX(o, (o.x === h.x ? (rnd() < 0.5 ? -1 : 1) : Math.sign(o.x - h.x)) * Math.min(overlapX, 6)); continue; }
     // pinned against a wall by somebody: keep pushing and you step around them, as you would in three dimensions
-    if (a.human || c.human) { const h = a.human ? a : c, o = a.human ? c : a; if (h.slipT > 0 && h.slipO === o) continue; const s = Math.sign(o.x - h.x) || 1; if (pass === 0 && (s > 0 ? h.key.right : h.key.left)) { const r = footRow(h) + 1; if (Math.abs(h.x - s * 2.4 * T32) > XLIM || h.kbMul < 0.6 || [1, 2].some(k => solidAt(cellC(h.x - s * k * T32), r))) { h.pinT = (h.pinT || 0) + 1; if (h.pinT > 14) { h.pinT = 0; h.slipT = 32; h.slipO = o; } } else h.pinT = 0; } }
+    let by = false; for (const [h, o] of [[a, c], [c, a]]) { if (!(h.human || h.twin)) continue; if (h.slipT > 0 && h.slipO === o) { by = true; break; } if (a.human && h === c && !c.twin) continue; const s = Math.sign(o.x - h.x) || 1; if (pass === 0 && (s > 0 ? h.key.right : h.key.left)) { const r = footRow(h) + 1; if (Math.abs(h.x - s * 2.4 * T32) > XLIM || h.kbMul < 0.6 || [1, 2].some(k => solidAt(cellC(h.x - s * k * T32), r))) { h.pinT = (h.pinT || 0) + 1; if (h.pinT > 14) { h.pinT = 0; h.slipT = 32; h.slipO = o; } } else h.pinT = 0; } }
+    if (by) continue;
     let diff = a.x - c.x; if (diff === 0) diff = (rnd() < 0.5 ? -1 : 1) * 0.01;
     const dir = diff < 0 ? -1 : 1, half = overlapX / 2;
     const ax = a.x; moveX(a, dir * half); const moved = Math.abs(a.x - ax);

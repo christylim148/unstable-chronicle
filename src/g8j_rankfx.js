@@ -20,8 +20,9 @@ function rfCount(el, a, b, ms, step) { let last = null, id = 0; const t0 = perfo
 function rfTicks(n, ms, up) { const S = up ? RFUP : RFDN; n = Math.min(n, up ? 12 : 6); for (let i = 0; i < n; i++) { const z = n < 2 ? 0 : i / (n - 1); rfSnd('rktick', { at: ms / 1000 * (1 - Math.pow(1 - z, 1 / 2.4)), rate: Math.pow(2, S[Math.min(i, S.length - 1)] / 12), vol: up ? .75 + .4 * z : .8 - .3 * z, pan: (z - .5) * .5 }); } }
 
 // ---------- particles: one picture over the page, painted only while something flies ----------
+const rfPage = () => document.getElementById(overlayOpen('arena') ? 'arena' : 'mp');
 function rfPaper() {
-  const mp = document.getElementById('mp'); if (!RF.cv) { RF.cv = kbE('canvas'); RF.cv.id = 'rkfx'; RF.cv.setAttribute('aria-hidden', 'true'); RF.g = RF.cv.getContext('2d'); addEventListener('resize', () => { RF.w = 0; }); } if (RF.cv.parentNode !== mp) mp.append(RF.cv);
+  const mp = rfPage(); if (!RF.cv) { RF.cv = kbE('canvas'); RF.cv.id = 'rkfx'; RF.cv.setAttribute('aria-hidden', 'true'); RF.g = RF.cv.getContext('2d'); addEventListener('resize', () => { RF.w = 0; }); } if (RF.cv.parentNode !== mp) mp.append(RF.cv);
   if (!RF.w) { const d = Math.min(1.5, devicePixelRatio || 1); RF.w = innerWidth; RF.h = innerHeight; RF.d = d; RF.cv.width = Math.round(RF.w * d); RF.cv.height = Math.round(RF.h * d); RF.u = clamp(Math.min(RF.w * 1.25, RF.h * 1.7) / 1200, .55, 1.9); }
 }
 const rfR = (a, b) => a + Math.random() * (b - a), rfPick = L => L[Math.floor(Math.random() * L.length)];
@@ -40,7 +41,7 @@ const rfMid = e => { const r = e.getBoundingClientRect(); return [r.left + r.wid
 function rfMotes(el, col) { RF.em = { el, col, t: 0 }; if (kbCalm()) return; for (let i = 0; i < 9; i++) rfMote(rfR(0, 1)); }
 function rfMote(z) { const m = RF.em; if (!m || !m.el.isConnected) return; const r = m.el.getBoundingClientRect(); if (!r.width) return; rfPaperU(); const L = rfR(2.6, 4.6); rfAdd({ k: 'm', x: rfR(r.left + 6, r.right - 6), y: rfR(r.top + r.height * .35, r.bottom - 4), vy: -rfR(7, 19) * RF.u, w: RF.u * rfR(1.6, 3.6), sway: rfR(3, 10) * RF.u, vp: rfR(.6, 1.7), col: m.col, life: L, t: (z || 0) * L, a: rfR(.25, .7), rot: 0, box: r }); }
 function rfRun(now) {
-  const dt = Math.min(.034, (now - RF.last) / 1000), g = RF.g, d = RF.d; RF.last = now; const open = overlayOpen('mp'); if (!open) RF.L = []; if (!RF.w) rfPaper(); g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, RF.cv.width, RF.cv.height); let n = 0;
+  const dt = Math.min(.034, (now - RF.last) / 1000), g = RF.g, d = RF.d; RF.last = now; const open = overlayOpen('mp') || overlayOpen('arena'); if (!open) RF.L = []; if (!RF.w) rfPaper(); g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, RF.cv.width, RF.cv.height); let n = 0;
   if (RF.em && open) { if (!RF.em.el.isConnected) RF.em = null; else if ((RF.em.t += dt) > .3) { RF.em.t = 0; rfMote(); } }
   const L = RF.L; for (let i = 0; i < L.length; i++) {
     const p = L[i]; if (p.del > 0) { p.del -= dt; L[n++] = p; continue; } p.t += dt; if (p.t >= p.life || p.y > RF.h + 30) continue; const k = Math.exp(-p.drag * dt); p.vx *= k; p.vy = p.vy * k + p.gr * dt; p.ph += p.vp * dt; p.rot += p.vr * dt; p.x += (p.vx + (p.sway ? Math.sin(p.ph * .55) * p.sway : 0)) * dt; p.y += p.vy * dt; L[n++] = p; const left = p.life - p.t;
@@ -58,9 +59,9 @@ function rfGem(q) {
 }
 const rfSpin = (b, cls) => { const s = b && b.querySelector('.rkgem'); if (!s || kbCalm()) return; s.classList.remove('whirl', 'flip'); void s.offsetWidth; s.classList.add(cls); s.onanimationend = e => { if (/rkwhirl|rkflip/.test(e.animationName)) s.classList.remove('whirl', 'flip'); }; };
 const rfQuake = (e, big) => { if (!e || RF.fast || kbCalm()) return; e.classList.remove('quake', 'quake2'); void e.offsetWidth; e.classList.add(big ? 'quake2' : 'quake'); };
-const rfFlash = col => { if (RF.fast || kbCalm()) return; const mp = document.getElementById('mp'), f = kbE('div', 'rkflash'); f.style.setProperty('--rk', col); mp.append(f); setTimeout(() => f.remove(), 620); };
+const rfFlash = col => { if (RF.fast || kbCalm()) return; const mp = rfPage(), f = kbE('div', 'rkflash'); f.style.setProperty('--rk', col); mp.append(f); setTimeout(() => f.remove(), 620); };
 // a light from below that stays as long as the page
-function rfGlow(col, lost) { for (const e of document.querySelectorAll('.rkglow')) e.remove(); if (col == null) return; const f = kbE('div', 'rkglow' + (lost ? ' lost' : '')); f.style.setProperty('--rk', col || '#fff'); document.getElementById('mp').prepend(f); }
+function rfGlow(col, lost) { for (const e of document.querySelectorAll('.rkglow')) e.remove(); if (col == null) return; const f = kbE('div', 'rkglow' + (lost ? ' lost' : '')); f.style.setProperty('--rk', col || '#fff'); rfPage().prepend(f); }
 // a word that lands letter by letter
 function rfWord(t, cls) { const w = kbE('p', 'rkword ' + (cls || '')); w.setAttribute('aria-label', t); w.setAttribute('role', 'status'); [...t].forEach((c, i) => { const s = kbE('span', '', c === ' ' ? '\u00a0' : c); s.style.setProperty('--i', i); s.setAttribute('aria-hidden', 'true'); w.append(s); }); return w; }
 // the rounds as little lights
