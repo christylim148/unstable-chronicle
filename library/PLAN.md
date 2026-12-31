@@ -233,3 +233,12 @@ Send the preview; then the FlameFrags episodes (41 videos, mace only when he has
 - Good bots know it: `twEvade` steps aside when somebody comes down from high up. `TWINELO` has been measured again.
 - Fireworks: `CFG.glide.aimRocket` 14.5 (was 12), `rocket` 15.5 (was 13).
 - Tests: `drop.js N` (who hits first), `rocket.js FILE`.
+
+## Spear half as strong, three hits a second (changed on 31 Dec)
+- Everywhere but the story: a lunge takes about half of a sword hit (`CFG.spear.duel`, 0.4 against 0.8 hearts), the fastest one as much as a sword (`duelMax`). Before it went past the armor and took 1 to 3 hearts. The story keeps its old spear.
+- After a hit you are safe for a third of a second (`DUELIV` 20 steps, was 12): three hits a second instead of five. A smash still goes through it. The story keeps half a second.
+- The practice "Spear lunge" goes by speed (`p.lungeFast`), not by damage. `TWINELO` has been measured again. Test: `wdmg.js FILE`.
+
+## Enemies who look up (added on 31 Dec)
+- `src/g3d_air.js`, everywhere but the story: whoever sees you in the air with a mace chooses an answer that fits their skill (step, juke, lunge, web, swat, up). Beginners often see nothing. `twEvade` in `g3c_twins.js` does the same for the ranked bots. Before, an unfinished attack led them right under you.
+- The skill test weighs how clearly a fight was won more than who won (`plGap`, found with `gapden.py`). Test: `under.js FILE`.

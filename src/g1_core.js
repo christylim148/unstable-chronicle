@@ -16,7 +16,8 @@ const CFG = {
   // Here nobody is late, so it is a rule: for every step of speed beyond `from` the mace of the falling one reaches `mace` further (at most maceMax), and swords and axes from below reach `sword` less far (at most swordMax)
   fall: { from: 2, mace: 5, maceMax: 64, sword: 7, swordMax: 56 },
   armor: { points: 20, tough: 12, epf: 8 },   // full netherite, Protection IV
-  spear: { reach: 32 * 2.5, mult: 0.2, maxHP: 10, active: 24 },
+  // mult, maxHP: in the story, in half hearts. duel, duelMax: everywhere else, in hearts: a normal lunge is half a sword hit (0.8), and the fastest one is as much as one. fast: from this speed on it is a good one
+  spear: { reach: 32 * 2.5, mult: 0.2, maxHP: 10, active: 24, duel: 0.028, duelMax: 0.8, fast: 12.5 },
   swap: { grace: 30, resetCd: 60, reach: 32 * 4 },
   lunge: { cd: 6, ground: 10, air: 15, decay: 0.92 },
   wind: { cd: 60, minBlocks: 6, maxBlocks: 8 },

@@ -40,7 +40,7 @@ const PRMOVES = [
     say: 'The spear hits as hard as you are fast. Lunge when you are almost there: only hits at full speed count.', first: () => `Run in, then ${prK('lunge')} at the last moment`,
     start(P, h, f) { placeFighter(h, XC(PRC - 5)); placeFighter(f, XC(PRC + 2)); }, pal: () => ({}),
     tick(P, h, f) { if (P.go && G.tick >= P.go) { P.go = 0; teleport(f, prAway(h, 6, 10, P.sd = -(P.sd || 1)), prGround()); } },
-    hurt(P, o, h, f, hearts) { if (o.sound !== 'spearhit') return; if (hearts >= 1.4) { prPoint(P, f.x, f.y); if (!P.go) P.go = G.tick + 20; } else prMiss(P, 'Too slow. Lunge closer to them'); },
+    hurt(P, o, h, f) { if (o.sound !== 'spearhit') return; if (h.lungeFast) { prPoint(P, f.x, f.y); if (!P.go) P.go = G.tick + 20; } else prMiss(P, 'Too slow. Lunge closer to them'); },
     auto(P, h, f) { const d = Math.abs(h.x - f.x), k = prGo(h, f.x, 4), was = h.prev.lunge; if (P.go) return {}; if (!was && !h.cd.lunge && (d > 290 || d < 104)) k.lunge = true; return k; } },
   { id: 'dive', name: 'Elytra dive', pics: ['i:elytra', 'i:mace'], kits: ['elytra', 'all', 'skyfall'], unit: ['dive', 'dives'], T: 45, keys: [['jump', 'Open the wings'], ['rocket', 'Rocket'], ['use', 'Fold and smash']],
     say: 'Fly up over them, fold the wings and fall on them with the mace. You have to use the wings before every hit.', first: () => `${prK('wind')} up, ${prK('jump')} for the wings, ${prK('rocket')} rocket, ${prK('use')} to fold them`,

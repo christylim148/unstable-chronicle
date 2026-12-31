@@ -53,6 +53,7 @@ function botTick(b) {
   if (b.bot.ai === 'creeper') { creeperThink(b); return; }
   b.bot.pick = pickTarget(b);
   if (b.twin) { twinThink(b); return; }   // the placement test (g3c)
+  if (G.mode === 'duel' && b.bot.pick && b.bot.ai === 'fight' && airEvade(b, b.bot.pick)) return;   // somebody is up there with a mace (g3d)
   if (ep23Bot(b)) return;
   if (b.bot.ai === 'archer') { archerThink(b); return; }
   if (b.kit === 'cart' && b.bot.pick) { cartThink(b); return; }

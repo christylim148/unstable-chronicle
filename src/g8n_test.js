@@ -46,8 +46,8 @@ function plRound() {
   rkFace(b, R0.kit, s, mix32(T.seed, n * 13 + 5));
   G.match = { rk: true, pl: true, run: R0, bot: b, nx, st: plStyle(R0.kit, nx.st), cfg: { turns: 0 }, list: [], round: n, score: [0, 0], need: 1, phase: 'count', t: 0, total: 1, seed: T.seed, limit: (TWINELO[R0.kit].limit || 120) * 60, fr: 0 }; T.open = true; persist(); G.cam.init = false; paintTouchIcons(); G.match.r0 = plSum(Object.assign({}, T, { open: false })).m; G.match.down = 0; G.match.pops = 0;
 }
-// how a fight went, -1 to 1: half of it is who won, half how clearly (the lives each of you has lost, the last hearts included). With endless restocks that is what counts, too
-function plGap(won) { const a = rkLost(G.match.bot), b = rkLost(G.hero), d = clamp((a - b) / Math.max(4, (a + b) / 2), -1, 1); return won == null ? d : clamp(.5 * (won ? 1 : -1) + .5 * d, -1, 1); }
+// how a fight went, -1 to 1: a third of it is who won, the rest how clearly, which says more (gapden.py) (the lives each of you has lost, the last hearts included). With endless restocks that is what counts, too
+function plGap(won) { const a = rkLost(G.match.bot), b = rkLost(G.hero), d = clamp((a - b) / Math.max(1.7, (a + b) / 2), -1, 1); return won == null ? d : clamp(.3 * (won ? 1 : -1) + .7 * d, -1, 1); }
 const plBook = (kit, T, nx, won, g, t) => { T.L.push({ t: Math.round(t || 0), st: nx.st, R: Math.round(nx.R), g: Math.round(clamp(g, -1, 1) * 100) / 100, won, re: nx.re }); };
 // invented fighters may talk: one line when it starts, one now and then when they lose a totem
 const PLOUCH = ['Ouch.', 'Not bad!', 'Hey!', 'Okay, okay.', 'I felt that.', 'Nice one.', 'That was close.'], PLBYE = ['Good fight.', 'You got me.', 'Well played.', 'Too strong!'], PLWIN = ['Good try!', 'That was fun.', 'You had me worried.', 'Again some time?'];

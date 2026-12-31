@@ -8,9 +8,9 @@ function armorHearts(raw, v) {
   const epf = v && v.armorMat === 'none' ? 0 : CFG.armor.epf * (v ? v.armor : 1);
   return raw * (1 - f / 25) * (1 - Math.min(20, epf) / 25) / 2;
 }
-// how long a hit protects from the next one: in duels 0.2 s (five hits a second), in the story as before
-const hitIv = () => G.mode === 'duel' ? 12 : CFG.iframes;
-SwordAddon.immuneTicks = () => G.mode === 'duel' ? 12 : 0;
+// how long a hit protects from the next one: in duels a third of a second (three hits a second), in the story half a second, as before
+const DUELIV = 20, hitIv = () => G.mode === 'duel' ? DUELIV : CFG.iframes;
+SwordAddon.immuneTicks = () => G.mode === 'duel' ? DUELIV : 0;
 function hurt(v, hearts, attacker, o) {
   o = o || {};
   if (!v.alive || v.gone || v.npc || v.captured || hearts <= 0) return false;
@@ -261,7 +261,8 @@ function swingMace(p) {
 // ---------- spear ----------
 function speedOf(p) { return Math.hypot(p.vx + p.kvx + p.lvx, p.vy); }
 function relSpeed(p, e) { return Math.hypot((p.vx + p.kvx + p.lvx) - (e.vx + e.kvx + e.lvx), p.vy - e.vy); }
-function spearHearts(p, tgt) { const t = tgt || other(p), s = t && t !== p ? relSpeed(p, t) : speedOf(p); return Math.max(1, Math.round(Math.min(CFG.spear.maxHP, s * CFG.spear.mult))) / 2; }
+const spearSpeed = (p, tgt) => { const t = tgt || other(p); return t && t !== p ? relSpeed(p, t) : speedOf(p); };
+function spearHearts(p, tgt) { const s = spearSpeed(p, tgt); if (G.mode === 'duel') return Math.max(.2, Math.round(Math.min(CFG.spear.duelMax, s * CFG.spear.duel) * 10) / 10); return Math.max(1, Math.round(Math.min(CFG.spear.maxHP, s * CFG.spear.mult))) / 2; }
 function spearReach(a, v) {
   if (!v || !v.alive || v.gone) return false;
   const dx = v.x - a.x, dy = v.y - a.y;
@@ -272,7 +273,7 @@ function spearLungeHit(p) {
   let e = null;
   for (const t of enemiesOf(p)) if (spearReach(p, t) && (!e || Math.abs(t.x - p.x) < Math.abs(e.x - p.x))) e = t;
   if (!e) return;
-  const h = spearHearts(p, e), fast = h >= 1.5;
+  const h = spearHearts(p, e), fast = spearSpeed(p, e) >= CFG.spear.fast; p.lungeFast = fast;
   p.lungeHit = true;
   if (!hurt(e, h, p, { dir: Math.sign(e.x - p.x) || facingS(p), crit: fast, sound: 'spearhit' })) return;
   p.spearAnim = 16; p.stats.jabs++;
