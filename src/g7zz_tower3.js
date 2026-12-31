@@ -44,6 +44,9 @@ const CARDS9 = {
   plate: { t: 'boss', rare: 2, name: 'Netherite armor', say: 'The best there is.', pics: ['i:netherite_chestplate'], w: 6, can: r => r.mat !== 'netherite', take: r => { r.mat = 'netherite'; } },
   three: { t: 'boss', rare: 2, name: '3 Totems of Undying', say: 'Three more lives.', pics: ['i:totem_of_undying', 'i:totem_of_undying', 'i:totem_of_undying'], w: 5, take: r => { r.totems += 3; } },
   orbital: { t: 'boss', rare: 2, name: '4 orbital strikes', say: 'Straight through the roof of the tower.', pics: ['c:tnt'], w: 4, take: r => { r.orbitals += 4; } },
+  fire: { t: 'boss', rare: 2, max: 1, name: 'Fire Aspect II', say: 'Your sword sets them on fire.', pics: ['i:enchanted_book', 'i:blaze_powder'], w: 6, up: 'fire' },
+  sweep: { t: 'boss', rare: 2, max: 1, name: 'Sweeping Edge III', say: 'Your sword also hits everybody next to them.', pics: ['i:enchanted_book', 'i:netherite_sword'], w: 6, up: 'sweep' },
+  thorns: { t: 'boss', rare: 2, max: 1, name: 'Thorns III', say: 'Whoever hits you gets hurt as well.', pics: ['i:enchanted_book', 'i:netherite_chestplate'], w: 5, up: 'thorns' },
   density: { t: 'boss', rare: 2, max: 2, name: 'Density V', say: 'Mace smashes do 20% more damage.', pics: ['i:enchanted_book', 'i:mace'], w: 6, can: r => r.k.mace, up: 'density' },
   grandbox: { t: 'boss', rare: 2, box: 'grand', w: 6 },
 };
@@ -57,7 +60,7 @@ function draw9(r, L, k) { L = L.map(i => CARDS9[i]).filter(q => cardOk(r, q)); c
 function offer9(r) {
   const all = Object.keys(CARDS9), of = t => all.filter(k => CARDS9[k].t === t), out = [], add = (L, k) => { const id = draw9(r, L.filter(q => !out.includes(q)), k); if (id) out.push(id); };
   if (r.f === 0) return ['wind', 'pearl', 'spear'];
-  if (isBoss9(r.f)) { if (!r.k.mace) out.push('mace'); for (let i = 0; out.length < 3 && i < 6; i++) add(of('boss').filter(k => k !== 'mace'), 20 + i); for (let i = 0; out.length < 3 && i < 9; i++) add(of('gear').concat(of('supply')), 30 + i); return out; }
+  if (isBoss9(r.f)) { if (!r.k.mace && r.f >= BRING9[r.diff].take) out.push('mace'); for (let i = 0; out.length < 3 && i < 6; i++) add(of('boss').filter(k => k !== 'mace'), 20 + i); for (let i = 0; out.length < 3 && i < 9; i++) add(of('gear').concat(of('supply')), 30 + i); return out; }
   add(of('supply'), 1); add(of('box'), 2);
   const tools = ['wind', 'pearl', 'spear'].filter(k => !r.k[k]); if (tools.length && roll9(r, 3) < (r.f < 4 ? .75 : .45)) add(tools, 4); else add(of('gear'), 5);
   if (out.length < 3) add(of('gear').concat(of('supply')), 6); for (let i = 0; out.length < 3 && i < 9; i++) add(of('supply'), 40 + i);
@@ -91,8 +94,8 @@ const TWR = () => G.save.tower;
 // w: waves, each a list of levels 1 to 5 (or the name of a fighter). t: how many attack at once
 const FOES9 = [null,
   { w: [[1]] }, { w: [[1, 1]], t: 1 }, { w: [[1, 1], [1]], t: 1 }, { w: [[2, 1]], t: 1 }, { boss: ['Pangi', 'Spongs', '@Falconu'], hp: 10, tot: 1, help: [1], tier: 'ht5', d: .8 },
-  { w: [[2, 2]], t: 1 }, { w: [[1, 2], [2]], t: 2 }, { w: [[3]], one: 1 }, { w: [[2, 2, 2]], t: 2 }, { boss: ['@TheRealSquiddo', 'Sar23', 'Firestar2008'], hp: 13, tot: 1, help: [2], tier: 'lt4' },
-  { w: [[3, 2]], t: 2 }, { w: [[2, 2], [3]], t: 2 }, { w: [['Iron', 'Iron'], ['Gold']], t: 1 }, { w: [[4]], one: 1 }, { boss: ['ManePear', '@ParrotX2', '@LettuceK'], hp: 14, tot: 2, help: [2], tier: 'ht4', d: .9 },
+  { w: [[2, 2]], t: 1 }, { w: [[1, 2], [2]], t: 2 }, { w: [[3]], one: 1 }, { w: [[2, 2, 2]], t: 2 }, { boss: ['@TheRealSquiddo', 'Sar23', 'Firestar2008'], hp: 12, tot: 1, help: [2], tier: 'lt4', d: .85 },
+  { w: [[3, 2]], t: 2 }, { w: [[2, 2], [3]], t: 2 }, { w: [['Iron', 'Iron'], ['Gold']], t: 1 }, { w: [[4]], one: 1 }, { boss: ['ManePear', '@ParrotX2', '@LettuceK'], hp: 14, tot: 2, help: [2], tier: 'ht4', d: .8 },
   { w: [['Pirate', 'Pirate', 'Pirate']], t: 2 }, { w: [[3, 3], [3]], t: 2 }, { w: [['NULL', 'NULL'], ['NULL', 'NULL']], t: 2 }, { w: [[5]], one: 1 }, { boss: ['SpokeIsHere', '@Wemmbu', 'FlameFrags', '@ClownPierce'], hp: 20, tot: 2, help: [3], box: 1, tier: 'lt3' }];
 // above the top: the same floors in another order, and everything one step harder
 function plan9(r) {
@@ -108,15 +111,15 @@ function foe9(r, lv, used, k, who) {
 // co: two are climbing. Then everybody comes twice, bosses too, and twice as many attack at once
 function towerPlan(r, co) {
   const P = plan9(r), X = DIFF9[r.diff], used = new Set(), who = (co ? co.runs : [r]).map(q => FOLKS9[q.who]), two = L => co ? L.concat(L) : L; let k = 0; if (P.t) P.t = Math.max(1, P.t + X.more); P.waves = P.boss ? [[]] : P.w.map(w => two(w).map(lv => foe9(r, lv, used, k++, who)));
-  if (P.boss) { const L = P.boss.filter(q => DUELS.some(D => D.key === q) && !who.includes(q)), i0 = mix32(r.seed, r.f * 7); P.leads = two([0]).map((_, i) => DUELS.find(D => D.key === L[(i0 + i) % L.length])); for (const D of P.leads) used.add(D.key); P.waves = [P.leads]; P.helpers = two(P.help).map(lv => foe9(r, lv, used, k++, who)); P.hp += X.hp; P.tot += X.tot; } P.floor = FLOORS9[P.map]; return P;
+  if (P.boss) { const L = P.boss.filter(q => DUELS.some(D => D.key === q) && !who.includes(q)), i0 = mix32(r.seed, r.f * 7); P.leads = two([0]).map((_, i) => DUELS.find(D => D.key === L[(i0 + i) % L.length])); for (const D of P.leads) used.add(D.key); P.waves = [P.leads]; P.helpers = two(P.help).map(lv => foe9(r, lv, used, k++, who)); P.hp += X.hp; P.tot += X.tot; } P.floor = FLOORS9[P.map]; return carts9(r, P);
 }
 // ---------- a floor begins ----------
 const rank9 = f => f <= TOPF ? .68 + f * .011 - (isBoss9(f) ? .04 : 0) : .9 + (f - TOPF) * .02;
 function towerFoe(r, D, c, o) {
   o = o || {}; const m = G.match, k = ++m.nth, lv = D.lv, one = m.plan.one, kit = D.kit || CAST[D.key].kit || 'mace';
   const name = D.key === 'NULL' ? nullName() : D.key === 'Pirate' ? CREW[k % CREW.length][0] : fighterName(D) + (GEN9.includes(D.key) ? ' ' + k : ''), X = DIFF9[r.diff], tot = o.boss ? m.plan.tot : (lv >= 5 ? 2 : lv >= 4 || one && r.f > 7 ? 1 : 0) + (r.f > 30 ? 1 : 0);
-  const p = spawn(D.key, c, { team: 1, tier: tierFor(o.boss && m.plan.tier || D.tier, X.shift), style: D.style, kit, skin: duelSkin(D, k), armor: D.armor, ghost: D.ghost, name, always: true, webber: r.f < 3 ? 0 : D.webber, boxes: o.boss && m.plan.box ? 1 : 0, gaps: o.boss ? 5 + r.f / 5 | 0 : [0, 1, 1, 2, 3, 4][lv], totems: tot, slowArrows: D.slow, maxH: o.boss ? m.plan.hp : 10, boss: !!o.boss, dir: c > G.hero.x / T32 + 120 ? -1 : 1 });
-  p.dmgDealt = rank9(r.f) * X.dmg * (o.boss && m.plan.d || 1); p.kitMax = { totems: Math.min(1, tot), gaps: 4 }; if (D.shield) giveShield(p, D.shield); duelGear(p, D, true, k); if (kit === 'archer') p.bot.ai = 'archer'; if (kit === 'sword') p.slot = 1; if (lv < 2 && !o.boss) { p.windN = 0; p.noPearl = true; } p.dropApples = o.boss || lv > 1 || k % 2 === 0; if (m.co) coBorn(p, D, c, k, !!o.boss); return p;
+  const p = spawn(D.key, c, { team: 1, tier: tierFor(o.boss && m.plan.tier || D.tier, X.shift), style: D.style, kit, skin: duelSkin(D, k), armor: D.armor, ghost: D.ghost, name, always: true, boxes: o.boss && m.plan.box ? 1 : 0, gaps: o.boss ? 5 + r.f / 5 | 0 : [0, 1, 1, 2, 3, 4][lv], totems: tot, slowArrows: D.slow, maxH: o.boss ? m.plan.hp : 10, boss: !!o.boss, dir: c > G.hero.x / T32 + 120 ? -1 : 1 });
+  p.dmgDealt = (rank9(r.f) - (!r.k.mace && r.f >= BRING9[r.diff].from ? BRING9[r.diff].soft : 0)) * X.dmg * (o.boss && m.plan.d || 1); p.kitMax = { totems: Math.min(1, tot), gaps: 4 }; if (D.shield) giveShield(p, D.shield); duelGear(p, D, true, k); if (kit === 'archer') p.bot.ai = 'archer'; if (kit === 'sword') p.slot = 1; if (lv < 2 && !o.boss) { p.windN = 0; p.noPearl = true; } bring9(p, D, r, o); p.dropApples = o.boss || lv > 1 || k % 2 === 0; if (m.co) coBorn(p, D, c, k, !!o.boss); return p;
 }
 function towerStart(fresh) { const t = TWR(); if (fresh || !t.run) { t.run = newRun9(t); t.runs++; t.run.offer = null; persist(); } towerFloor(); }
 function towerFloor() {
@@ -133,13 +136,13 @@ function floorOn9() { G.cam.init = false; G.fade = 1; G.fadeTo = 0; G.fadeSpeed 
 // a climber with everything that is in his pack
 function climber9(r, c, name) {
   const h = spawnHero(c, { dir: 1, noMace: !r.k.mace, webs: r.webs, boxes: r.box.length, rockets: r.rockets, spd: 1.18 }); Object.assign(h, { totems: r.totems, gaps: r.gaps + 2 * up9(r, 'farm'), webs: r.webs + 8 * up9(r, 'spider'), orbitals: r.orbitals, orb9: r.orbitals > 0, axe: r.k.axe, slot: r.k.mace || r.k.axe ? 0 : 1, elytra: r.k.elytra, canWeb: true, tbox: r.box.slice(), boxSel: 0 });
-  h.speedT = up9(r, 'speed') ? 1e9 : 0; h.maxH = 10 + 2 * up9(r, 'heart'); h.health = h.maxH; h.abs = 3 * up9(r, 'gold'); h.dmg0 = h.dmgDealt = 1 + .08 * up9(r, 'sharp'); h.smashMul = 1 + .2 * up9(r, 'density'); if (up9(r, 'blast')) h.blast = 8; h.boxT = up9(r, 'quick') ? 34 : 66; towerKeys(h, r);
+  h.speedT = up9(r, 'speed') ? 1e9 : 0; h.maxH = 10 + 2 * up9(r, 'heart'); h.health = h.maxH; h.abs = 3 * up9(r, 'gold'); h.dmg0 = h.dmgDealt = 1 + .08 * up9(r, 'sharp'); h.smashMul = 1 + .2 * up9(r, 'density'); h.fire9 = up9(r, 'fire') > 0; h.sweep9 = up9(r, 'sweep') > 0; h.thorn9 = up9(r, 'thorns') > 0; if (up9(r, 'blast')) h.blast = 8; h.boxT = up9(r, 'quick') ? 34 : 66; towerKeys(h, r);
   h.name = name || CAST[r.who].name; const sk = CAST[r.who].skin; h.skin = sk; h.dressKey = r.who === 'Wemmbu' ? 'Wemmbu' : sk; h.noHelm = r.who !== 'Wemmbu'; setGear(h, r.mat); h.wearRate = DUEL_WEAR * (up9(r, 'unbreak') ? .5 : 1); return h;
 }
 const towerKeys = (h, r) => { h.no = [[!r.k.spear, 'lunge'], [!r.k.wind, 'wind'], [!r.k.pearl, 'vpearl'], [!r.k.pearl, 'apearl'], [!r.k.pearl, 'fpearl'], [!r.k.elytra, 'rocket']].filter(q => q[0]).map(q => q[1]); };
 // the next ones come in: the first wave stands there already, later ones step out of the door that is farther away from you
 function towerWave(first) {
-  const m = G.match, r = m.tower, L = m.plan.waves[m.wave], U = up9s(), hx = U.reduce((a, q) => a + q.x, 0) / U.length, mid = T9.b - 14, gap = Math.min(3, 11 / Math.max(1, L.length - 1)); L.forEach((D, i) => { const right = first || (hx < XC(119.5)), c = first ? mid + Math.round(i * gap) : right ? T9.b - 3 - i * 2 : T9.a + 3 + i * 2, p = towerFoe(r, D, c, { boss: !!m.plan.boss }); if (m.plan.boss) boss9(p); if (!first) { p.dir = right ? -90 : 90; fxSparkle(p.x, p.y, [220, 200, 160], 10); } }); if (!first) { SFX.play('dooropen', { vol: .9 }); chat(L.length > 1 ? 'More of them!' : L.length ? fighterName(L[0]) + ' steps in' : '', '#ffd27a'); } m.total = L.length;
+  const m = G.match, r = m.tower, L = m.plan.waves[m.wave], U = up9s(), hx = U.reduce((a, q) => a + q.x, 0) / U.length, mid = T9.b - 14, gap = Math.min(3, 11 / Math.max(1, L.length - 1)); L.forEach((D, i) => { const right = first || (hx < XC(119.5)), c = first ? mid + Math.round(i * gap) : right ? T9.b - 3 - i * 2 : T9.a + 3 + i * 2, p = towerFoe(r, D, c, { boss: !!m.plan.boss, cart: (m.plan.carts[m.wave] || []).includes(i) }); if (m.plan.boss) boss9(p); if (!first) { p.dir = right ? -90 : 90; fxSparkle(p.x, p.y, [220, 200, 160], 10); } }); if (!first) { SFX.play('dooropen', { vol: .9 }); chat(L.length > 1 ? 'More of them!' : L.length ? fighterName(L[0]) + ' steps in' : '', '#ffd27a'); } m.total = L.length;
 }
 function boss9(p) { const m = G.match; m.bosses.push(p); m.boss = m.bosses[0]; p.nameColor = '#ff8a7c'; }
 // the ones who climb: you, or the two of you
@@ -156,7 +159,7 @@ function climbTick() {
   const m = G.match, r = m.tower, co = m.co; if (m.phase === 'over') return; if (m.phase === 'fight') { r.t++; if (co) co.t++; }
   for (const p of G.players) if (!(co && p.vs === 1)) wall9(p); if (co) { co.runs.forEach((q, i) => pot9(VS.P[i], q)); coRaise(); } else pot9(G.hero, r);
   if (m.phase === 'fight') {
-    const b = m.bosses.find(q => q.alive && (q.health < q.maxH * .5 || q.stats.pops)); if (b && !m.called) { m.called = true; const U = up9s(), hx = U.reduce((a, q) => a + q.x, 0) / U.length; m.plan.helpers.forEach((D, i) => { const right = hx < b.x, p = towerFoe(r, D, right ? T9.b - 3 - i * 2 : T9.a + 3 + i * 2); p.dir = right ? -90 : 90; fxSparkle(p.x, p.y, [220, 200, 160], 10); }); m.total = m.plan.leads.length + m.plan.helpers.length; if (!co) m.cfg.turns = Math.max(1, 2 + DIFF9[r.diff].more); SFX.play('raidhorn', { vol: .55 }); chat(b.name + ' calls for help', '#ff8a7c'); }
+    if (!VS.live || vsHost()) bosses9(m); const b = m.bosses.find(q => q.alive && (q.health < q.maxH * .5 || q.stats.pops)); if (b && !m.called) { m.called = true; const U = up9s(), hx = U.reduce((a, q) => a + q.x, 0) / U.length; m.plan.helpers.forEach((D, i) => { const right = hx < b.x, p = towerFoe(r, D, right ? T9.b - 3 - i * 2 : T9.a + 3 + i * 2); p.dir = right ? -90 : 90; fxSparkle(p.x, p.y, [220, 200, 160], 10); }); m.total = m.plan.leads.length + m.plan.helpers.length; if (!co) m.cfg.turns = Math.max(1, 2 + DIFF9[r.diff].more); SFX.play('raidhorn', { vol: .55 }); chat(b.name + ' calls for help', '#ff8a7c'); }
     if (m.next && G.tick >= m.next) { m.next = 0; m.wave++; towerWave(); }
   }
   if (m.phase === 'end' && m.t >= (m.won ? 95 : 110)) co ? m.won ? coCleared() : coOver() : m.won ? towerCleared() : towerOver();
@@ -181,7 +184,7 @@ function towerCleared() {
   const m = G.match, r = m.tower, h = G.hero, t = TWR(); for (const k in SUP9) r[k] = h[k]; r.box = h.tbox.slice(); t.best = Math.max(t.best, r.f); t.by[r.diff] = Math.max(t.by[r.diff], r.f); if (r.f === TOPF) t.tops++; r.offer = offer9(r); m.phase = 'over'; G.paused = true; persist(); boxStrip(); towerView(r.f === TOPF ? 'top' : 'pick');
 }
 function towerTake(id) { const r = TWR().run; if (!r || !r.offer || !r.offer.includes(id)) return; CARDS9[id].take(r); r.got.push(id); r.offer = null; r.f++; persist(); towerFloor(); }
-function towerOver() { const m = G.match, t = TWR(), r = m.tower; m.phase = 'over'; G.mode = 'result'; t.last = { f: r.f, kills: r.kills, t: r.t, got: r.got.slice(), by: G.hero.lastHitBy && G.hero.lastHitBy.name || '', who: r.who }; t.run = null; skKeep(skSave().tw, [SKDIFF.indexOf(r.diff), Math.max(0, r.f - 1)], 10); updateTouchVis(); boxStrip(); towerView('over'); }
+function towerOver() { const m = G.match, t = TWR(), r = m.tower; m.phase = 'over'; G.mode = 'result'; t.last = { f: r.f, kills: r.kills, t: r.t, got: r.got.slice(), by: G.hero.lastHitBy && G.hero.lastHitBy.name || '', who: r.who }; t.run = null; skKeep(skSave().tw, [SKDIFF.indexOf(r.diff) + 3, Math.max(0, r.f - 1)], 10); updateTouchVis(); boxStrip(); towerView('over'); }
 const time9 = t => { const s = Math.floor(t / 60); return s < 60 ? s + ' s' : Math.floor(s / 60) + ' min ' + String(s % 60).padStart(2, '0') + ' s'; };
 // ---------- what is written on the picture ----------
 function towerTop(h, q, ty, alive) {
@@ -191,5 +194,5 @@ function towerTop(h, q, ty, alive) {
 }
 function towerTitle(h) {
   const g = R.g, m = G.match, r = m.tower, cx = R.W / 2, y = R.H * .34, t = m.phase === 'count' ? m.t : 100 + m.t; if (m.phase === 'end') { g.textAlign = 'center'; g.font = hudFont(20 * h); hudText(m.won ? m.bosses.length ? m.bosses.map(b => b.name).join(' and ') + (m.bosses.length > 1 ? ' are' : ' is') + ' beaten' : 'Floor cleared' : m.co ? 'You both fell' : 'You fell', cx, y, m.won ? '#7dff9a' : '#ff7a7a'); return; }
-  if (t > 128) return; const a = clamp(Math.min((t - 14) / 16, (128 - t) / 22), 0, 1); if (a <= 0) return; g.save(); g.globalAlpha = a; g.textAlign = 'center'; g.font = hudFont(28 * h); hudText('Floor ' + r.f, cx, y, '#fff'); g.font = hudFont(11 * h); hudText(FLOORS9[m.plan.map].name, cx, y + 17 * h, '#e6dcc2'); if (m.bosses.length) { g.font = hudFont(9 * h); hudText(m.bosses.map(b => b.name).join(' and ') + (m.bosses.length > 1 ? ' hold this floor' : ' holds this floor'), cx, y + 32 * h, '#ff8a7c'); } else if (m.plan.one) { g.font = hudFont(9 * h); hudText(m.co ? 'Two fighters, strong ones' : 'One fighter, a strong one', cx, y + 32 * h, '#ffd27a'); } else if (m.plan.waves.length > 1) { g.font = hudFont(9 * h); hudText('They come in ' + m.plan.waves.length + ' waves', cx, y + 32 * h, '#ffd27a'); } g.restore();
+  if (t > 128) return; const a = clamp(Math.min((t - 14) / 16, (128 - t) / 22), 0, 1); if (a <= 0) return; g.save(); g.globalAlpha = a; g.textAlign = 'center'; g.font = hudFont(28 * h); hudText('Floor ' + r.f, cx, y, '#fff'); g.font = hudFont(11 * h); hudText(FLOORS9[m.plan.map].name, cx, y + 17 * h, '#e6dcc2'); if (m.bosses.length) { g.font = hudFont(9 * h); hudText(m.bosses.map(b => b.name).join(' and ') + (m.bosses.length > 1 ? ' hold this floor' : ' holds this floor'), cx, y + 32 * h, '#ff8a7c'); } else if (m.plan.one) { g.font = hudFont(9 * h); hudText(m.co ? 'Two fighters, strong ones' : 'One fighter, a strong one', cx, y + 32 * h, '#ffd27a'); } else if (m.plan.waves.length > 1) { g.font = hudFont(9 * h); hudText('They come in ' + m.plan.waves.length + ' waves', cx, y + 32 * h, '#ffd27a'); } if (m.plan.tell) { g.font = hudFont(8 * h); hudText(m.plan.tell, cx, y + (m.bosses.length || m.plan.one || m.plan.waves.length > 1 ? 44 : 32) * h, '#ffb27a'); } g.restore();
 }

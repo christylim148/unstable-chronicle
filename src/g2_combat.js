@@ -8,9 +8,12 @@ function armorHearts(raw, v) {
   const epf = v && v.armorMat === 'none' ? 0 : CFG.armor.epf * (v ? v.armor : 1);
   return raw * (1 - f / 25) * (1 - Math.min(20, epf) / 25) / 2;
 }
-// how long a hit protects from the next one: in duels a third of a second (three hits a second), in the story half a second, as before
-const DUELIV = 20, hitIv = () => G.mode === 'duel' ? DUELIV : CFG.iframes;
-SwordAddon.immuneTicks = () => G.mode === 'duel' ? DUELIV : 0;
+// how long a hit protects from the next one: a third of a second, so three hits a second, everywhere
+const DUELIV = 20, hitIv = () => ST9.iv || DUELIV;
+SwordAddon.immuneTicks = () => ST9.iv ? 0 : DUELIV;
+// The story had two hits a second and strong spears. So that it stays as hard as it was, blows count for less there (measured over all episodes, by tier: stbal.js): what enemies do to you, by how good they are, and what you do to them.
+const ST9 = { iv: 0, old: 0, foe: [.9, .9, .9, .85, .9], you: .97 };
+const st9 = (v, a) => { if (G.mode !== 'play' || !a || a === v) return 1; if (a.human) return ST9.you; return a.team === 1 && a.bot && a.bot.D ? ST9.foe[Math.min(4, Math.floor((a.bot.D.skill || 0) * 5))] : 1; };
 function hurt(v, hearts, attacker, o) {
   o = o || {};
   if (!v.alive || v.gone || v.npc || v.captured || hearts <= 0) return false;
@@ -22,7 +25,7 @@ function hurt(v, hearts, attacker, o) {
   if (v.invuln > 0 && !o.pierce && !over) return false;
   if (v.shield && shieldBlocks(v, attacker, o)) return false;
   if (G.mode !== 'play' && G.mode !== 'duel') return false;
-  hearts *= v.dmgTaken * (attacker ? attacker.dmgDealt * (o.smash && attacker.smashMul || 1) : 1);
+  hearts *= v.dmgTaken * (attacker ? attacker.dmgDealt * (o.smash && attacker.smashMul || 1) : 1) * (o.smash ? 1 : st9(v, attacker));
   if (v.human && G.mode === 'play') hearts *= DIFF[G.settings.diff].taken;
   hearts = Math.round(hearts * 10) / 10;
   if (v.human && G.mode === 'play' && G.dir) { if (attacker && attacker.team === 1) hearts = Math.round(hearts * G.dir.mult * 10) / 10; G.dir.I += hearts; }
@@ -30,7 +33,7 @@ function hurt(v, hearts, attacker, o) {
   v.abs -= soak; v.health -= hearts - soak;
   if (!o.noIframes) { v.invuln = hitIv(); v.invHit = true; }
   v.hurtT = 0; v.natT = 0;
-  if (attacker) { attacker.stats.dealt += hearts; v.lastHitBy = attacker; } if (G.match && G.match.pr) prHurt(v, attacker, hearts, o); funHurt(v, attacker, hearts, o);
+  if (attacker) { attacker.stats.dealt += hearts; v.lastHitBy = attacker; } if (G.match && G.match.pr) prHurt(v, attacker, hearts, o); if (G.match && G.match.tower) hit9(v, attacker, hearts, o); funHurt(v, attacker, hearts, o);
   if (v.invis) v.revealT = 30;
   if (o.dir) {
     v.kvx = o.dir * CFG.kb.x * (o.burst ? CFG.kb.burstX : 1) * (o.kb || 1) * (v.kbMul || 1) * edgeKb(v, o.dir);
@@ -262,7 +265,7 @@ function swingMace(p) {
 function speedOf(p) { return Math.hypot(p.vx + p.kvx + p.lvx, p.vy); }
 function relSpeed(p, e) { return Math.hypot((p.vx + p.kvx + p.lvx) - (e.vx + e.kvx + e.lvx), p.vy - e.vy); }
 const spearSpeed = (p, tgt) => { const t = tgt || other(p); return t && t !== p ? relSpeed(p, t) : speedOf(p); };
-function spearHearts(p, tgt) { const s = spearSpeed(p, tgt); if (G.mode === 'duel') return Math.max(.2, Math.round(Math.min(CFG.spear.duelMax, s * CFG.spear.duel) * 10) / 10); return Math.max(1, Math.round(Math.min(CFG.spear.maxHP, s * CFG.spear.mult))) / 2; }
+function spearHearts(p, tgt) { const s = spearSpeed(p, tgt); if (!ST9.old) return Math.max(.2, Math.round(Math.min(CFG.spear.duelMax, s * CFG.spear.duel) * 10) / 10); return Math.max(1, Math.round(Math.min(CFG.spear.maxHP, s * CFG.spear.mult))) / 2; }
 function spearReach(a, v) {
   if (!v || !v.alive || v.gone) return false;
   const dx = v.x - a.x, dy = v.y - a.y;

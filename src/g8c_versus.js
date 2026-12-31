@@ -42,7 +42,7 @@ function vsTakeKeys(L) { L = vsCleanKeys(L); const top = VS.inQ.length ? VS.inQ[
 // ---------- what the host says ----------
 const rd = v => Math.round(v * 100) / 100;
 const VSF = ['x', 'y', 'vx', 'vy', 'dir', 'swing', 'eat', 'hurtT', 'spearLunge', 'spearAnim', 'kvx', 'lungeFx', 'swapGlow', 'bowDraw', 'rocketT'], VSC = ['mace', 'lunge', 'wind', 'pearl', 'web', 'box', 'orbital'];   // fast ones
-const VSS = ['health', 'abs', 'alive', 'gone', 'totems', 'gaps', 'boxes', 'webs', 'rockets', 'orbitals', 'slot', 'prevSlot', 'glide', 'grounded', 'skin', 'invis', 'ghost', 'webT', 'burnT', 'witherT', 'slowFall', 'speedT', 'spd', 'swingSmash', 'swingSweep', 'armor', 'regenN', 'hitFlash', 'invuln', 'revealT', 'maxH'];
+const VSS = ['health', 'abs', 'alive', 'kit', 'gone', 'totems', 'gaps', 'boxes', 'webs', 'rockets', 'orbitals', 'slot', 'prevSlot', 'glide', 'grounded', 'skin', 'invis', 'ghost', 'webT', 'burnT', 'witherT', 'slowFall', 'speedT', 'spd', 'swingSmash', 'swingSweep', 'armor', 'regenN', 'hitFlash', 'invuln', 'revealT', 'maxH'];
 const VSCOARSE = { webT: 1, burnT: 1, witherT: 1, slowFall: 1, speedT: 1, invuln: 1, regenN: 1, revealT: 1, hitFlash: 1 };   // clocks: on or off is enough, and now and then the number
 const vsPack = o => { const r = {}; for (const k in o) { const v = o[k]; if (typeof v === 'function' || v === undefined) continue; if (v && typeof v === 'object') { if (v.stats && v.cd) r[k] = { $: v.vs }; else if (Array.isArray(v) ? v.length < 40 && v.every(x => typeof x !== 'object') : false) r[k] = v; } else r[k] = typeof v === 'number' ? rd(v) : v; } return r; };
 const vsUnpack = o => { for (const k in o) if (o[k] && typeof o[k] === 'object' && '$' in o[k]) o[k] = VS.P[o[k].$]; return o; };

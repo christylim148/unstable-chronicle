@@ -1,7 +1,10 @@
 /* The quiet layer above the library: the strip in the corner, the sheet for weather and light, the loading page, and the game's own dialogs as paper.
    Everything is scoped: .lib-* belongs to panels.js, body.lib restyles the dialogs of the game while they are opened from the library. */
-:root{--lp-paper:#f5eee1;--lp-paper2:#ece2d0;--lp-ink:#211914;--lp-soft:#62574c;--lp-hair:#d3c6af;--lp-line:#8d7e6b;--lp-ac:#5d3a1f;--lp-ac-soft:rgba(93,58,31,.1);--lp-bad:#8f2a1c;
+:root{--lp-paper:#f5eee1;--lp-paper2:#ece2d0;--lp-ink:#211914;--lp-soft:#62574c;--lp-hair:#d3c6af;--lp-line:#8d7e6b;--lp-ac:#5d3a1f;--lp-ac-soft:rgba(93,58,31,.1);--lp-bad:#8f2a1c;--lp-onac:#fbf4e6;--lp-acd:#4c2e17;--lp-press:rgba(93,58,31,.18);--lp-off:#94887a;--lp-good:#2c5a2e;--lp-gold:#7a5410;--lp-rim:rgba(255,255,255,.55);--lp-veil:rgba(38,25,15,.34);
   --lp-text:"Library Text",Literata,Georgia,"Times New Roman",serif;--lp-disp:"Library Display","Library Text",Literata,Georgia,serif;--lp-ease:cubic-bezier(.22,.7,.25,1)}
+/* Menu theme: Dark (and Auto on a dark device). The same paper, dyed: dark walnut, warm light ink, brass where the light paper has brown */
+html[data-theme="dark"]{--lp-paper:#211711;--lp-paper2:#2e2118;--lp-ink:#f3e8d6;--lp-soft:#bfae95;--lp-hair:#49382a;--lp-line:#8a7258;--lp-ac:#e2b478;--lp-ac-soft:rgba(226,180,120,.14);--lp-bad:#ff9d86;--lp-onac:#23170e;--lp-acd:#f0cb98;--lp-press:rgba(226,180,120,.24);--lp-off:#8d7d6a;--lp-good:#8fd693;--lp-gold:#f0c469;--lp-rim:rgba(255,235,205,.08);--lp-veil:rgba(8,5,3,.55)}
+@media (prefers-color-scheme:dark){html:not([data-theme]){--lp-paper:#211711;--lp-paper2:#2e2118;--lp-ink:#f3e8d6;--lp-soft:#bfae95;--lp-hair:#49382a;--lp-line:#8a7258;--lp-ac:#e2b478;--lp-ac-soft:rgba(226,180,120,.14);--lp-bad:#ff9d86;--lp-onac:#23170e;--lp-acd:#f0cb98;--lp-press:rgba(226,180,120,.24);--lp-off:#8d7d6a;--lp-good:#8fd693;--lp-gold:#f0c469;--lp-rim:rgba(255,235,205,.08);--lp-veil:rgba(8,5,3,.55)}}
 .lib-root,.lib-root *,.lib-load,.lib-load *{box-sizing:border-box}
 .lib-root{position:fixed;inset:0;z-index:18;pointer-events:none;font:400 17px/1.5 var(--lp-text);color:var(--lp-ink);-webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent;text-align:left}
 .lib-root button,.lib-root input{font:inherit;color:inherit;letter-spacing:0;text-shadow:none}
@@ -22,7 +25,7 @@
 @media (max-width:460px){.lib-strip{left:max(10px,env(safe-area-inset-left));right:max(10px,env(safe-area-inset-right));justify-content:space-between;padding:0 2px}.lib-strip button{padding:0 9px;font-size:15px}.lib-strip button::after{left:9px;right:9px}.lib-strip button[data-id="sound"]{min-width:84px}}
 
 /* a sheet of paper at the edge; the room stays in view */
-.lib-sheet{position:absolute;top:max(18px,env(safe-area-inset-top));right:max(18px,env(safe-area-inset-right));bottom:max(18px,env(safe-area-inset-bottom));width:min(392px,calc(100vw - 36px));display:flex;flex-direction:column;pointer-events:auto;background:var(--lp-paper);border-radius:5px;box-shadow:0 1px 0 rgba(255,255,255,.55) inset,0 2px 5px rgba(34,20,10,.22),0 22px 60px rgba(34,20,10,.36);opacity:0;visibility:hidden;transform:translateX(18px);transition:opacity .38s ease,transform .5s var(--lp-ease),visibility 0s .5s}
+.lib-sheet{position:absolute;top:max(18px,env(safe-area-inset-top));right:max(18px,env(safe-area-inset-right));bottom:max(18px,env(safe-area-inset-bottom));width:min(392px,calc(100vw - 36px));display:flex;flex-direction:column;pointer-events:auto;background:var(--lp-paper);border-radius:5px;box-shadow:0 1px 0 var(--lp-rim) inset,0 2px 5px rgba(34,20,10,.22),0 22px 60px rgba(34,20,10,.36);opacity:0;visibility:hidden;transform:translateX(18px);transition:opacity .38s ease,transform .5s var(--lp-ease),visibility 0s .5s}
 .lib-sheet.on{opacity:1;visibility:visible;transform:none;transition:opacity .38s ease,transform .5s var(--lp-ease),visibility 0s}
 .lib-sheet.short{bottom:auto;max-height:calc(100% - 36px)}
 .lib-head{display:flex;align-items:baseline;justify-content:space-between;gap:12px;padding:22px 16px 12px 28px;flex:0 0 auto}
@@ -77,12 +80,12 @@
 .lib-load.off{opacity:0;visibility:hidden}
 
 /* ---------------------------------------------------------------- the dialogs of the game, as paper */
-body.lib{--ink:var(--lp-ink);--ink2:var(--lp-soft);--pbg:var(--lp-paper);--pbg2:var(--lp-paper2);--slot:var(--lp-paper2);--line:var(--lp-hair);--good:#2c5a2e;--bad:var(--lp-bad);--gold:#7a5410;--shadowc:rgba(34,20,10,.4);--btnink:var(--lp-ink);--btnsh:transparent;--ac:var(--lp-ac);--t1:var(--lp-hair);--t2:var(--lp-hair);--pix:var(--lp-text);--txt:var(--lp-text)}
+body.lib{--ink:var(--lp-ink);--ink2:var(--lp-soft);--pbg:var(--lp-paper);--pbg2:var(--lp-paper2);--slot:var(--lp-paper2);--line:var(--lp-hair);--good:var(--lp-good);--bad:var(--lp-bad);--gold:var(--lp-gold);--shadowc:rgba(34,20,10,.4);--btnink:var(--lp-ink);--btnsh:transparent;--ac:var(--lp-ac);--t1:var(--lp-hair);--t2:var(--lp-hair);--pix:var(--lp-text);--txt:var(--lp-text)}
 body.lib .ov{z-index:24;font-family:var(--lp-text)}
-body.lib .ov.dim{background:rgba(38,25,15,.34);-webkit-backdrop-filter:blur(5px);backdrop-filter:blur(5px)}
+body.lib .ov.dim{background:var(--lp-veil);-webkit-backdrop-filter:blur(5px);backdrop-filter:blur(5px)}
 body.lib .ov.show>.panel{animation:lib-in .5s var(--lp-ease)}
 @keyframes lib-in{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
-body.lib .panel,html[data-theme="light"] body.lib .panel{background:var(--lp-paper);color:var(--lp-ink);border:0;border-image:none;border-radius:5px;padding:34px 40px 32px;box-shadow:0 1px 0 rgba(255,255,255,.55) inset,0 2px 5px rgba(34,20,10,.22),0 26px 70px rgba(34,20,10,.42);font:400 17px/1.55 var(--lp-text);-webkit-font-smoothing:antialiased;scrollbar-width:thin;scrollbar-color:var(--lp-hair) transparent;overscroll-behavior:contain}
+body.lib .panel,html[data-theme="light"] body.lib .panel{background:var(--lp-paper);color:var(--lp-ink);border:0;border-image:none;border-radius:5px;padding:34px 40px 32px;box-shadow:0 1px 0 var(--lp-rim) inset,0 2px 5px rgba(34,20,10,.22),0 26px 70px rgba(34,20,10,.42);font:400 17px/1.55 var(--lp-text);-webkit-font-smoothing:antialiased;scrollbar-width:thin;scrollbar-color:var(--lp-hair) transparent;overscroll-behavior:contain}
 body.lib .panel::-webkit-scrollbar{width:10px}body.lib .panel::-webkit-scrollbar-track{background:transparent}body.lib .panel::-webkit-scrollbar-thumb{background:var(--lp-hair);border:3px solid var(--lp-paper);border-radius:6px}
 body.lib .panel h2:where(:not(.mcw *)){font:400 34px/1.15 var(--lp-disp);margin:0 0 8px;color:var(--lp-ink)}
 body.lib .panel h3:where(:not(.mcw *)){font:600 18px/1.4 var(--lp-text);margin:28px 0 10px;color:var(--lp-ink)}
@@ -91,12 +94,12 @@ body.lib b:where(:not(.mcw *)),body.lib strong:where(:not(.mcw *)){font-weight:6
 /* buttons: a word on paper with a hairline; the one that matters is solid ink */
 body.lib .btn:where(:not(.mcw *)){border:1px solid var(--lp-line);border-image:none;border-radius:6px;background:transparent;color:var(--lp-ink);text-shadow:none;font:400 17px/1.2 var(--lp-text);min-height:44px;padding:8px 18px;transition:background .2s,border-color .2s}
 body.lib .btn:where(:not(.mcw *)):hover:not([disabled]),body.lib .btn:where(:not(.mcw *)):focus-visible{border-image:none;background:var(--lp-ac-soft);border-color:var(--lp-ac);color:var(--lp-ink)}
-body.lib .btn:where(:not(.mcw *)):active:not([disabled]){filter:none;background:rgba(93,58,31,.18)}
-body.lib .btn:where(:not(.mcw *)).primary,body.lib .btn:where(:not(.mcw *)).primary:hover:not([disabled]),body.lib .btn:where(:not(.mcw *)).primary:focus-visible{background:var(--lp-ac);border-color:var(--lp-ac);color:#fbf4e6;font-weight:600}
-body.lib .btn:where(:not(.mcw *)).primary:hover:not([disabled]){background:#4c2e17}
+body.lib .btn:where(:not(.mcw *)):active:not([disabled]){filter:none;background:var(--lp-press)}
+body.lib .btn:where(:not(.mcw *)).primary,body.lib .btn:where(:not(.mcw *)).primary:hover:not([disabled]),body.lib .btn:where(:not(.mcw *)).primary:focus-visible{background:var(--lp-ac);border-color:var(--lp-ac);color:var(--lp-onac);font-weight:600}
+body.lib .btn:where(:not(.mcw *)).primary:hover:not([disabled]){background:var(--lp-acd)}
 body.lib .btn:where(:not(.mcw *)).on,body.lib .btn:where(:not(.mcw *)).on:hover,body.lib .btn:where(:not(.mcw *)).on:focus-visible{border:1.5px solid var(--lp-ac);color:var(--lp-ac);font-weight:600;background:transparent}
 body.lib .btn:where(:not(.mcw *)).small{min-height:44px;padding:6px 14px;font-size:16px}
-body.lib .btn:where(:not(.mcw *))[disabled]{border-color:var(--lp-hair);color:#94887a;background:transparent}
+body.lib .btn:where(:not(.mcw *))[disabled]{border-color:var(--lp-hair);color:var(--lp-off);background:transparent}
 body.lib .btn:where(:not(.mcw *)).primary[disabled]{background:var(--lp-paper2);border-color:var(--lp-hair);font-weight:400}
 body.lib .btn:where(:not(.mcw *)).danger{color:var(--lp-bad);border-color:rgba(143,42,28,.5)}
 body.lib .btn:where(:not(.mcw *)):focus-visible,body.lib .seg button:focus-visible,body.lib .stp button:focus-visible,body.lib .ov input[type=range]:focus-visible,body.lib .fighter:focus-visible{outline:2px solid var(--lp-ac);outline-offset:3px}
@@ -127,7 +130,7 @@ body.lib .stp{gap:4px}
 body.lib .stp button{width:44px;height:44px;border:0;border-image:none;border-radius:50%;background:transparent;color:var(--lp-ac);text-shadow:none;font:400 24px/1 var(--lp-text);position:relative}
 body.lib .stp button::before{content:"";position:absolute;inset:7px;border:1.5px solid var(--lp-ac);border-radius:50%}
 body.lib .stp button:hover:not(:disabled),body.lib .stp button:focus-visible{color:var(--lp-ac);background:var(--lp-ac-soft)}
-body.lib .stp button:disabled{color:#a99d8d}body.lib .stp button:disabled::before{border-color:var(--lp-hair)}
+body.lib .stp button:disabled{color:var(--lp-off)}body.lib .stp button:disabled::before{border-color:var(--lp-hair)}
 body.lib .stp output{font:400 18px/1 var(--lp-text);min-width:34px}
 body.lib .dcols{gap:0 48px}body.lib .dr .lb{font-size:17px;font-weight:400}body.lib .dset{gap:6px}
 body.lib .dfoot{margin:26px -40px 0;padding:16px 40px;background:var(--lp-paper);border-top:1px solid var(--lp-hair);box-shadow:0 -10px 20px -14px rgba(34,20,10,.35)}

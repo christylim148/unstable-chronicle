@@ -163,7 +163,7 @@ function ep23Bot(b) {
     if (br.fleeT < 150) { const N = {}; moveDir(-Math.sign(e.x - b.x) || 1, N); b.faceTo = 0; b.key = N; navigate(b, N); return true; }
     if (br.fleeT > 420) br.fleeT = 0;
   }
-  if (b.webber && b.cd.web === 0 && dist < 6 * T32 && dist > 1.2 * T32 && !(e.webT > 0) && chance(b.webber)) { placeWeb(b); b.cd.web = 200 + randInt(0, 160); }
+  if (b.webber && b.cd.web === 0 && dist < 6 * T32 && dist > 1.2 * T32 && !(e.webT > 0) && chance(b.webber)) { placeWeb(b); if (b.web9 != null && --b.web9 <= 0) b.webber = 0; b.cd.web = 200 + randInt(0, 160); }
   return false;
 }
 // creepers in the ruined prison: walk up, hiss, blow up

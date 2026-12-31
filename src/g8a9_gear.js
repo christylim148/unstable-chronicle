@@ -58,13 +58,13 @@ function kbIcon(key, cls) {
 }
 // the fighter on the page: skin and armor, what he holds in each hand, wings behind him. Four picture dots to one of the skin, so everything keeps the same grain
 function kbDoll(skin, right, left, wings) {
-  const S = 4, W = 46, H = 42, c = kbE('canvas', 'kbdoll'), t = document.createElement('canvas'); c.width = t.width = W * S; c.height = t.height = H * S; const g = t.getContext('2d'), o = c.getContext('2d'); g.imageSmoothingEnabled = o.imageSmoothingEnabled = false; const X = 15, Y = 8, sk = R.skins[skin];
+  const S = 4, W = 46, H = 42, c = kbE('canvas', 'kbdoll'), t = document.createElement('canvas'); c.width = t.width = W * S; c.height = t.height = H * S; const cpu = { willReadFrequently: true }, g = t.getContext('2d', cpu), o = c.getContext('2d', cpu); g.imageSmoothingEnabled = o.imageSmoothingEnabled = false; const X = 15, Y = 8, sk = R.skins[skin];
   const item = (key, x, y, flip) => { const i = document.createElement('canvas'); i.width = i.height = 16; iconTo(i, key, 0, 0, 16); g.save(); if (flip) { g.translate((x + 16) * S, y * S); g.scale(-1, 1); g.drawImage(i, 0, 0, 16 * S, 16 * S); } else g.drawImage(i, x * S, y * S, 16 * S, 16 * S); g.restore(); };
   if (wings && R.map['x:elywing']) { const w = document.createElement('canvas'); w.width = 12; w.height = 20; iconTo(w, 'x:elywing', 0, 0, 12); const m = R.map['x:elywing'], k = Math.min(12 / m[2], 12 / m[3]); w.getContext('2d').clearRect(0, 0, 12, 20); w.getContext('2d').drawImage(R.atlas, m[0], m[1], m[2], m[3], 0, 0, 12, 20); void k; g.drawImage(w, (X + 10) * S, (Y + 8) * S, 12 * S, 20 * S); g.save(); g.translate((X + 6) * S, (Y + 8) * S); g.scale(-1, 1); g.drawImage(w, 0, 0, 12 * S, 20 * S); g.restore(); }
   if (sk) g.drawImage(sk.img, (X - 1) * S, (Y - 1) * S, 18 * S, 34 * S);
   if (right) item(right, X - 13, Y + 6, true); if (left) item(left, X + 13, Y + 6, false);
   // ink around it: the same picture in ink, moved by half a dot in eight directions, under the coloured one
-  const k = document.createElement('canvas'); k.width = c.width; k.height = c.height; const q = k.getContext('2d'); q.drawImage(t, 0, 0); q.globalCompositeOperation = 'source-in'; q.fillStyle = `rgb(${BK_INK})`; q.fillRect(0, 0, k.width, k.height); for (const [a, b] of [[-2, 0], [2, 0], [0, -2], [0, 2], [-2, -2], [2, -2], [-2, 2], [2, 2]]) o.drawImage(k, a, b); o.drawImage(t, 0, 0); return c;
+  const k = document.createElement('canvas'); k.width = c.width; k.height = c.height; const q = k.getContext('2d', cpu); q.drawImage(t, 0, 0); q.globalCompositeOperation = 'source-in'; q.fillStyle = `rgb(${BK_INK})`; q.fillRect(0, 0, k.width, k.height); for (const [a, b] of [[-2, 0], [2, 0], [0, -2], [0, 2], [-2, -2], [2, -2], [-2, 2], [2, 2]]) o.drawImage(k, a, b); o.drawImage(t, 0, 0); return c;
 }
 const kitHands = k => { const r = k.mace ? 'i:mace' : k.axe ? 'i:netherite_axe' : 'i:netherite_sword'; return [r, k.spear ? 'i:netherite_spear' : k.mace || k.axe ? 'i:netherite_sword' : null]; };
 const kitDoll = (skin, k) => kbDoll(skin, ...kitHands(k), k.elytra);
