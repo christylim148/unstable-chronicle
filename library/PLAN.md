@@ -257,3 +257,9 @@ Send the preview; then the FlameFrags episodes (41 videos, mace only when he has
 - The logo lifts black blocks so that every letter can be read. On a phone held sideways logo and start button share a row, so that the episodes show without scrolling.
 - Test: `menusizes.js FILE` (eight screens: nothing cut off, nothing overlapping, every button at least 40 high).
 
+## More than 60 pictures a second (added on 31 Dec)
+- The game has no limit of its own. With the browser's brake off it runs at over 400, at the right speed (`uncap.js`). Whoever is stuck at 60 has a screen, a system or a browser that asks 60 times a second.
+- Settings, Sound & Display, More FPS (`src/g8q_fps.js`): measures how often the browser asks (`fpsAsk`), whether it draws without the graphics card (`fpsSoft`), what the game needs while playing (`fpsNote`, `fpsGot`), and says what to click on this device (`fpsSteps`).
+- The iPad A16 has a 60 Hz screen: nothing can be done there.
+- Test: `fpscheck.js FILE` (made-up screens from 30 to 240 Hz, five devices).
+

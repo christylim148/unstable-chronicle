@@ -231,8 +231,8 @@ html[data-theme="light"] .panel{border-image:none;border-color:#fff #555 #555 #f
 @media (max-width:820px){.chwrap{grid-template-columns:1fr}}
 /* choices */
 .set{display:grid;grid-template-columns:1fr auto;gap:12px 16px;align-items:center}
-.set>.seg,.set>input{justify-self:end}.set label{font-size:16px}.set .hint{font-size:13px;color:var(--ink2);display:block;line-height:1.4}
-@media (max-width:560px){.set{grid-template-columns:1fr}.set>.seg,.set>input{justify-self:start;margin-bottom:6px}}
+.set>.seg,.set>input,.set>.btn{justify-self:end}.fpsout{grid-column:1/-1;background:rgba(0,0,0,.22);border-left:4px solid var(--ac);padding:12px 16px;font-size:15px;line-height:1.5}.fpsout[hidden]{display:none}.fpsout b{display:block;font-size:18px;font-weight:600;margin-bottom:2px}.fpsout p{margin:0;max-width:70ch}.fpsout ol{margin:8px 0 0;padding-left:22px;display:grid;gap:6px;max-width:70ch}.set label{font-size:16px}.set .hint{font-size:13px;color:var(--ink2);display:block;line-height:1.4}
+@media (max-width:560px){.set{grid-template-columns:1fr}.set>.seg,.set>input,.set>.btn{justify-self:start;margin-bottom:6px}}
 .seg{display:inline-flex;flex-wrap:wrap;background:var(--slot);border:var(--u) solid;border-color:#000 #6a5a78 #6a5a78 #000}
 html[data-theme="light"] .seg,html[data-theme="light"] .path{border-color:#373737 #fff #fff #373737}
 .seg button{appearance:none;border:0;background:none;color:#e9e2f0;font-size:16px;line-height:1.1;padding:0 11px;min-height:38px;cursor:pointer;text-shadow:2px 2px 0 rgba(0,0,0,.6)}

@@ -294,7 +294,7 @@ function restFrame(t) {
 }
 function frame(t) {
   if (menuRests()) { restFrame(t); return; }
-  requestAnimationFrame(frame);
+  requestAnimationFrame(frame); const w0 = performance.now();
   const now = t / 1000; let dt = now - last; last = now;
   if (dt > 0.25) dt = 0.25;
   if (!G.paused && G.mode !== 'boot' && !LIB.on) {
@@ -306,8 +306,8 @@ function frame(t) {
   if (LIB.on) return;
   updateTouchVis();
   arCaps(); if (G.mode !== 'boot' && G.players.length && !(G.lagT > 0 && G.tick % 17 > 1)) { const net = VS.live && (vsHost() ? vsShowGuest(last * 1000) : (vsShow(last * 1000), null)); SM.step = dt * 60; (lpOn() ? lpDraw : drawWorld)(G.paused ? 1 : smAlpha(acc / STEP)); if (net) net(); }
-  fpsN++; fpsT += dt;
-  if (fpsT >= 0.5) { const el = document.getElementById('fps'); el.style.display = G.settings.fps ? 'block' : 'none'; if (G.settings.fps) el.textContent = Math.round(fpsN / fpsT) + ' fps'; fpsT = 0; fpsN = 0; }
+  fpsN++; fpsT += dt; if (playing() && !G.paused) fpsNote(performance.now() - w0);
+  if (fpsT >= 0.5) { if (playing() && !G.paused) fpsGot(fpsN / fpsT); const el = document.getElementById('fps'); el.style.display = G.settings.fps ? 'block' : 'none'; if (G.settings.fps) el.textContent = Math.round(fpsN / fpsT) + ' fps'; fpsT = 0; fpsN = 0; }
 }
 
 // ===== OVERLAYS =====
@@ -392,6 +392,7 @@ const SETTINGS_UI = [
     ['shake', 'Screen shake', '', [['off', 'Off'], ['low', 'Low'], ['on', 'On']]],
     ['theme', 'Menu theme', '', [['auto', 'Auto'], ['light', 'Light'], ['dark', 'Dark']]],
     ['fps', 'Show FPS', '', [[false, 'Off'], [true, 'On']]],
+    ['fpsCheck', 'More FPS', 'The game has no limit of its own. Stuck at 60? This finds out what holds it back.', 'check'],
     ['menuKind', 'Main menu', 'Simple opens quickly and is easy on the computer. Switching loads the page again, your progress stays.', [['simple', 'Simple'], ['library', 'Library']]],
   ]],
   ['Particles', [
@@ -414,6 +415,7 @@ function buildSettings() {
       r.onchange = () => SFX.play('click', { vol: 0.8 });
       grid.appendChild(r); continue;
     }
+    if (opts === 'check') { const b = document.createElement('button'), out = document.createElement('div'); b.type = 'button'; b.className = 'btn small'; b.id = 'fpsGo'; b.textContent = 'Check'; out.className = 'fpsout'; out.hidden = true; out.setAttribute('aria-live', 'polite'); b.onclick = () => { SFX.play('click', { vol: 0.5 }); fpsCheck(b, out); }; grid.append(b, out); continue; }
     const list = opts === 'lvl' ? [['off', 'Off'], ['min', 'Minimal'], ['full', 'Full']] : opts;
     const seg = document.createElement('div'); seg.className = 'seg';
     for (const [v, t] of list) {
