@@ -43,7 +43,7 @@ const SLOT_TEX = { mace: 'i:mace', sword: 'i:netherite_sword', spear: 'i:netheri
 const KEYS_DEFAULT = { left: 'KeyA', right: 'KeyD', jump: 'KeyW', use: 'KeyS', wind: 'Space', lunge: 'KeyC', vpearl: 'KeyX', apearl: 'KeyQ', fpearl: 'KeyF', eat: 'KeyE',
   s1: 'Digit1', s2: 'Digit2', web: 'Digit3', rocket: 'KeyR', orbital: 'KeyT', box: 'KeyG', xp: 'KeyV' };
 const KEYS_ALT = { left: 'ArrowLeft', right: 'ArrowRight', jump: 'ArrowUp', use: 'ArrowDown' };
-const SET_DEFAULT = { theme: 'dark', mute: false, volume: 0.8, music: 0.5, shake: 'on', fps: false, pTotem: 'full', pHit: 'full', pWind: 'full', pBreak: 'full', pRain: 'full',
+const SET_DEFAULT = { theme: 'dark', mute: false, volume: 0.8, music: 0.5, shake: 'on', gfx: 'normal', fps: false, pTotem: 'full', pHit: 'full', pWind: 'full', pBreak: 'full', pRain: 'full',
   dmgNumbers: true, smashPreview: true, aimPath: true, diff: 'normal', textSpeed: 'normal' };
 const DIFF = {
   easy: { name: 'Easy', taken: 0.6, tierShift: -2, apples: 3, hint: 'Enemies hit softer and play like lower tiers. More golden apples.' },

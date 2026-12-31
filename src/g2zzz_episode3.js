@@ -181,7 +181,7 @@ function elder(c, r, o) {
   return p;
 }
 function drawMob(p, x, y) {
-  const q = p.sprite, s = R.s, g = R.g, w = q.w * s, h = q.h * s, yy = q.feet ? SY(y - CFG.halfH) - h : SY(y) - h / 2 + Math.sin(G.tick / 9 + p.id) * 2 * s;
+  const q = p.sprite, s = R.s, g = R.g, w = q.w * s, h = q.h * s, yy = q.feet ? SY(y - CFG.halfH) - h : SY(y) - h / 2 + Math.sin(SM.ft / 9 + p.id) * 2 * s; if (hiGfx()) smBlur(smTrail(p, 7, 13, 3), .55, 3, () => spr(q.tex, SX(x) - w / 2, yy, w, h, { flip: p.dir > 0 }));
   if (p.beam > 0 && G.hero) { const f = p.beam / 95, hx = SX(G.hero.x), hy = SY(G.hero.y), cx = SX(x), cy = yy + h / 2; g.strokeStyle = f > 0.7 ? 'rgba(255,90,200,.9)' : `rgba(${90 + 150 * f},${220 - 90 * f},${200},.75)`; g.lineWidth = (2 + 4 * f) * s; g.beginPath(); g.moveTo(cx, cy); g.lineTo(hx, hy); g.stroke(); }
   spr(q.tex, SX(x) - w / 2, yy, w, h, { flip: p.dir > 0 }); if (p.hurtT < 9) { g.globalAlpha = 0.45; g.globalCompositeOperation = 'lighter'; spr(q.tex, SX(x) - w / 2, yy, w, h, { flip: p.dir > 0 }); g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1; }
   if (p.health < p.maxH) { const bw = 26 * s; g.fillStyle = 'rgba(0,0,0,.5)'; g.fillRect(SX(x) - bw / 2, yy - 6 * s, bw, 3 * s); g.fillStyle = '#ff5f5f'; g.fillRect(SX(x) - bw / 2, yy - 6 * s, bw * clamp(p.health / p.maxH, 0, 1), 3 * s); }

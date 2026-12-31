@@ -210,3 +210,10 @@ Send the preview; then the FlameFrags episodes (41 videos, mace only when he has
 - Whoever has played before gets coins for it once (`normShop`), and keeps what they were wearing. The cheat does not pay.
 - The purse (`#purse`): top right on the menu pages, a click opens the shop; in the game it slides in for three seconds when something was earned.
 - Tests: `shop.js OUT W H [touch]` (all pages and all ways to earn), `shstory.js K OF` (every part of the story), `shshot.js`, `cover.js W H` (does the purse lie over a button?).
+
+## Faster pictures and high graphics (added on 31 Dec)
+- `src/g4d_smooth.js` and `src/g4b_fast.js`. While the camera zooms, the ground is drawn from small pieces (16 dots for a block, like the textures) at the size of the moment, and not block by block any more. When the zoom rests, the full-size pieces are made, at most `FW.max` in one picture. At rest the picture is the same as before, dot by dot (`samepic.js`).
+- `groundCut`: sky and landscape are not painted where solid ground covers the whole width of the picture.
+- Between two of the 60 steps a second everything is drawn in between (`SM`): particles, damage numbers, swings, rain, clouds, the camera (by time, not by picture) and the slow motion after a great hit. So 144 pictures a second look like 144.
+- Settings, Sound & Display, Graphics: Normal or High. High is motion blur for what is really fast (`smTrail`, `smBlur`, `smSwing`, `smProj`, `smBit`): faint copies along the way it came, the thing itself stays sharp. Running does not blur. Normal is the default.
+- Tests: `samepic.js OLD NEW K OF`, `zoomcmp.js`, `dprof.js`, `dstart.js FILE`, `dfight.js FILE`, `hz.js FILE HZ`, `blurshot.js OUT`, `gfxset.js OUT W H [touch]`.

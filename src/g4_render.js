@@ -189,12 +189,12 @@ function updateCamera(snap) {
   const f = C.focus, dc = !f && G.lastKind === 'duel' && G.match ? duelCamera() : null;
   if (f) { tx = f.x; ty = f.y; }
   else if (dc) { tx = dc.x; ty = dc.y; }
-  else { const h = G.hero || G.players[0]; tx = h.x + facingS(h) * 60; ty = h.y + 40; }
+  else { const h = G.hero || G.players[0]; tx = smAt(h, 'x') + facingS(h) * 60; ty = smAt(h, 'y') + 40; }
   let ts = baseScale() * (C.zoom || 1);
   if (G.mode === 'menu' && R.W > R.H * 1.15) tx -= R.W * 0.17 / ts;                    // the menu covers the left: keep the scene to the right of it
   if (dc) ts = dc.s || Math.max((G.match.total > 1 ? 0.55 : 0.4) * R.dpr, Math.min(ts, R.W / dc.w, R.H / dc.h));
-  const k = snap || !C.init ? 1 : (f ? 0.06 : 0.15);
-  C.s += (ts - C.s) * (snap || !C.init ? 1 : 0.05); if (Math.abs(ts - C.s) < 0.0004) C.s = ts; C.init = true;
+  const k = snap || !C.init ? 1 : smEase(f ? 0.06 : 0.15);
+  C.s += (ts - C.s) * (snap || !C.init ? 1 : smEase(0.05)); if (Math.abs(ts - C.s) < 0.0004) C.s = ts; C.init = true;
   R.s = C.s;
   C.x += (tx - C.x) * k; C.y += (ty - C.y) * k;
   const hw = R.W / 2 / C.s, hh = R.H / 2 / C.s;
@@ -255,7 +255,7 @@ function drawSky(g) {
   }
   if (R.clouds && (W.sky === 'day' || W.sky === 'overcast' || W.sky === 'farlands' || W.sky === 'dusk')) {
     const dk = W.sky === 'dusk', yy = clamp((G.cam.y - rowY(34)) * -0.05 * R.s, -R.H * 0.1, R.H * 0.1); cloudBank(g, R.H * 0.05 + yy, 5.2 * R.hs, dk ? 0.3 : 0.8, 0.07, 40, 9, 0.02); cloudBank(g, R.H * 0.24 + yy, 3.2 * R.hs, dk ? 0.2 : 0.5, 0.04, 150, 8, 0.012);
-    const s = R.s, cs = 3 * s, cw = 256 * cs, off = (((G.tick * 0.03 + G.cam.x / 9) % 256) + 256) % 256;
+    const s = R.s, cs = 3 * s, cw = 256 * cs, off = (((SM.ft * 0.03 + G.cam.x / 9) % 256) + 256) % 256;
     g.globalAlpha = W.sky === 'overcast' ? 0.6 : 0.7;
     const cy = SY(TOP - 2 * T32);
     for (let x = -off * cs; x < R.W; x += cw) g.drawImage(R.clouds, 0, 120, 256, 10, Math.floor(x), Math.floor(cy), Math.ceil(cw), Math.ceil(10 * cs));
@@ -263,20 +263,19 @@ function drawSky(g) {
   }
 }
 function drawWorld(alpha) {
-  const g = R.g;
+  const g = R.g; smSet(alpha);
   updateCamera(false);
   const s = R.s;
+  const c0 = Math.max(0, cellC(G.cam.x - R.W / 2 / s) - 1), c1 = Math.min(CFG.COLS - 1, cellC(G.cam.x + R.W / 2 / s) + 1);
+  const r0 = Math.max(0, cellR(G.cam.y - R.H / 2 / s) - 1), r1 = Math.min(CFG.ROWS - 1, cellR(G.cam.y + R.H / 2 / s) + 1);
   if (mirSet()) g.setTransform(-1, 0, 0, 1, R.W, 0); else g.setTransform(1, 0, 0, 1, 0, 0); g.imageSmoothingEnabled = false;
+  const shk = G.shake > 0 && G.settings.shake !== 'off', cut = shk ? R.H : groundCut(c0, c1, r0, r1); if (cut < R.H) { g.save(); g.beginPath(); g.rect(0, 0, R.W, cut); g.clip(); }
   drawSky(g);
   markDone = false;
   if (W.far3) W.far3();
   if (W.backdrop) W.backdrop(g); else if (!W.far3) openSky(g);
-  drawMark(g);
-  let shx = 0, shy = 0;
-  if (G.shake > 0 && G.settings.shake !== 'off') { const k = G.settings.shake === 'low' ? 0.35 : 1; shx = (rnd() - 0.5) * G.shake * 1.3 * s * k; shy = (rnd() - 0.5) * G.shake * 1.3 * s * k; }
-  g.translate(Math.round(shx), Math.round(shy));
-  const c0 = Math.max(0, cellC(G.cam.x - R.W / 2 / s) - 1), c1 = Math.min(CFG.COLS - 1, cellC(G.cam.x + R.W / 2 / s) + 1);
-  const r0 = Math.max(0, cellR(G.cam.y - R.H / 2 / s) - 1), r1 = Math.min(CFG.ROWS - 1, cellR(G.cam.y + R.H / 2 / s) + 1);
+  drawMark(g); if (cut < R.H) g.restore();
+  if (shk) { const [shx, shy] = smShake(G.shake * 1.3 * s * (G.settings.shake === 'low' ? 0.35 : 1)); g.translate(Math.round(shx), Math.round(shy)); }
   drawBlocks(g, c0, c1, r0, r1);
   // flying machines (Spoke's End ship, Theseus's Cranium): block structures that move, drawn like the world
   for (const sh of G.ships || []) for (const [dc, dr, tex] of sh.cells) {
@@ -335,27 +334,27 @@ function drawApple(p, x, y, u, fs, sy) {
     g.lineWidth = 4 * s; g.strokeStyle = 'rgba(0,0,0,0.35)'; g.beginPath(); g.arc(rx, ry, 8 * s, 0, Math.PI * 2); g.stroke();
     g.strokeStyle = '#ffd75e'; g.beginPath(); g.arc(rx, ry, 8 * s, -Math.PI / 2, -Math.PI / 2 + pr * Math.PI * 2); g.stroke();
 }
-function drawItemAt(key, hx, hy, len, ang, fs) {
-  const g = R.g, m = R.map[key]; if (!m) return;
-  g.save(); g.translate(hx, hy); if (fs < 0) g.scale(-1, 1);
+function drawItemAt(key, hx, hy, len, ang, fs, sw) {
+  const g = R.g, m = R.map[key]; if (!m) return; SM.it = [m, hx, hy, len, ang, fs];
+  g.save(); g.translate(hx, hy); if (fs < 0) g.scale(-1, 1); if (sw && hiGfx()) smSwing(m, len, ang, sw);
   g.rotate((-ang + 45) * D2R);
   g.drawImage(R.atlas, m[0], m[1], m[2], m[3], -len * 0.18, -len * 0.82, len, len);
   g.restore();
 }
 // Sword Duels' swing: a 120 degree turn over 8 frames, with a faint white arc; a sweep shows the sweep particle
 function drawSwordAt(p, hx, hy, u, fs, len) {
-  const g = R.g, el = 18 - p.swing;
-  let ang = 60;
+  const g = R.g, el = 18 - Math.min(18, p.swing + 1 - SM.al);
+  let ang = 60, sw = 0;
   if (p.swing > 0) {
     const fr = Math.min(8, el);
-    ang = fr < 8 ? 135 - fr * 15 : 15 + Math.min(1, (el - 8) / 10) * 45;
+    ang = fr < 8 ? 135 - fr * 15 : 15 + Math.min(1, (el - 8) / 10) * 45; sw = fr < 8 ? Math.min(82, fr * 15) : Math.max(0, 82 * (1 - (el - 8) / 3));
     if (fr < 8 && level('pHit') !== 'off') {
       const r = len * 1.25, a0 = -(135) * D2R, a1 = -(135 - Math.max(2, fr) * 15) * D2R;
       g.save(); g.translate(hx - fs * 4 * u, hy); if (fs < 0) g.scale(-1, 1);
       g.globalAlpha = 0.28; g.strokeStyle = '#fff'; g.lineWidth = 2.5 * u; g.beginPath(); g.arc(0, 0, r, a0, a1); g.stroke(); g.restore(); g.globalAlpha = 1;
     }
   }
-  drawItemAt(p.hoe || 'i:' + (p.tool || 'netherite') + '_sword', hx, hy, len, ang, fs);
+  drawItemAt(p.hoe || 'i:' + (p.tool || 'netherite') + '_sword', hx, hy, len, ang, fs, sw);
   if (p.swingSweep > 0) {
     const f = clamp(Math.floor((16 - p.swingSweep) / 2), 0, 7);
     g.globalAlpha = 0.85; spr('p:sweep_' + f, hx + fs * 18 * u - 22 * u, hy - 10 * u, 44 * u, 22 * u, { flip: fs < 0 }); g.globalAlpha = 1;
@@ -363,6 +362,7 @@ function drawSwordAt(p, hx, hy, u, fs, len) {
 }
 // the vanilla bitmap font: only whole multiples of its 8 px grid, so it stays sharp
 function hudFont(px) { const k = Math.max(1, Math.round(px / 8 + 0.12)); R.fpx = k; return `${k * 8}px UPix,ui-monospace,Menlo,monospace`; }
+const rot0 = (p, fs) => p.aimV && Math.hypot(p.vx, p.vy) > 1 ? Math.atan2(p.vx, p.vy) * 0.8 : fs * 72 * D2R;   // how far a glider leans
 function skinOf(p) { const sk = R.skins[p.skin] || R.skins.default_steve, code = trimOf(p); return code ? trimmed(sk.src && !sk.src[2] && trShown(p) || sk, code) : sk; }
 function drawPlayer(p, alpha) {
   const g = R.g, s = R.s;
@@ -388,15 +388,15 @@ function drawPlayer(p, alpha) {
   g.globalAlpha = (p.invuln > 0 && p.hurtT > 16 && (G.tick >> 2) % 2) ? 0.55 : p.invis ? 0.4 : (p.alpha != null ? p.alpha : 1);
   if (p.glide) {
     // elytra flight: the body tips forward, wings spread behind
-    g.save(); g.translate(SX(x), SY(y)); g.rotate(p.aimV && Math.hypot(p.vx, p.vy) > 1 ? Math.atan2(p.vx, p.vy) * 0.8 : fs * 72 * D2R);
-    const wing = R.equip.elytra;
-    if (wing) { g.drawImage(wing, 24, 2, 10, 20, -sw * 0.95, -sh * 0.45, sw * 0.9, sh * 0.62); g.save(); g.scale(-1, 1); g.drawImage(wing, 24, 2, 10, 20, -sw * 0.95, -sh * 0.45, sw * 0.9, sh * 0.62); g.restore(); }
-    g.drawImage(hurtNow ? sk.hurt : sk.img, -sw / 2, -sh / 2, sw, sh);
+    g.save(); g.translate(SX(x), SY(y)); g.rotate(rot0(p, fs));
+    const wing = R.equip.elytra, rot = rot0(p, fs), body = () => { if (wing) { g.drawImage(wing, 24, 2, 10, 20, -sw * 0.95, -sh * 0.45, sw * 0.9, sh * 0.62); g.save(); g.scale(-1, 1); g.drawImage(wing, 24, 2, 10, 20, -sw * 0.95, -sh * 0.45, sw * 0.9, sh * 0.62); g.restore(); } g.drawImage(hurtNow ? sk.hurt : sk.img, -sw / 2, -sh / 2, sw, sh); };
+    if (hiGfx() && !p.invis) { const t = smTrail(p, 6, 13, 3.4); if (t) { g.rotate(-rot); smBlur(t, .58, 2.8, () => { g.rotate(rot); body(); }); g.rotate(rot); } }
+    body();
     g.restore(); g.globalAlpha = 1;
     if (p.aimV && !G.cine) { const [ax, ay] = p.aimV; g.save(); g.fillStyle = '#ffffff'; for (let i = 0; i < 4; i++) { g.globalAlpha = 0.55 - i * 0.11; const d = (62 + i * 17) * s, z = (4.6 - i * 0.7) * s; g.fillRect(SX(x) + ax * d - z / 2, SY(y) - ay * d - z / 2, z, z); } g.restore(); }
     if (p.eat >= 0) drawApple(p, x, y, u, fs, SY(y) - 34 * s);
-    if (p.rocketT > 0 && p.aimV && G.tick % 2 === 0) addPart({ x: x - p.vx * 2, y: y - p.vy * 2, vx: -p.vx * 0.2, vy: -p.vy * 0.2 + (rnd() - 0.5), tex: 'p:spark_' + randInt(0, 7), size: 3, life: 14, drag: 0.9 });
-    else if (p.rocketT > 0 && G.tick % 2 === 0) addPart({ x: x - fs * 20, y: y - 6, vx: -fs * 2, vy: (rnd() - 0.5), tex: 'p:spark_' + randInt(0, 7), size: 3, life: 14, drag: 0.9 });
+    const spk = p.rocketT > 0 && G.tick % 2 === 0 && p.spk9 !== G.tick; if (spk) p.spk9 = G.tick; if (spk && p.aimV) addPart({ x: x - p.vx * 2, y: y - p.vy * 2, vx: -p.vx * 0.2, vy: -p.vy * 0.2 + (rnd() - 0.5), tex: 'p:spark_' + randInt(0, 7), size: 3, life: 14, drag: 0.9 });
+    else if (spk) addPart({ x: x - fs * 20, y: y - 6, vx: -fs * 2, vy: (rnd() - 0.5), tex: 'p:spark_' + randInt(0, 7), size: 3, life: 14, drag: 0.9 });
     return;
   }
   if (p.ghost && sk.glow) { const o = Math.max(1, 1.4 * s); g.globalAlpha *= 0.75; for (const [ox, oy] of [[-o, 0], [o, 0], [0, -o], [0, o]]) g.drawImage(sk.glow, Math.round(sx + ox), Math.round(sy + oy), Math.round(sw), Math.round(sh)); g.globalAlpha = p.alpha != null ? p.alpha : 1; }
@@ -404,10 +404,11 @@ function drawPlayer(p, alpha) {
     if (!sk.rimC) { const c = document.createElement('canvas'); c.width = sk.img.width; c.height = sk.img.height; const x2 = c.getContext('2d'); x2.drawImage(sk.img, 0, 0); x2.globalCompositeOperation = 'source-in'; x2.fillStyle = p.rim; x2.fillRect(0, 0, c.width, c.height); sk.rimC = c; }
     const o = Math.max(1, 1.3 * s), a0 = g.globalAlpha, ky = p.kneel ? sh * 0.22 : 0; g.globalAlpha = a0 * 0.7; for (const [ox, oy] of [[-o, 0], [o, 0], [0, -o], [0, o]]) g.drawImage(sk.rimC, Math.round(sx + ox), Math.round(sy + oy + ky), Math.round(sw), Math.round(sh - ky)); g.globalAlpha = a0;
   }
+  if (hiGfx() && !p.invis && !p.kneel) { const t = smTrail(p, 7, 14, 3.3), I = p.it9; if (t) smBlur(t, .6, 3, () => { g.drawImage(sk.img, Math.round(sx), Math.round(sy), Math.round(sw), Math.round(sh)); if (I) { g.translate(SX(x) + I[1], SY(y) + I[2]); if (I[5] < 0) g.scale(-1, 1); g.rotate((-I[4] + 45) * D2R); g.drawImage(R.atlas, I[0][0], I[0][1], I[0][2], I[0][3], -I[3] * .18, -I[3] * .82, I[3], I[3]); } }); }
   if (p.kneel) { g.drawImage(hurtNow ? sk.hurt : sk.img, Math.round(sx), Math.round(sy + sh * 0.22), Math.round(sw), Math.round(sh * 0.78)); g.globalAlpha = 1; return; }
   g.drawImage(hurtNow ? sk.hurt : sk.img, Math.round(sx), Math.round(sy), Math.round(sw), Math.round(sh));
   g.globalAlpha = 1;
-  const hx = SX(x) + fs * 6 * u, hy = SY(y) - 2 * u;
+  const hx = SX(x) + fs * 6 * u, hy = SY(y) - 2 * u; SM.it = null;
   if (p.eat >= 0) {
     drawApple(p, x, y, u, fs, sy);
   } else if (p.restock) {
@@ -427,16 +428,18 @@ function drawPlayer(p, alpha) {
     const it = p.spearLunge > 0 || p.spearAnim > 0 || p.spearman ? 'spear' : SLOTS[p.slot];     // C pulls the spear out for the lunge
     if (it === 'sword') drawSwordAt(p, hx, hy, u, fs, 15 * u);
     else if (it === 'mace') {
-      let ang = 70;
-      if (p.swing > 0) { const t = 1 - p.swing / 18; ang = 110 - t * 200; }
+      let ang = 70, sw = 0;
+      if (p.swing > 0) { const t = 1 - Math.min(18, p.swing + 1 - SM.al) / 18; ang = 110 - t * 200; sw = Math.min(p.swingSmash ? 96 : 68, t * 200) * Math.min(1, p.swing / 4); }
       else if (!p.grounded && p.vy < 0) ang = 120 + Math.sin(G.tick * 0.3) * 8;
-      drawItemAt(p.axe ? 'i:' + (p.tool || 'netherite') + '_axe' : 'i:mace', hx, hy, 16 * u, ang, fs);
+      drawItemAt(p.axe ? 'i:' + (p.tool || 'netherite') + '_axe' : 'i:mace', hx, hy, 16 * u, ang, fs, sw);
       if (p.swing > 8 && p.swingSmash) { g.globalAlpha = 0.5; spr('p:sweep_' + clamp(Math.floor((18 - p.swing) / 1.3), 0, 7), SX(x) + fs * 14 * u - 14 * u, SY(y) + 6 * u - 7 * u, 28 * u, 14 * u, { flip: fs < 0 }); g.globalAlpha = 1; }
     } else if (it === 'spear') {
-      const thrust = p.spearLunge > 0, push = p.spearAnim > 0 ? 14 * p.spearAnim / 16 : thrust ? 8 : 0;
+      const thrust = p.spearLunge > 0, sa = p.spearAnim > 0 ? Math.min(16, p.spearAnim + 1 - SM.al) : 0, push = sa ? 14 * sa / 16 : thrust ? 8 : 0;
+      if (sa > 10 && hiGfx()) smBlur([-fs * 15 * u * (sa - 10) / 6, 0, 1], .55, 2.4, () => drawItemAt('i:netherite_spear', hx + fs * (push - 8) * u, SY(y) - 4 * u, 22 * u, thrust ? 0 : 25, fs));
       drawItemAt('i:netherite_spear', hx + fs * (push - 8) * u, SY(y) - 4 * u, 22 * u, thrust ? 0 : 25, fs);
     }
   }
+  p.it9 = SM.it && [SM.it[0], SM.it[1] - SX(x), SM.it[2] - SY(y), SM.it[3], SM.it[4], SM.it[5]];   // what is in his hand, for the blur of the next picture
   if (p.shield) drawShield(p, x, y, u, fs);
   if (p.burnT > 0) drawBurn(p, x, y);
   if (p.aim) {
@@ -517,7 +520,7 @@ function drawItems(alpha) {
   const g = R.g, s = R.s;
   for (const it of G.items) {
     if (it.age > DROP.life - 120 && (it.age >> 3) % 2) continue;
-    const x = SX(it.px + (it.x - it.px) * alpha), y = SY(it.py + (it.y - it.py) * alpha) - 4 * s * (1 + Math.sin(it.age * 0.08)), w = 16 * s;
+    const x = SX(it.px + (it.x - it.px) * alpha), y = SY(it.py + (it.y - it.py) * alpha) - 4 * s * (1 + Math.sin((it.age - 1 + alpha) * 0.08)), w = 16 * s;
     spr(it.kind === 'totem' ? 'i:totem_of_undying' : it.kind === 'food' ? 'i:bread' : 'i:golden_apple', x - w / 2, y - w / 2, w, w);
     if (it.count > 1) upright(x, () => { g.font = hudFont(10 * s); g.textAlign = 'center'; g.fillStyle = 'rgba(0,0,0,.6)'; g.fillText('x' + it.count, x + s, y - w / 2 - s); g.fillStyle = '#ffe680'; g.fillText('x' + it.count, x, y - w / 2 - 2 * s); });
   }
@@ -541,7 +544,8 @@ function drawProj(alpha) {
   const g = R.g, s = R.s;
   for (const q of G.proj) {
     const z = VS.live && vsPath(q); if (z === null) continue; const x = SX(z ? z[0] : q.px + (q.x - q.px) * alpha), y = SY(z ? z[1] : q.py + (q.y - q.py) * alpha);
-    if (q.k === 'wc') { const w = 18 * s; spr('i:wind_charge', x - w / 2, y - w / 2, w, w, { rot: G.tick * 0.25 }); }
+    if (hiGfx()) smProj(q, x, y);
+    if (q.k === 'wc') { const w = 18 * s; spr('i:wind_charge', x - w / 2, y - w / 2, w, w, { rot: SM.ft * 0.25 }); }
     else if (q.k === 'arrow') { const w = 18 * s; spr(q.slow ? 'i:slow_arrow' : 'i:arrow', x - w / 2, y - w / 2, w, w, { rot: -Math.atan2(q.vy, q.vx) + Math.PI / 4 }); }
     else if (q.k === 'tnt') { const w = T32 * s, flash = (q.age >> 3) % 2; spr('b:tnt_side', x - w / 2, y - w / 2, w, w); if (flash) { g.fillStyle = 'rgba(255,255,255,.45)'; g.fillRect(x - w / 2, y - w / 2, w, w); } }
     else if (q.k === 'skull') { const w = 16 * s; spr(q.blue ? 'x:wither_skull_blue' : 'x:wither_skull', x - w / 2, y - w / 2, w, w, { rot: -Math.atan2(q.vy, q.vx) - Math.PI / 2 }); }
@@ -625,9 +629,9 @@ function tinted(key, col) {
   return (tintCache[k] = c);
 }
 function updateParts() {
-  for (const q of G.parts) { q.t++; if (q.t < 0) continue; q.x += q.vx; q.y += q.vy; q.vx *= q.drag; q.vy *= q.drag; q.vy -= q.g; }
+  for (const q of G.parts) { q.t++; if (q.t < 0) continue; q.ox = q.x; q.oy = q.y; q.x += q.vx; q.y += q.vy; q.vx *= q.drag; q.vy *= q.drag; q.vy -= q.g; }
   G.parts = G.parts.filter(q => q.t < q.life);
-  for (const f of G.floats) { f.t++; f.y += 0.6; }
+  for (const f of G.floats) { f.t++; f.oy = f.y; f.y += 0.6; }
   G.floats = G.floats.filter(f => f.t < 36);
   for (const b of G.bubbles) b.t++;
   G.bubbles = G.bubbles.filter(b => b.t < b.life);
@@ -643,10 +647,11 @@ function drawParts(alpha) {
     g.strokeStyle = `rgba(230,235,255,${1 - b.t / 8})`; g.lineWidth = 4 * s; g.beginPath();
     b.pts.forEach((p, i) => i ? g.lineTo(SX(p[0]), SY(p[1])) : g.moveTo(SX(p[0]), SY(p[1]))); g.stroke();
   }
+  const hi = hiGfx();
   for (const q of G.parts) {
     if (q.t < 0) continue;
-    const x = SX(q.x), y = SY(q.y), w = q.size * 1.35 * s;
-    g.globalAlpha = q.fade ? clamp(1 - q.t / q.life, 0, 1) : 1;
+    const pa = q.ox == null ? 1 : SM.pa, x = SX(q.ox == null ? q.x : q.ox + (q.x - q.ox) * pa), y = SY(q.ox == null ? q.y : q.oy + (q.y - q.oy) * pa), w = q.size * 1.35 * s;
+    g.globalAlpha = q.fade ? clamp(1 - (q.t - 1 + pa) / q.life, 0, 1) : 1; if (hi && !q.anim && q.ox != null && Math.abs(q.x - q.ox) + Math.abs(q.y - q.oy) > 5) smBit(q, x, y, w);
     if (q.anim) { const f = Math.min(q.frames - 1, Math.floor(q.t / q.life * q.frames)); spr('p:' + q.anim + '_' + f, x - w / 2, y - w / 2, w, w); }
     else if (q.sub) { const m = R.map[q.tex]; if (m) g.drawImage(R.atlas, m[0] + 4, m[1] + 4, 4, 4, x - w / 2, y - w / 2, w, w); }
     else if (q.tint) { if (R.map[q.tex]) g.drawImage(tinted(q.tex, q.tint), x - w / 2, y - w / 2, w, w); }
@@ -655,13 +660,13 @@ function drawParts(alpha) {
   g.globalAlpha = 1;
   if (G.settings.dmgNumbers) {
     g.textAlign = 'center';
-    for (const f of G.floats) upright(SX(f.x), () => {
+    for (const f of G.floats) upright(SX(f.x), () => { const fy = SY(f.oy == null ? f.y : f.oy + (f.y - f.oy) * SM.pa);
       g.globalAlpha = clamp(1 - f.t / 36, 0, 1);
       g.font = hudFont((f.big ? 15 : f.crit ? 14 : 11) * s);
       const t = f.label || '-' + f.v.toFixed(1);
-      g.fillStyle = 'rgba(0,0,0,.6)'; g.fillText(t, SX(f.x) + s, SY(f.y) + s);
-      g.fillStyle = f.col || f.label ? f.col || '#ffe680' : f.crit ? '#ffd23f' : '#ff5a5a'; g.fillText(t, SX(f.x), SY(f.y));
-      const w = 10 * s, tw = g.measureText(t).width; if (f.nug) spr('i:gold_nugget', SX(f.x) + tw / 2 - 3.6 * s, SY(f.y) - 15.6 * s, 22 * s, 22 * s); else spr(f.icon || (f.label ? 'i:golden_apple' : 'h:full'), SX(f.x) + tw / 2 + s, SY(f.y) - w * 0.85, w, w);
+      g.fillStyle = 'rgba(0,0,0,.6)'; g.fillText(t, SX(f.x) + s, fy + s);
+      g.fillStyle = f.col || f.label ? f.col || '#ffe680' : f.crit ? '#ffd23f' : '#ff5a5a'; g.fillText(t, SX(f.x), fy);
+      const w = 10 * s, tw = g.measureText(t).width; if (f.nug) spr('i:gold_nugget', SX(f.x) + tw / 2 - 3.6 * s, fy - 15.6 * s, 22 * s, 22 * s); else spr(f.icon || (f.label ? 'i:golden_apple' : 'h:full'), SX(f.x) + tw / 2 + s, fy - w * 0.85, w, w);
     });
     g.globalAlpha = 1;
   }
@@ -671,12 +676,12 @@ const SNOW = [];
 function drawSnow(g) {
   if (R.snowTex) { fallTex(g, R.snowTex, 0.8, 1.6, 0.5); return; }
   if (!SNOW.length) for (let i = 0; i < 130; i++) SNOW.push([rnd(), rnd(), 0.4 + rnd() * 0.9, rnd() * 6.3]);
-  g.fillStyle = 'rgba(255,255,255,.8)'; const t = G.tick / 60, z = Math.max(2, 2.4 * R.hs);
+  g.fillStyle = 'rgba(255,255,255,.8)'; const t = SM.ft / 60, z = Math.max(2, 2.4 * R.hs);
   for (const [x, y, k, ph] of SNOW) { const px = ((x * R.W * 1.2 - G.cam.x * R.s * 0.25 * k + Math.sin(t + ph) * 18 * k) % R.W + R.W) % R.W, py = (y * R.H + t * 70 * k * R.hs + G.cam.y * R.s * 0.25 * k) % R.H; g.fillRect(px, (py + R.H) % R.H, z * k, z * k); }
 }
 const RAIN = [];
 // rain and snow: the game's own textures, falling past in two layers
-function fallTex(g, img, al, sp, par) { const z0 = 3 * R.hs; g.setTransform(1, 0, 0, 1, 0, 0); g.imageSmoothingEnabled = false; for (let k = 0; k < 2; k++) { const z = z0 * (k ? 1 : 0.62), w = 64 * z, h = 256 * z, oy = (G.tick * sp * (k ? 1 : 0.7) * R.hs) % h, ox = ((G.cam.x * par * R.s * (k ? 1 : 0.5) + k * 90) % w + w) % w; g.globalAlpha = al * (k ? 1 : 0.6); for (let x = -ox, i = Math.floor((G.cam.x * par * R.s * (k ? 1 : 0.5) + k * 90) / w); x < R.W; x += w, i++) for (let y = (oy + (((i * 97) % 256) + 256) % 256 * z) % h - h; y < R.H; y += h) g.drawImage(img, Math.floor(x), Math.floor(y), Math.ceil(w), Math.ceil(h) + 1); } g.globalAlpha = 1; }
+function fallTex(g, img, al, sp, par) { const z0 = 3 * R.hs; g.setTransform(1, 0, 0, 1, 0, 0); g.imageSmoothingEnabled = false; for (let k = 0; k < 2; k++) { const z = z0 * (k ? 1 : 0.62), w = 64 * z, h = 256 * z, oy = (SM.ft * sp * (k ? 1 : 0.7) * R.hs) % h, ox = ((G.cam.x * par * R.s * (k ? 1 : 0.5) + k * 90) % w + w) % w; g.globalAlpha = al * (k ? 1 : 0.6); for (let x = -ox, i = Math.floor((G.cam.x * par * R.s * (k ? 1 : 0.5) + k * 90) / w); x < R.W; x += w, i++) for (let y = (oy + (((i * 97) % 256) + 256) % 256 * z) % h - h; y < R.H; y += h) g.drawImage(img, Math.floor(x), Math.floor(y), Math.ceil(w), Math.ceil(h) + 1); } g.globalAlpha = 1; }
 function drawRain(g) {
   const lv = level('pRain'); if (lv === 'off') return;
   const n = lv === 'min' ? 60 : 180;

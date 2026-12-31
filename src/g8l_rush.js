@@ -63,7 +63,7 @@ function brTop(h, q, ty) {
 function brCam() { const m = G.match; if (!m.br.demo) return null; const y = Math.min(G.hero.y, m.boss.y); return arCam((G.hero.x + m.boss.x) / 2 + 60, y + 96, 700, 400); }
 // Minecraft's world border, seen when you come close to the end of the place
 function brBorder() {
-  const m = G.match, q = m.q, h = G.hero, g = R.g; if (m.br.demo || !h) return; for (const [c, s] of [[q.a, 1], [q.b, -1]]) { const x = XC(c) - s * 14, d = Math.abs(h.x - x) / T32, a = clamp((9 - d) / 6, 0, .75); if (a <= 0) continue; const w = T32 * R.s, X = SX(x) - (s > 0 ? w : 0), off = (G.tick * .35 * R.s) % w; g.globalAlpha = a; for (let y = -w + off; y < R.H; y += w) spr('x:border', Math.floor(X), Math.floor(y), Math.ceil(w), Math.ceil(w)); g.globalAlpha = 1; }
+  const m = G.match, q = m.q, h = G.hero, g = R.g; if (m.br.demo || !h) return; for (const [c, s] of [[q.a, 1], [q.b, -1]]) { const x = XC(c) - s * 14, d = Math.abs(h.x - x) / T32, a = clamp((9 - d) / 6, 0, .75); if (a <= 0) continue; const w = T32 * R.s, X = SX(x) - (s > 0 ? w : 0), off = (SM.ft * .35 * R.s) % w; g.globalAlpha = a; for (let y = -w + off; y < R.H; y += w) spr('x:border', Math.floor(X), Math.floor(y), Math.ceil(w), Math.ceil(w)); g.globalAlpha = 1; }
 }
 
 // ---------- the page ----------

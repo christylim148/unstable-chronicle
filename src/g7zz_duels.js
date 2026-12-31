@@ -202,7 +202,7 @@ function duelCamera() {
   if (G.match.loc && h && LPX.split && h.lp) return lpView(h);
   if (!h || !L.length) return null;
   const near = G.match.total === 1 ? L : L.filter(q => Math.abs(q.x - h.x) < 16 * T32 && Math.abs(q.y - h.y) < 14 * T32);
-  const xs = near.map(q => q.x).concat(h.x), ys = near.map(q => q.y).concat(h.y);
+  const xs = near.concat(h).map(q => smAt(q, 'x')), ys = near.concat(h).map(q => smAt(q, 'y'));
   const x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys);
   // the tower: a little more of the hall above you than of the floor below; a floor begins with a look up from the one underneath
   if (G.match.tower) { const m = G.match, u = m.phase === 'count' ? Math.pow(1 - clamp(m.t / 62, 0, 1), 3) : 0; return { x: (x0 + x1) / 2, y: (y0 + y1) / 2 + 84 - u * 760, w: x1 - x0 + 420, h: y1 - y0 + 330 }; }
