@@ -1,7 +1,7 @@
 // ===== THE SKILL TEST: your first rating with a kit =====
 // Seven fights against fighters who have exactly what you have: the same things, the same hearts, the same damage. The only difference is how well they play, and how.
-// - It is a climb. The first one is clearly weaker than the game thinks you are (g8m_skill.js). Whoever wins meets somebody better, step by step, and a clear win is a big step; whoever loses gets somebody easier.
-//   So most fights can be won and none is hopeless, and the last ones are about as good as you: a close fight tells the most.
+// - It is a ladder (plNext). The first one is easy for everybody with some skill. Whoever wins meets somebody better, and a clear win is a big step; whoever loses gets somebody a bit easier.
+//   So most fights can be won, a close fight tells the most, and the last one is only for the really good.
 // - Five fights, five ways of fighting. Whoever only beats one kind of fighter does not get far, because in ranked you never know who comes.
 // - The last two are return matches against the two ways that gave you the most trouble. Did you find an answer? That is what we call adapting, and in ranked, first to three rounds, it wins matches.
 // - Not only won or lost counts, but how clearly: what the winner had left says how far apart the two were (measured with thousands of fights between bots).
@@ -29,12 +29,14 @@ function plSum(T) {
   T.L.forEach((q, n) => { if (q.re) { const b = one(p, T.L.slice(0, n).filter(z => z.st === q.st)), e = b.reduce((s, a, i) => s + a * plExpect(E, plReal(T.kit, PLG[i]) - plReal(T.kit, q.R))[0], 0); learn.push(clamp((q.g - e) * 130, -160, 200)); } const l = plLike(T.kit, q, Math.hypot(PLSTYLE, PLDAY)); p = plNorm(plBlur(p, PLMOVE).map((a, i) => a * l[i])); });
   const m = plMean(p), sd = Math.sqrt(p.reduce((s, a, i) => s + a * (PLG[i] - m) ** 2, 0)), by = {}; for (const k of T.order) by[k] = plMean(one(p, T.L.filter(z => z.st === k))); return { m, sd, by, learn: learn.length ? learn.reduce((a, b) => a + b, 0) / learn.length : 0 };
 }
-// who comes next: { st, R, re }. low: so much weaker than you that you usually win two of three
-const PLSTART = 330, PLUP = [130, 170, 300], PLDOWN = [90, 190];   // how far below the first guess it begins; how high a step is at most, after a win, a clear one, and one that was over in no time; how far down it goes after one defeat, after two in a row
+// who comes next: { st, R, re }. A ladder: the first one is easy for everybody with some skill, every win brings somebody clearly stronger, and a clear or a quick one somebody a lot stronger.
+// After a defeat the next one is a bit easier, so that the fights in between stay close to your level: those tell the most. The last one is strong for everybody, only who is really good beats them.
+const PLFIRST = [420, 640], PLBELOW = 260, PLTOP = 1590, PLUP = [160, 220, 300], PLAGAIN = 120, PLDOWN = [80, 160], PLLAST = 1180;   // the first one: so far below the first guess, between these two. How high a step is after a win, a clear one, one that was over in no time; and once you have lost, too. How far down after a defeat, after a clear one or two in a row
 function plNext(T) {
-  const i = T.L.length, n = T.order.length, Q = plSum(T), E = TWINELO[T.kit], real = twReal(T.kit, Q.m), low = clamp(Q.m - twShown(T.kit, real - Math.atanh(Math.min(.8, .3 / E.amp)) * E.wide), 30, 120), q = T.L[i - 1], b = T.L[i - 2]; if (!i) return { st: T.order[0], R: Math.max(320, Math.min(Q.m, 960) - PLSTART), re: false };
-  const step = (R, up) => q.won ? Math.min(R, q.R + (q.g > .72 && q.t > 0 && q.t < 25 ? PLUP[2] : q.g > .72 ? Math.max(up, PLUP[1]) : up)) : Math.min(R, q.R - PLDOWN[b && !b.won ? 1 : 0]); if (i < n) return { st: T.order[i], R: step(Q.m - low, PLUP[0]), re: false };
-  const worst = T.L.filter(z => !z.re).sort((x, y) => Q.by[x.st] - Q.by[y.st]), w = worst[i - n] || worst[0]; return { st: w.st, R: step(Q.m - (i + 1 < n + PLRE ? low / 2 : 0), 230), re: true };   // the last one is as good as you
+  const i = T.L.length, n = T.order.length, all = n + PLRE, Q = plSum(T), q = T.L[i - 1], b = T.L[i - 2]; if (!i) return { st: T.order[0], R: clamp(Q.m - PLBELOW, ...PLFIRST), re: false };
+  const clear = q.g > .72, up = clear && q.t > 0 && q.t < 25 ? PLUP[2] : clear ? PLUP[1] : T.L.every(z => z.won) ? PLUP[0] : PLAGAIN; let R = q.won ? q.R + up : Math.min(q.R - PLDOWN[b && !b.won || q.g < -.72 ? 1 : 0], Q.m);
+  if (i === all - 1) R = Math.max(R, Q.m + 130, Math.min(PLLAST, Q.m + 330)); R = clamp(R, 300, PLTOP - 55 * (all - 1 - i)); if (i < n) return { st: T.order[i], R, re: false };
+  const worst = T.L.filter(z => !z.re).sort((x, y) => Q.by[x.st] - Q.by[y.st]), w = worst[i - n] || worst[0]; return { st: w.st, R, re: true };
 }
 const plStyle = (kit, id) => TWINSTYLES[kit].find(q => q.id === id) || TWINSTYLES[kit][0], plTotal = T => T.order.length + PLRE;
 

@@ -184,10 +184,19 @@ function twOrbital(b, e, K, t, o) {
   const good = o.box ? 1.4 : o.web ? 1 : o.eat ? .8 : d > 10 ? .35 : few ? .03 : .12; if (chance(good * (t.S.orb || 0) * twLerp(.004, .07, q))) { K.orbital = true; b.faceTo = Math.sign(e.x - b.x) || 1; }
 }
 
+// is somebody up there who is about to come down on him? Nobody on foot gets away from a mace out of the sky: who falls is as fast as who runs, and reaches five blocks. The answer is to take off as well.
+// Beginners hardly ever think of it, good ones nearly always, but late: they see it `see` steps later. Decided once for every time somebody goes up
+function twAbove(b, e, t, o, q) {
+  const h = o.y - b.y, dx = Math.abs(o.x - b.x), on = !o.g && o.slot === 0 && !e.noMace && h > 3.5 * T32 && dx < (o.fly ? 9 : 6.5) * T32; if (!on) { if (o.g || h < 0) t.abv = null; return false; }
+  if (t.abv == null) t.abv = rnd() < clamp((t.s - 1.5) / 6.5, 0, .96); return t.abv && !t.st.brave;
+}
+const twOut = (b, o) => { const s = Math.sign(b.x - o.x) || (rnd() < .5 ? 1 : -1); return twRoom(b, s) < 7 ? -s : s; };
+
 // ---------- wings: up with a wind charge or the throw of a smash, rockets, over the enemy, fold, fall ----------
 function twFly(b, e, K, t, o) {
-  if (!b.elytra) return false; const br = b.bot, S = t.S, q = Math.min(1.1, t.q), up = (b.y - e.y) / T32; let F = t.fly;
+  if (!b.elytra) return false; const br = b.bot, S = t.S, q = Math.min(1.1, t.q), up = (b.y - e.y) / T32; let F = t.fly; const T = twAbove(b, e, t, o, q);
   if (!F) {
+    if (T && !b.glide && b.rockets > 0 && b.webT <= 0 && b.eat < 0) { if (b.grounded) K.jump = !b.prev.jump; else if (b.prevAir && !b.prev.jump) { K.jump = true; t.fly = { st: 'climb', t: 0, n: 0, max: 2, hi: Math.max(9, S.high * .8), side: twOut(b, o), esc: 34, ans: true }; b.flyTo = [t.fly.side * .8, .6]; } if (b.slot !== 0) K.s1 = true; return true; }
     if (b.glide) t.fly = F = { st: 'climb', t: 0, n: 0, hi: S.high }; else {
       if (b.rockets <= 0 || b.eat >= 0 || b.webT > 0) return false;
       const thrown = b.stats.smashes > t.smash && b.vy > 5; if (thrown) t.smash = b.stats.smashes;
@@ -202,7 +211,10 @@ function twFly(b, e, K, t, o) {
   }
   if (!b.glide) { if (F.t < 3) return true; t.fly = null; br.dive = !b.grounded; br.diveT = 0; return false; }                     // hit out of the air, or a wall
   if (b.slot !== 0) K.s1 = true;
-  const far = Math.abs(tx) > 3 * T32, done = up >= F.hi || b.rocketT <= 0 && (F.n >= F.max || b.rockets <= 0) && (Math.hypot(b.vx, b.vy) < 3.2 || up > F.hi * .8 || b.vy < 0);
+  // somebody above, about to fall on him: to the side, quicker than he can steer. Only then up and over him
+  if (T) { F.side = F.esc > 0 && F.side || twOut(b, o); F.esc = Math.max(F.esc || 0, 16); } if (F.esc > 0) { F.esc--; if (twRoom(b, F.side) < 5) F.side = -F.side; const c = o.y - b.y < 5 * T32 && !T ? .7 : .3; b.flyTo = [F.side * Math.sqrt(1 - c * c), c]; if (b.rocketT <= 0 && b.rockets > 0 && !b.prev.rocket && Math.hypot(b.vx, b.vy) < 10.5) K.rocket = true; return true; }
+  const low = F.ans && o.g && up > 7;   // he has missed and stands there: now it is the other way round
+  const far = Math.abs(tx) > 3 * T32, done = low || up >= F.hi || b.rocketT <= 0 && (F.n >= F.max || b.rockets <= 0) && (Math.hypot(b.vx, b.vy) < 3.2 || up > F.hi * .8 || b.vy < 0);
   if (!done || far && F.t < 260) { const ax = clamp(tx / 220, -1, 1), ay = done ? (up > 7 ? -.12 : .2) : far ? .8 : 1, h = Math.hypot(ax, ay) || 1; b.flyTo = [ax / h, ay / h]; }
   if (!done && b.rocketT <= 0 && b.rockets > 0 && F.n < F.max && !b.prev.rocket && chance(.15 + .6 * q)) { K.rocket = true; F.n++; }
   if (done && (!far || F.t > 260 || up < 4)) { const slip = twLerp(70, 12, Math.min(1, q)); if (Math.abs(tx) < slip || F.t > 260 || up < 4) { if (!b.prev.jump) { K.jump = true; t.fly = null; br.dive = true; br.diveT = 0; } } }
@@ -298,11 +310,11 @@ const TWLAB = [300, 400, 500, 595, 690, 780, 880, 980, 1070, 1150, 1225, 1295, 1
 const TWINELO = {
   web: { e: [-200, -160, -120, -80, -40, 0, 100, 335, 621, 918, 1181, 1490, 1807, 2015, 2173, 2285, 2361], style: { counter: -36, eater: 55, flanker: 36, rusher: -51, spacer: -4, spider: -1 }, wide: 580, amp: 1.0, sd: 0.4, far: 0.31, limit: 75, med: 75 },
   spear: { e: [-711, -617, -498, -349, -210, 0, 323, 561, 726, 856, 936, 998, 1038, 1078, 1118, 1158, 1198], style: { catcher: 52, diver: 37, lancer: -147, phantom: -13, swapper: -6, turtle: 76 }, wide: 400, amp: 1.0, sd: 0.79, far: 0.37, limit: 75, med: 32 },
-  elytra: { e: [-745, -667, -567, -406, -220, 0, 318, 555, 724, 841, 936, 1016, 1063, 1103, 1143, 1183, 1223], style: { allround: -34, diver: -19, falcon: 217, swatter: -48, turtle: -115 }, wide: 400, amp: 1.0, sd: 0.84, far: 0.39, limit: 75, med: 26 },
+  elytra: { e: [-745, -673, -546, -385, -231, 0, 322, 647, 914, 1104, 1261, 1430, 1600, 1736, 1802, 1842, 1882], style: { allround: -17, diver: -19, falcon: 158, swatter: -53, turtle: -68 }, wide: 400, amp: 1.0, sd: 0.82, far: 0.39, limit: 75, med: 33 },
   sword: { e: [-211, -163, -120, -80, -40, 0, 218, 470, 737, 1037, 1356, 1718, 2060, 2282, 2384, 2425, 2465], style: { counter: -16, dancer: 7, eater: 87, jumper: -5, rusher: -85, spacer: 12 }, wide: 580, amp: 1.0, sd: 0.37, far: 0.31, limit: 75, med: 75 },
   axe: { e: [-1041, -918, -716, -516, -318, 0, 422, 845, 1214, 1546, 1853, 2121, 2386, 2581, 2693, 2766, 2806], style: { chopper: 407, counter: -138, eater: -54, flanker: -61, rusher: -92, spacer: -61 }, wide: 440, amp: 1.0, sd: 0.61, far: 0.31, limit: 75, med: 55 },
-  all: { e: [-582, -512, -433, -334, -185, 0, 345, 658, 898, 1069, 1192, 1275, 1325, 1389, 1429, 1469, 1509], style: { allround: -15, bomber: 3, diver: -21, falcon: 190, lancer: -158, phantom: -93, trapper: 95 }, wide: 400, amp: 1.0, sd: 0.76, far: 0.36, limit: 75, med: 75 },
-  skyfall: { e: [-709, -551, -451, -333, -190, 0, 310, 618, 855, 1022, 1135, 1237, 1318, 1365, 1405, 1445, 1485], style: { allround: -2, bomber: 17, diver: -16, falcon: 135, lancer: -130, phantom: -68, trapper: 63 }, wide: 420, amp: 1.0, sd: 0.74, far: 0.35, limit: 75, med: 75 } };
+  all: { e: [-677, -555, -455, -351, -198, 0, 305, 604, 870, 1074, 1226, 1349, 1433, 1489, 1549, 1589, 1629], style: { allround: -39, bomber: 0, diver: -27, falcon: 100, lancer: -95, phantom: -63, trapper: 123 }, wide: 400, amp: 1.0, sd: 0.7, far: 0.32, limit: 75, med: 75 },
+  skyfall: { e: [-645, -502, -396, -295, -183, 0, 312, 616, 845, 1008, 1083, 1162, 1260, 1319, 1359, 1399, 1439], style: { allround: -1, bomber: 5, diver: -16, falcon: 119, lancer: -113, phantom: -64, trapper: 70 }, wide: 400, amp: 1.0, sd: 0.75, far: 0.31, limit: 75, med: 75 } };
 // straight lines through both, and straight on beyond the ends
 const twLine = (X, Y, x) => { let i = 1; while (i < X.length - 1 && x > X[i]) i++; return Y[i - 1] + (Y[i] - Y[i - 1]) * (x - X[i - 1]) / (X[i] - X[i - 1]); };
 const twReal = (kit, lab) => twLine(TWLAB, TWINELO[kit].e, lab), twShown = (kit, real) => clamp(twLine(TWINELO[kit].e, TWLAB, real), 150, 1700);   // rating -> strength with this kit, and back

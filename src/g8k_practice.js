@@ -14,6 +14,9 @@ const prGo = (p, x, near) => Math.abs(x - p.x) <= (near || 8) ? {} : x > p.x ? {
 // a place so many blocks away from somebody, on the side with more room (or on the wanted one, if there is room)
 function prAway(p, lo, hi, side) { const c = (p.x - XC(0)) / T32, n = lo + rnd() * (hi - lo); let s = side || (c > PRC ? -1 : 1); if (c + s * n < PRA + 1 || c + s * n > PRB - 1) s = -s; return prX(c + s * n); }
 // how high a pearl is caught when the second press comes d steps after the first: the same flight as in the game
+// So many steps between the two presses the light may ask for. The lowest one can be met with 83 to 180 ms, the highest one with 220 to 380 ms. Lower ones would need a double press that no hand is quick enough for,
+// and later the pearl comes down again. The next pearl is ready when you have landed: thrown in the air, everything would be higher than the light
+const PRCAT = [8, 20];
 const prCatchAt = d => { const C = CFG.pearl; let y = 14 + CFG.halfH, v = C.vSpeed, z = y, w = C.wcSpeed; for (let t = 0; t < 120; t++) { y += v; v -= C.vGrav; if (t >= d) { z += w; w -= C.wcGrav; if (z >= y - C.catchDist) return (z + y) / 2; } } return 0; };
 function prPoint(P, x, y) {
   P.n++; P.row++; P.top = Math.max(P.top, P.row); P.pop = 12; P.hint = ''; P.ok = G.tick; if (P.demo) return; fxSparkle(x, y, [255, 226, 122], 12);
@@ -32,8 +35,8 @@ const PRMOVES = [
   { id: 'catch', name: 'Pearl catch', pics: ['i:ender_pearl', 'i:wind_charge'], kits: ['spear', 'all', 'skyfall'], unit: ['catch', 'catches'], T: 30, keys: [['vpearl', 'Pearl up, again to catch it']],
     say: 'Throw a pearl straight up and press again: a wind charge flies after it, and you appear where the two meet. Later means higher. Meet them inside the light.', first: () => `${prK('vpearl')} once, wait, ${prK('vpearl')} again`,
     start(P, h, f) { f.look = true; placeFighter(f, XC(PRC + 7)); placeFighter(h, XC(PRC)); P.d = 9; P.y = prCatchAt(9); }, pal: () => ({}),
-    tick(P, h) { const v = G.proj.find(q => q.k === 'vpearl' && q.o === h); if (v) P.v = true; else if (P.v) { P.v = false; if (G.tick - (P.ct || -99) > 2) prMiss(P, 'Press again while the pearl still flies up'); } },
-    caught(P, h, y) { P.ct = G.tick; const d = y - prGround() - P.y; if (Math.abs(d) <= 42) { prPoint(P, h.x, h.y); let n; do n = 3 + Math.floor(rnd() * 20); while (Math.abs(n - P.d) < 4); P.d = n; P.y = prCatchAt(n); } else prMiss(P, d < 0 ? 'Too low. Press the second time a little later' : 'Too high. Press the second time a little sooner'); },
+    tick(P, h) { const v = G.proj.find(q => q.k === 'vpearl' && q.o === h); if (!v && !h.grounded && h.cd.pearl < 2) h.cd.pearl = 2; if (v) P.v = true; else if (P.v) { P.v = false; if (G.tick - (P.ct || -99) > 2) prMiss(P, 'Press again while the pearl still flies up'); } },
+    caught(P, h, y) { P.ct = G.tick; const d = y - prGround() - P.y; if (Math.abs(d) <= 42) { prPoint(P, h.x, h.y); let n; do n = PRCAT[0] + Math.floor(rnd() * (PRCAT[1] - PRCAT[0] + 1)); while (Math.abs(n - P.d) < 4); P.d = n; P.y = prCatchAt(n); } else prMiss(P, d < 0 ? 'Too low. Press the second time a little later' : 'Too high. Press the second time a little sooner'); },
     draw(P) { const y = prGround() + P.y + CFG.halfH; prLight(XC(PRC - 6), XC(PRC + 6), y - 42, y + 42, P.ok && G.tick - P.ok < 14 ? 1 : 0); },
     auto(P, h) { const k = prGo(h, XC(PRC), 40); if (P.t0 != null && G.tick - P.t0 === P.d) { P.t0 = null; k.vpearl = true; } else if (P.t0 == null && h.grounded && !h.cd.pearl && !G.proj.length) { k.vpearl = true; P.t0 = G.tick; } if (P.t0 != null && G.tick - P.t0 > 40) P.t0 = null; if (k.vpearl) { delete k.left; delete k.right; } return k; } },
   { id: 'lunge', name: 'Spear lunge', pics: ['i:netherite_spear'], kits: ['spear', 'all', 'skyfall'], unit: ['hit', 'hits'], T: 30, keys: [['lunge', 'Lunge'], ['jump', 'From the air it is faster']],

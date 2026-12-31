@@ -24,7 +24,7 @@ for kit, L in R.items():
             return loss, g + gp
         return minimize(f, np.zeros(X.shape[1]), jac=True, method='L-BFGS-B').x
     p = fit(~hold); e = 1 / (1 + np.exp(-Q * (X[hold] @ p * 100))); acc = -(w[hold] * np.log(e + 1e-9) + (1 - w[hold]) * np.log(1 - e + 1e-9)).mean(); p = fit(np.ones(n, bool)); d = X @ p * 100; C = p[:N] * 100; C -= C[5]
-    lost = np.array([[q[10], q[11]] for q in L], float); dif = np.clip((lost[:, 1] - lost[:, 0]) / np.maximum(4, lost.sum(1) / 2), -1, 1); g = .5 * np.sign(w - .5) + .5 * dif
+    lost = np.array([[q[10], q[11]] for q in L], float); dif = np.clip((lost[:, 1] - lost[:, 0]) / np.maximum(1.7, lost.sum(1) / 2), -1, 1); g = .3 * np.sign(w - .5) + .7 * dif
     dd = np.concatenate([d, -d]); gg = np.concatenate([g, -g]); best = None
     for b in range(80, 900, 20):
         t = np.tanh(dd / b); a = min(1, (t * gg).sum() / (t * t).sum()); r = ((gg - a * t) ** 2).mean()
