@@ -227,8 +227,8 @@ function selectEpisode(id) { G.save.ep = id; CHAPTERS = EP().list; persist(); se
 function setTitleLabels() {
   showEpisodeText(); paintSound(); document.getElementById('ttLib').style.display = window.__canLib ? '' : 'none';
   const b = document.getElementById('btnContinue'), u = clamp(prog().unlocked, 1, CHAPTERS.length);
-  const allDone = CHAPTERS.every(c => G.save.done[c.id]);
-  b.textContent = allDone ? 'Play the story again' : u === 1 && !G.save.done[CHAPTERS[0].id] ? 'Start the story' : 'Continue with chapter ' + u + ': ' + CHAPTERS[u - 1].title;
+  const allDone = CHAPTERS.every(c => G.save.done[c.id]), n = epSeries(EP().ff).indexOf(EP()) + 1, fresh = u === 1 && !G.save.done[CHAPTERS[0].id];
+  b.textContent = ''; b.append(kbE('b', '', allDone ? 'Play the story again' : fresh ? 'Start the story' : 'Continue the story'), kbE('i', '', allDone ? 'Episode ' + n + ', from the first chapter' : 'Episode ' + n + ', chapter ' + u + ': ' + CHAPTERS[u - 1].title)); titleTiles();
 }
 
 // ===== THE DIRECTOR =====

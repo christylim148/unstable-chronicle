@@ -251,3 +251,9 @@ Send the preview; then the FlameFrags episodes (41 videos, mace only when he has
 - Practice, pearl catch: `PRCAT`. The lowest light needed the second press after 33 to 67 ms, which no hand can do; now 83 ms or more. The next pearl is ready when you have landed, because thrown in the air everything ends up higher than the light. Test: `catch2.js FILE`.
 - Tests: `vs.js FILE KIT TWX STYLE LEVELS LEVELS N` (one style against all others), `plladder.js KITS` (who comes for somebody who wins everything).
 
+## The simple menu, nicer (changed on 31 Dec)
+- `src/template.html` (`#title`), `src/g8p_title.js`. The six ways to play are buttons with a picture in an inventory slot and one line that says how far you have come (`titleSay`); the rest is small below. The blue button says which chapter comes next.
+- Behind it whoever the story is about stands in the free part of the picture, in every episode (`titleHero`, `titleCam`, used by `updateCamera`). The picture still rests, so the menu costs nothing.
+- The logo lifts black blocks so that every letter can be read. On a phone held sideways logo and start button share a row, so that the episodes show without scrolling.
+- Test: `menusizes.js FILE` (eight screens: nothing cut off, nothing overlapping, every button at least 40 high).
+

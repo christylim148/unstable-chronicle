@@ -191,7 +191,8 @@ function updateCamera(snap) {
   else if (dc) { tx = dc.x; ty = dc.y; }
   else { const h = G.hero || G.players[0]; tx = smAt(h, 'x') + facingS(h) * 60; ty = smAt(h, 'y') + 40; }
   let ts = baseScale() * (C.zoom || 1);
-  if (G.mode === 'menu' && R.W > R.H * 1.15) tx -= R.W * 0.17 / ts;                    // the menu covers the left: keep the scene to the right of it
+  const th = G.mode === 'menu' && titleHero(ts / (C.zoom || 1)); if (th) { ts = th.s; tx = th.x; ty = th.y; }
+  else if (G.mode === 'menu' && R.W > R.H * 1.15) tx -= R.W * 0.17 / ts;                    // the menu covers the left: keep the scene to the right of it
   if (dc) ts = dc.s || Math.max((G.match.total > 1 ? 0.55 : 0.4) * R.dpr, Math.min(ts, R.W / dc.w, R.H / dc.h));
   const k = snap || !C.init ? 1 : smEase(f ? 0.06 : 0.15);
   C.s += (ts - C.s) * (snap || !C.init ? 1 : smEase(0.05)); if (Math.abs(ts - C.s) < 0.0004) C.s = ts; C.init = true;

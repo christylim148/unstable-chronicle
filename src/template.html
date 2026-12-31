@@ -183,8 +183,13 @@ html[data-theme="light"] .panel{border-image:none;border-color:#fff #555 #555 #f
 #title .tmain::-webkit-scrollbar{display:none}
 #logo{image-rendering:pixelated;width:min(620px,100%);height:auto;display:block;flex:0 0 auto}
 #title .what{color:#f3eef8;margin:0;font-size:16.5px;line-height:1.45;max-width:46ch;text-shadow:0 2px 8px #000}
-#title .menu{display:grid;grid-template-columns:repeat(12,1fr);gap:8px;width:min(620px,100%)}#title .menu .btn{min-width:0;padding:0 6px}#title .menu .w5{grid-column:span 5}#title .menu .w4{grid-column:span 4}#title .menu .w3{grid-column:span 3}
-#title .menu .primary{grid-column:1/-1;min-height:54px;font-size:16px}
+#title .menu{display:grid;gap:9px;width:min(620px,100%);flex:none}#title .menu .btn{min-width:0}
+#title #btnContinue{min-height:62px;padding:4px 14px;display:grid;align-content:center;justify-items:center;gap:3px;font-size:18px}#btnContinue b{font-weight:400;overflow-wrap:anywhere}#title .menu #btnContinue{color:#fff;text-shadow:2px 2px 0 rgba(0,0,0,.8)}#btnContinue i{font:500 14px/1.25 var(--txt);color:#fff;text-shadow:none;background:rgba(12,6,20,.56);padding:1px 9px 2px;overflow-wrap:anywhere}
+.mtiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-auto-rows:1fr;gap:9px}#title .mtile{display:flex;align-items:center;justify-content:flex-start;gap:9px;min-height:66px;padding:4px 2px 4px 6px;text-align:left}
+.mslot{flex:none;width:44px;height:44px;display:grid;place-items:center;background:var(--s-slot) center/100% 100%;image-rendering:pixelated}.mslot canvas{width:36px;height:36px;image-rendering:pixelated;display:block;margin:0;transition:transform .16s cubic-bezier(.2,.9,.3,1.5)}.mtile:hover .mslot canvas,.mtile:focus-visible .mslot canvas{transform:translateY(-2px) scale(1.08)}
+.mtx{display:grid;gap:3px;min-width:0}.mtx b{font-weight:400;font-size:16px;line-height:1.1}.mtx i{font:500 13.5px/1.2 var(--txt);color:#f2eff5;text-shadow:1px 1px 0 rgba(0,0,0,.7)}.mtx i:empty{display:none}
+.mlow{display:grid;gap:9px}.mrow{display:flex;gap:9px}.mrow.three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}#title .mrow .btn{flex:1 1 auto;padding:0 4px;white-space:nowrap}
+@media (prefers-reduced-motion:reduce){.mslot canvas{transition:none}}
 #title .spring{flex:1 1 0;min-height:4px}
 .eps{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(250px,28.5%);gap:14px;flex:0 0 auto;overflow-x:auto;overflow-y:hidden;padding:5px 4px 12px;margin:-5px 0 -4px;scroll-snap-type:x proximity;scrollbar-width:thin;scrollbar-color:var(--t1) rgba(0,0,0,.4)}
 .eps .ep{scroll-snap-align:start;scroll-margin-left:4px}
@@ -196,13 +201,15 @@ html[data-theme="light"] .panel{border-image:none;border-color:#fff #555 #555 #f
 .ep.lk{filter:grayscale(1) brightness(.68);cursor:not-allowed}.ep.lk .xp{visibility:hidden}.btn.lk{opacity:.45;cursor:not-allowed}
 .ep .nm{font-size:16px;line-height:1.2;text-shadow:2px 2px 0 #000}.ep .dt{font-size:13px;color:#cfc6d8}.ep .xp{height:10px}
 #title .foot{font-size:12.5px;color:#b9aec5;line-height:1.5;margin:0;text-shadow:0 1px 4px #000}
-@media (max-width:560px){#title .menu .w5,#title .menu .w4,#title .menu .w3{grid-column:span 6}}
+@media (max-height:870px) and (min-width:761px){#title{padding-top:8px;padding-bottom:8px}#title .tmain{gap:8px;padding:0}#logo{width:min(400px,100%)}#title .menu,.mtiles,.mlow,.mrow{gap:7px}#title #btnContinue{min-height:54px}#title .mtile{min-height:54px;padding-top:2px;padding-bottom:2px}}@media (max-height:725px) and (min-width:761px){#title .what{display:none}}@media (max-height:680px) and (min-width:761px){#logo{width:min(360px,100%)}#title .foot{display:none}.ep{min-height:128px}}
+@media (max-width:760px){#logo{width:min(420px,calc(100% - 112px))}#title .what{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden;flex:none}}
+@media (max-width:560px){.mtiles{grid-template-columns:1fr 1fr;gap:8px}#title .mtile{min-height:62px;gap:8px;padding:3px 4px}.mlow{grid-template-columns:1fr 1fr;gap:8px}.mrow,.mrow.three{display:contents}.mlow.odd .sndBtn{grid-column:span 2}#title .mrow .btn{min-height:44px;white-space:normal}.mslot{width:40px;height:40px}}@media (max-width:350px){.mslot{display:none}#title .mtile{padding:3px 8px}}
 .eps .ep:not(.in){--pic:none}
 .ephead{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;flex:0 0 auto}.ephead .lv{font-size:14.5px;color:#d9cfe2;margin-left:8px}#title .ephead .lv{text-shadow:0 1px 4px #000}.panel .ephead{margin:4px 0 10px}.panel .ephead .lv{color:var(--ink2)}
 .nums .btn{min-width:44px;padding:0 6px}
 .epinfo{margin:0 0 14px;font-size:16px;line-height:1.5;color:var(--ink)}.epinfo b{font:16px/1.3 var(--pix);color:var(--ac);display:block}.epinfo p{margin:3px 0 0;max-width:86ch}.epinfo p.i2{color:var(--ink2);font-size:14.5px}.epinfo a,.panel a.yt{color:var(--ac)}
 @media (max-width:760px){.epwrap .epgo{display:none}.eps{grid-auto-flow:row;grid-auto-columns:auto;grid-template-columns:1fr;gap:9px;overflow:visible}.ep{min-height:78px;padding:9px 12px}#title{background:rgba(9,4,13,.72)}#title .spring{display:none}}
-@media (max-height:520px){#title .tmain{gap:8px;padding:0}#logo{width:min(330px,60vw)}#title .what,#title .foot{display:none}#title .menu{width:100%;grid-template-columns:repeat(5,1fr);gap:6px}#title .menu .primary{grid-column:1/-1;min-height:44px}#title .menu .w5,#title .menu .w4,#title .menu .w3{grid-column:span 1}#title .menu .btn{padding:0 2px;font-size:16px}
+@media (max-height:520px){#title .tmain{gap:8px;padding:0}#title .what,#title .foot{display:none}#title{--lw:min(250px,30vw)}#logo{width:var(--lw);margin-top:6px}#title .menu{width:100%;gap:6px;margin-top:calc(-14px - var(--lw)*.1634)}#title #btnContinue{min-height:48px;margin:0 104px 0 calc(var(--lw) + 16px);padding:2px 8px;gap:1px;font-size:16px}#btnContinue i{max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.mtiles{gap:6px}#title .mtile{min-height:50px;padding-top:1px;padding-bottom:1px}.mslot{width:40px;height:40px}.mlow{grid-template-columns:repeat(4,1fr);gap:6px}.mrow,.mrow.three{display:contents}.mlow.odd .sndBtn{grid-column:span 2}#title .mrow .btn{white-space:normal}
   .eps{grid-auto-flow:column;grid-template-columns:none;grid-auto-columns:minmax(190px,30%);gap:8px;overflow-x:auto;overflow-y:hidden}.ep{min-height:92px;padding:7px 9px;gap:4px}.ep .dt{display:none}.ep .nm{font-size:16px}}
 /* chapters: an advancement path and the page of the chosen chapter */
 #chapters .panel{max-width:min(1060px,96vw)}
@@ -536,21 +543,25 @@ window.__noGame=function(){document.documentElement.classList.remove('lib0','pic
   <canvas id="logo" width="620" height="124" role="img" aria-label="Unstable"></canvas>
   <p class="what" id="epWhat"></p>
   <div class="menu">
-    <button class="btn primary" data-act="continue" id="btnContinue">Start the story</button>
-    <button class="btn w3" data-act="chapters">Chapters</button>
-    <button class="btn w3" data-act="duels">Duels</button>
-    <button class="btn w3" data-act="tower">The Tower</button>
-    <button class="btn w3" data-act="friend">Multiplayer</button>
-    <button class="btn w4" data-act="practice">Practice</button>
-    <button class="btn w4" data-act="rush">Boss rush</button>
-    <button class="btn w4" data-act="shop">Shop</button>
-    <button class="btn w5" data-act="books">People and places</button>
-    <button class="btn w4" data-act="how">How to play</button>
-    <button class="btn w3" data-act="settings">Settings</button>
-    <button class="btn w3" data-act="keys">Keybinds</button>
-    <button class="btn w3" data-act="credits">Credits</button>
-    <button class="btn w3 sndBtn" data-act="mute">Sound: on</button>
-    <button class="btn w3" data-act="library" id="ttLib">3D library</button>
+    <button class="btn primary" data-act="continue" id="btnContinue"><b>Start the story</b></button>
+    <div class="mtiles" id="mTiles">
+      <button class="btn mtile" data-act="chapters"><span class="mslot"></span><span class="mtx"><b>Chapters</b><i></i></span></button>
+      <button class="btn mtile" data-act="duels"><span class="mslot"></span><span class="mtx"><b>Duels</b><i></i></span></button>
+      <button class="btn mtile" data-act="tower"><span class="mslot"></span><span class="mtx"><b>The Tower</b><i></i></span></button>
+      <button class="btn mtile" data-act="friend"><span class="mslot"></span><span class="mtx"><b>Multiplayer</b><i></i></span></button>
+      <button class="btn mtile" data-act="rush"><span class="mslot"></span><span class="mtx"><b>Boss rush</b><i></i></span></button>
+      <button class="btn mtile" data-act="practice"><span class="mslot"></span><span class="mtx"><b>Practice</b><i></i></span></button>
+    </div>
+    <div class="mlow" id="mLow"><div class="mrow three">
+      <button class="btn small" data-act="shop">Shop</button>
+      <button class="btn small" data-act="books">People and places</button>
+      <button class="btn small" data-act="how">How to play</button></div><div class="mrow">
+      <button class="btn small" data-act="settings">Settings</button>
+      <button class="btn small" data-act="keys">Keybinds</button>
+      <button class="btn small" data-act="credits">Credits</button>
+      <button class="btn small sndBtn" data-act="mute">Sound: on</button>
+      <button class="btn small" data-act="library" id="ttLib">3D library</button>
+    </div></div>
   </div>
   <div class="spring"></div>
   <div class="ephead" id="epHead" role="group" aria-label="Whose episodes"></div>

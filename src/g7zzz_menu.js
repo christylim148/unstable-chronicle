@@ -293,6 +293,8 @@ function drawLogo() {
   const at = (c, r, d, tex, dark) => { const m = R.map['b:' + tex], X = pad + c * B + d, Y = pad + r * B + d; if (m) g.drawImage(R.atlas, m[0], m[1], m[2], m[3], X, Y, B, B); if (dark) { g.fillStyle = `rgba(6,2,10,${dark})`; g.fillRect(X, Y, B, B); } };
   for (let d = D; d > 0; d -= 2) for (const [c, r, t] of cells) at(c, r, d, t, 0.68);
   for (const [c, r, t] of cells) at(c, r, 0, t, 0);
+  // black blocks would get lost on the dark menu: they are lifted, so that every letter can be read
+  const lum = {}; for (const [c, r, t] of cells) { if (lum[t] == null) { const d = g.getImageData(pad + c * B, pad + r * B, B, B).data; let v = 0; for (let i = 0; i < d.length; i += 64) v += d[i] * .3 + d[i + 1] * .59 + d[i + 2] * .11; lum[t] = v / (d.length / 64); } if (lum[t] < 62) { g.fillStyle = `rgba(226,206,255,${(.34 * (1 - lum[t] / 62) + .08).toFixed(3)})`; g.fillRect(pad + c * B, pad + r * B, B, B); } }
   const has = new Set(cells.map(([c, r]) => c + ',' + r)); for (const [c, r] of cells) { const X = pad + c * B, Y = pad + r * B; g.fillStyle = 'rgba(255,255,255,.34)'; if (!has.has(c + ',' + (r - 1))) g.fillRect(X, Y, B, 4); if (!has.has((c - 1) + ',' + r)) g.fillRect(X, Y, 4, B); g.fillStyle = 'rgba(0,0,0,.3)'; if (!has.has(c + ',' + (r + 1))) g.fillRect(X, Y + B - 4, B, 4); if (!has.has((c + 1) + ',' + r)) g.fillRect(X + B - 4, Y, 4, B); }
 }
 
