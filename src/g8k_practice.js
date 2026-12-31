@@ -99,7 +99,7 @@ function prScene(id, demo) {
   const M = prMove(id), kid = M.kits.includes(PR.kit) ? PR.kit : M.free ? PR.kit || 'spear' : M.kits[0], K = normKit(vsKit(kid).k);
   G.script = null; G.dir = null; G.mode = 'duel'; G.lastKind = 'duel'; G.paused = false; G.players = []; G.proj = []; G.items = []; G.strikes = []; G.bubbles = []; G.webs = []; G.icarts = []; G.floats = []; G.totemPop = null; G.orbitalMsg = ''; G.orbitalCd = 300; G.restockOn = !!M.free && K.boxes > 0; G.orbitalOn = !!M.free && K.orbitals > 0; G.shake = 0; G.flash = 0;
   const h = vsPlayer(VS.me, 0, { a: K, wear: false, dmg: 1 }); h.color = ''; h.nameColor = '#9fd0ff'; G.hero = h; placeFighter(h, XC(PRC - 4)); h.dir = 90; if (M.sword) h.slot = 1;
-  let f; if (M.free) { const L = TWINSTYLES[kid]; f = rkTwin(kid, PRLV.findIndex(q => q[0] === prSave().lv) * 2 + 1, L[Math.floor(rnd() * L.length)].id, PRC + 5, 1, Math.floor(rnd() * 1e6)); f.name = 'ManePear'; f.nameColor = CAST.ManePear.color; }
+  let f; if (M.free) { const L = TWINSTYLES[kid]; f = rkTwin(kid, [-2.6, -.8, .7, 2.6, 6][Math.max(0, PRLV.findIndex(q => q[0] === prSave().lv))], L[Math.floor(rnd() * L.length)].id, PRC + 5, 1, Math.floor(rnd() * 1e6)); f.name = 'ManePear'; f.nameColor = CAST.ManePear.color; }
   else { f = spawn('ManePear', PRC + 4, { team: 1, kit: 'mace', always: true, dir: -1, floorHP: 1 }); f.kbMul = .55; h.floorHP = 1; f.dropApples = false; }
   f.dressKey = 'ManePear'; f.noHelm = false; setGear(f, K.mat); f.wearsDown = false; f.dir = -90;
   const P = { id: M.id, M, kid, K, demo: !!demo, f, n: 0, row: 0, top: 0, ok: 0, pop: 0, best: prBest(M.id), left: M.free ? 0 : M.T * 60, hint: '', hintT: 0, t: 0, pops: [0, 0], bad: 0 };

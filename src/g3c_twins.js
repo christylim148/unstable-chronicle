@@ -1,11 +1,11 @@
 // ===== TWINS: bots for the placement test. They carry exactly what you carry; the only difference is skill =====
 // A twin presses the same keys as you, and the game treats them alike: same armor, hearts, supplies, reach, speed. No walking backwards with the face to
 // the enemy either: who goes back turns around, as you do. What makes one better than another is one number, s: 0 = the lowest tier (LT5), 9 = the highest (HT1),
-// up to 11 for somebody without lapses. It decides how late they see what you do, how well they time it, and how often they think of the right thing at all.
+// up to 11 for somebody without lapses. Below 0, down to -5, are those who are new: they see everything late, swing seldom, and again and again they stop for a breath and leave an opening. It decides how late they see what you do, how well they time it, and how often they think of the right thing at all.
 // What a twin likes to do is their style (TWINSTYLES). What s and style are worth in rating points has been measured, see TWINELO at the end.
 
 // ---------- skill ----------
-const TWS = 11, twLerp = (a, b, q) => a + (b - a) * q;
+const TWS = 11, TWLO = -5, twLerp = (a, b, q) => a + (b - a) * q;
 // a column of values for s = 0, 1, 2 ... : straight lines in between
 const twAt = (A, s) => { s = clamp(s, 0, A.length - 1); const i = Math.min(A.length - 2, Math.floor(s)); return A[i] + (A[i + 1] - A[i]) * (s - i); };
 // a whole number near a fraction: 2.3 is 2, and in three of ten cases 3. That is how steps of the old tiers become a slope
@@ -24,54 +24,57 @@ const TWT = {
   jr:         [0, .02, .05, .1, .16, .25, .35, .48, .62, .8, .88, .95],
   lapse:      [.3, .2, .13, .08, .05, .03, .02, .01, .005, 0, 0, 0],
 };
+// how much a value changes for every step below 0
+const TWZT = { k: -.016, focus: -.014, see: 3.4, reaction: .6, cps: -.2, reachJudge: -.02, early: -.02, wtap: 0, jr: 0, lapse: .045 }, twVal = (k, s) => s >= 0 ? twAt(TWT[k], s) : Math.max(0, TWT[k][0] - TWZT[k] * s);
 const TWX = {};   // for tests: values here win over the ones a style has, or make a new one ({from: style, ...})
 
 // ---------- styles: what somebody likes to do. The first three fields are for the screen ----------
+// tip: how to beat it. hi: what they call out when it starts
 // base: habits of the mace brain (STYLES). fly: how much they like the wings, high: how many blocks up, swat: hit divers out of the air with the sword, orb: orbital strikes, web: cobwebs,
 // eat: eats earlier (+) or later (-), box: likes to restock. For the sword: go: 'rush' | 'edge' | 'wait' | 'dance', jump: crits, pearl: pearls, axe: the axe
 const TWSTY = {
   // sword fighters
-  rusher: { name: 'The bulldozer', say: 'Runs at you and never lets go.', go: 'rush', eat: -.12, web: .4, pearl: .8, axe: 1.6 },
-  spacer: { name: 'The careful one', say: 'Stays just out of reach and hits first.', go: 'edge', web: .4, pearl: .3, axe: 1.6 },
-  jumper: { name: 'The jumper', say: 'Jumps all the time, because hits on the way down hurt more.', go: 'rush', jump: .6, web: .3, pearl: .5, axe: 1.6 },
-  counter: { name: 'The patient one', say: 'Waits until you swing, then hits back.', go: 'wait', web: .3, pearl: .2, axe: 1.6 },
-  dancer: { name: 'The dancer', say: 'Steps in and out, so that you hit thin air.', go: 'dance', web: .4, pearl: .4, axe: 1.6 },
-  eater: { name: 'The marathon runner', say: 'Eats early, stays healthy and wears you down.', go: 'rush', eat: .1, away: 1, web: .5, pearl: .3, axe: 1.6 },
-  spider: { name: 'The spider', say: 'Puts cobwebs under your feet and hits you while you are stuck.', go: 'rush', web: 2, pearl: .3, axe: 1.6 },
-  flanker: { name: 'The pearl thrower', say: 'Is suddenly next to you, with an ender pearl.', go: 'rush', web: .3, pearl: 3, axe: 1.6 },
-  chopper: { name: 'The lumberjack', say: 'Opens every exchange with the axe, then uses the sword.', go: 'rush', jump: .5, pearl: .5, axe: 4 },
+  rusher: { name: 'The bulldozer', say: 'Runs at you and never lets go.', tip: 'Step back and hit first when they run in.', hi: 'Nowhere to run!', go: 'rush', eat: -.12, web: .4, pearl: .8, axe: 1.6 },
+  spacer: { name: 'The careful one', say: 'Stays just out of reach and hits first.', tip: 'Do not chase them. Step in right after they swing.', hi: 'Come and get me.', go: 'edge', web: .4, pearl: .3, axe: 1.6 },
+  jumper: { name: 'The jumper', say: 'Jumps all the time, because hits on the way down hurt more.', tip: 'Hit them on their way up, before they come down.', hi: 'Up we go!', go: 'rush', jump: .6, web: .3, pearl: .5, axe: 1.6 },
+  counter: { name: 'The patient one', say: 'Waits until you swing, then hits back.', tip: 'Do not swing first. Step in, step out, hit when they miss.', hi: 'After you.', go: 'wait', web: .3, pearl: .2, axe: 1.6 },
+  dancer: { name: 'The dancer', say: 'Steps in and out, so that you hit thin air.', tip: 'Swing when they step in, not when they step out.', hi: 'Try to catch me!', go: 'dance', web: .4, pearl: .4, axe: 1.6 },
+  eater: { name: 'The marathon runner', say: 'Eats early, stays healthy and wears you down.', tip: 'Stay close to them. Nobody can eat while being hit.', hi: 'I have all day.', go: 'rush', eat: .1, away: 1, web: .5, pearl: .3, axe: 1.6 },
+  spider: { name: 'The spider', say: 'Puts cobwebs under your feet and hits you while you are stuck.', tip: 'Keep moving. Stuck? One swing cuts the web.', hi: 'Mind the webs.', go: 'rush', web: 2, pearl: .3, axe: 1.6 },
+  flanker: { name: 'The pearl thrower', say: 'Is suddenly next to you, with an ender pearl.', tip: 'When a pearl flies past you, turn around.', hi: 'Look behind you!', go: 'rush', web: .3, pearl: 3, axe: 1.6 },
+  chopper: { name: 'The lumberjack', say: 'Opens every exchange with the axe, then uses the sword.', tip: 'The axe is slow. Hit right after it comes down.', hi: 'Timber!', go: 'rush', jump: .5, pearl: .5, axe: 4 },
   // mace fighters
-  allround: { name: 'The all-rounder', say: 'Can do a bit of everything.', base: 'allround', fly: .6, high: 14, swat: 1, orb: 1, web: .6 },
-  diver: { name: 'The jumper', say: 'Jumps up with wind charges and smashes down on you.', base: 'diver', fly: .3, high: 11, swat: 0.8, orb: .7, web: .4 },
-  catcher: { name: 'The pearl catcher', say: 'Throws a pearl up, appears in the sky and falls on you.', base: 'sky', fly: .3, high: 12, swat: 0.9, orb: .7, web: .4 },
-  lancer: { name: 'The lancer', say: 'Charges at you with the spear, again and again.', base: 'lancer', foc: .3, fly: .2, high: 11, swat: 1, orb: .8, web: .5 },
-  swapper: { name: 'The switcher', say: 'Hits with the sword and switches to the mace in the same moment.', base: 'swapper', foc: .7, fly: .3, high: 11, swat: 1, orb: .7, web: .5 },
-  phantom: { name: 'The ghost', say: 'Hits you, is gone with a pearl, and comes back.', base: 'phantom', fly: .3, high: 12, swat: 0.8, orb: .7, web: .4 },
-  turtle: { name: 'The wall', say: 'Lets you come, dodges and strikes back.', base: 'turtle', fly: .2, high: 11, swat: 1.15, orb: .8, web: .7 },
-  falcon: { name: 'The falcon', say: 'Flies high above you and drops like a stone.', base: 'diver', fly: 2, high: 22, swat: 0.8, orb: .7, web: .4 },
-  swatter: { name: 'The goalkeeper', say: 'Waits below and hits you out of the air.', base: 'turtle', fly: .4, high: 12, swat: 1.35, orb: .7, web: .6 },
-  bomber: { name: 'The bomber', say: 'Calls down orbital strikes whenever you stand still or stay far away.', base: 'allround', fly: .5, high: 14, swat: 1, orb: 3, web: 1 },
-  trapper: { name: 'The spider', say: 'Puts cobwebs under your feet and falls on you while you are stuck.', base: 'diver', fly: .5, high: 13, swat: 1, orb: 1, web: 2.4 },
+  allround: { name: 'The all-rounder', say: 'Can do a bit of everything.', tip: 'Stay calm and take every opening they give you.', hi: 'Good luck!', base: 'allround', fly: .6, high: 14, swat: 1, orb: 1, web: .6 },
+  diver: { name: 'The jumper', say: 'Jumps up with wind charges and smashes down on you.', tip: 'Look up, step aside at the last moment, then hit.', hi: 'Watch the sky!', base: 'diver', fly: .3, high: 11, swat: 0.8, orb: .7, web: .4 },
+  catcher: { name: 'The pearl catcher', say: 'Throws a pearl up, appears in the sky and falls on you.', tip: 'When a pearl goes up, walk away from under it.', hi: 'See you up there.', base: 'sky', fly: .3, high: 12, swat: 0.9, orb: .7, web: .4 },
+  lancer: { name: 'The lancer', say: 'Charges at you with the spear, again and again.', tip: 'Jump when they charge. Right after it they are open.', hi: 'Charge!', base: 'lancer', foc: .3, fly: .2, high: 11, swat: 1, orb: .8, web: .5 },
+  swapper: { name: 'The switcher', say: 'Hits with the sword and switches to the mace in the same moment.', tip: 'After the first hit, get away. The second one is the mace.', hi: 'One, two!', base: 'swapper', foc: .7, fly: .3, high: 11, swat: 1, orb: .7, web: .5 },
+  phantom: { name: 'The ghost', say: 'Hits you, is gone with a pearl, and comes back.', tip: 'When they vanish, do not run after them. Eat and wait.', hi: 'Now you see me...', base: 'phantom', fly: .3, high: 12, swat: 0.8, orb: .7, web: .4 },
+  turtle: { name: 'The wall', say: 'Lets you come, dodges and strikes back.', tip: 'They wait for your mistake. Come from above, not from the front.', hi: 'I can wait.', base: 'turtle', fly: .2, high: 11, swat: 1.15, orb: .8, web: .7 },
+  falcon: { name: 'The falcon', say: 'Flies high above you and drops like a stone.', tip: 'When they fold their wings, run to the side.', hi: 'Higher!', base: 'diver', fly: 2, high: 22, swat: 0.8, orb: .7, web: .4 },
+  swatter: { name: 'The goalkeeper', say: 'Waits below and hits you out of the air.', tip: 'Do not fall straight at them. Come down next to them.', hi: 'Jump, I dare you.', base: 'turtle', fly: .4, high: 12, swat: 1.35, orb: .7, web: .6 },
+  bomber: { name: 'The bomber', say: 'Calls down orbital strikes whenever you stand still or stay far away.', tip: 'Keep moving. A red column on the ground means: get away.', hi: 'Incoming!', base: 'allround', fly: .5, high: 14, swat: 1, orb: 3, web: 1 },
+  trapper: { name: 'The spider', say: 'Puts cobwebs under your feet and falls on you while you are stuck.', tip: 'Cut the web with one swing, then look up.', hi: 'Stay a while.', base: 'diver', fly: .5, high: 13, swat: 1, orb: 1, web: 2.4 },
 };
 const TWKIT = { web: ['rusher', 'spider', 'spacer', 'counter', 'flanker', 'eater'], sword: ['rusher', 'spacer', 'jumper', 'counter', 'dancer', 'eater'], axe: ['chopper', 'rusher', 'spacer', 'counter', 'flanker', 'eater'],
   spear: ['lancer', 'diver', 'catcher', 'swapper', 'phantom', 'turtle'], elytra: ['falcon', 'diver', 'swatter', 'allround', 'turtle'], all: ['allround', 'lancer', 'diver', 'falcon', 'trapper', 'phantom', 'bomber'], skyfall: ['allround', 'lancer', 'diver', 'falcon', 'trapper', 'phantom', 'bomber'] };
-const TWINSTYLES = Object.fromEntries(Object.entries(TWKIT).map(([k, L]) => [k, L.map(id => ({ id, name: TWSTY[id].name, say: TWSTY[id].say }))]));
+const TWINSTYLES = Object.fromEntries(Object.entries(TWKIT).map(([k, L]) => [k, L.map(id => ({ id, name: TWSTY[id].name, say: TWSTY[id].say, tip: TWSTY[id].tip, hi: TWSTY[id].hi }))]));
 
 // ---------- the brain ----------
 // a brain as the other bots have it (so everything that looks at bot.D goes on working), with values between the tiers. The steps in it are drawn again and again, see twMood
 function twinBrain(style, s) {
-  s = clamp(+s || 0, 0, TWS); const X = TWX[style] || {}, S = Object.assign({}, TWSTY[style] || TWSTY[X.from] || TWSTY.allround, X, TWX.all), k = twAt(TWT.k, s), St = STYLES.find(q => q.id === S.base) || STYLES[0];
-  const near = DIFFS[clamp(Math.round(s), 0, 9)], base = Object.assign({ id: near.id, name: near.name, focus: twAt(TWT.focus, s) * twLerp(S.foc || 1, 1, Math.min(1, s / 9)) }, skillParams(k)), D = Object.assign({}, base, { style: St.id, styleName: S.name });
+  s = clamp(+s || 0, TWLO, TWS); const X = TWX[style] || {}, S = Object.assign({}, TWSTY[style] || TWSTY[X.from] || TWSTY.allround, X, TWX.all), k = twVal('k', s), St = STYLES.find(q => q.id === S.base) || STYLES[0];
+  const near = DIFFS[clamp(Math.round(s), 0, 9)], base = Object.assign({ id: near.id, name: near.name, focus: twVal('focus', s) * twLerp(S.foc || 1, 1, clamp(s / 9, 0, 1)) }, skillParams(k)), D = Object.assign({}, base, { style: St.id, styleName: S.name });
   for (const q in St.mul || {}) D[q] = (D[q] || 0) * St.mul[q]; for (const q in St.min || {}) D[q] = Math.max(D[q] || 0, St.min[q] * k); for (const q in St.add || {}) D[q] = (D[q] || 0) + St.add[q];
-  D.apple = clamp(D.apple + (S.eat || 0), .2, .85); D.airLunge = (St.airLunge || 0) * k; D.hitRun = (St.hitRun || 0) * k; for (const q of HABITS) D[q] = (D[q] || 0) * (STYLE_AGGR[St.id] || 1); for (const q of SKILL_KEYS) D[q] = base[q];
+  D.apple = clamp(D.apple + (S.eat || 0), .2, .85) * (1 + Math.min(0, s) * .07); D.airLunge = (St.airLunge || 0) * k; D.hitRun = (St.hitRun || 0) * k; for (const q of HABITS) D[q] = (D[q] || 0) * (STYLE_AGGR[St.id] || 1); for (const q of SKILL_KEYS) D[q] = base[q];
   D.swap = !!St.swap; D.spearOnly = !!St.spearOnly; D.kite = St.kite || 0;
   D.catchDive = Math.max(St.min && St.min.catchDive ? St.min.catchDive * k : 0, .035 * Math.pow(Math.min(k, 1.2), 3) * clamp((s - 1) / 2, 0, 1)) * (STYLE_AGGR[St.id] || 1);
-  const P = {}; for (const q of ['reaction', 'cps', 'reachJudge', 'early', 'wtap', 'jr', 'lapse']) P[q] = twAt(TWT[q], s);
-  const b = mkBrain(D, { tw: { s, q: s / 9, S, P, st: St, see: twAt(TWT.see, s), hist: [], fw: 0, jump: false, click: false, next: 0, tap: null, lapseT: 0, hits: 0, hp: 0, back: 0, dance: 0, still: 0, fall: null, eatCd: 0, smash: 0, hold: 0, seen: null, strikes: new Map() } }); twMood(b); return b;
+  const P = {}; for (const q of ['reaction', 'cps', 'reachJudge', 'early', 'wtap', 'jr', 'lapse']) P[q] = twVal(q, s);
+  const b = mkBrain(D, { tw: { s, z: Math.max(0, -s), rest: 0, work: 40 + randInt(0, 60), q: Math.max(0, s) / 9, S, P, st: St, see: twVal('see', s), hist: [], fw: 0, jump: false, click: false, next: 0, tap: null, lapseT: 0, hits: 0, hp: 0, back: 0, dance: 0, still: 0, fall: null, eatCd: 0, smash: 0, hold: 0, seen: null, strikes: new Map() } }); twMood(b); return b;
 }
 // what the old tiers have in steps: between two of them it is now this one, now that one
 function twMood(br) {
-  const t = br.tw, s = t.s, D = br.D, i = clamp(s / 2, 0, 3); br.moodT = 40; D.stars = [1, 2, 4, 6][Math.min(3, twDie(i))]; D.react = twDie(Math.max(0, 12 * (1 - twAt(TWT.k, s))));
+  const t = br.tw, s = Math.max(0, t.s), D = br.D, i = clamp(s / 2, 0, 3); br.moodT = 40; D.stars = [1, 2, 4, 6][Math.min(3, twDie(i))]; D.react = twDie(Math.max(0, 12 * (1 - twAt(TWT.k, s)) + 2 * t.z));
   D.mobility = rnd() < clamp((s - 4) / 3.5, 0, 1) ? 1 + clamp((s - 7) * .25, 0, .75) : 0; D.punish = !!t.st.punish || rnd() < clamp((s - 4) / 3.5, 0, 1);
 }
 // a fighter with exactly what vsPlayer gives you for this kit, no more and no less
@@ -99,10 +102,16 @@ function twinThink(b) {
   if (--br.moodT <= 0) twMood(br); const o = twSee(b, e), mace = !b.noMace; if (t.eatCd > 0) t.eatCd--;
   // what the kit does not have can never be ready: so nobody plans with it
   if (b.no.includes('lunge')) b.cd.lunge = 9; if (b.no.includes('wind')) b.cd.wind = 9; if (b.noPearls) b.cd.pearl = 9;
-  if (b.restock) return;
+  if (b.restock) return; if (t.z && twRest(b, e, K, t, o)) { twKeys(b, e); return; }
   if (twDanger(b, e, K, t) || twStuck(b, e, K, t) || mace && twFly(b, e, K, t, o) || twStock(b, e, K, t, o)) { twKeys(b, e); return; }
   if (mace) { if (!(twEvade(b, e, K, t) || twDive(b, e, K, t, o))) { botThink(b); const D = br.D; if (rnd() > D.focus) { b.key.use = false; if (!D.mobility) b.key.lunge = false; } twPoke(b, e, b.key, t); } } else twSword(b, e, K, t, o);
   twWeb(b, e, b.key, t, o); twOrbital(b, e, b.key, t, o); twKeys(b, e);
+}
+// new to it: a while of fighting, then a breath. In it he looks, strolls or steps back, and does not hit anybody. The newer, the longer
+function twRest(b, e, K, t, o) {
+  const z = t.z; if (t.rest <= 0) { if (--t.work > 0 || !b.grounded || b.glide || b.webT > 0 || b.bot.dive) return false; t.rest = Math.round(60 * (.16 + .34 * z) * (.7 + .6 * rnd())); t.work = Math.round(60 * (4.2 - .46 * z) * (.7 + .6 * rnd())); t.rw = rnd() < .34 ? 0 : rnd() < .6 ? -1 : 1; b.bot.runT = b.bot.dodgeT = 0; }
+  t.rest--; const s = Math.sign(e.x - b.x) || 1, d = Math.abs(e.x - b.x) / T32; if (b.eat < 0 && b.gaps > 0 && b.health / b.maxH < .45 && chance(.03)) K.eat = true;
+  const w = t.rw < 0 && twRoom(b, -s) > 3 ? -s : t.rw > 0 && d > 4 ? s : 0; if (w && G.tick % 40 < 28) moveDir(w, K); if (w) navigate(b, K); return true;
 }
 // mace fighters on the ground: the sword reaches further and hits faster than a mace without a fall
 function twPoke(b, e, K, t) {
@@ -276,18 +285,22 @@ function twAxe(b, e, K, t, q, d) {
 }
 
 // ---------- what they are worth ----------
-// Measured: thousands of fights between twins with the same things (tools/testkit/measure.js), then the ratings under which the results are the most likely ones (twfit.py).
-// c: the rating for s = 0, 1, ... 11. style: how much more or less a way of fighting is worth. Between 0 and 9 lie 1050 points for every kit, the way from Stone to Unstable; in the usual counting it would be `1 / scale` times as many:
-// a long fight with a sword and twelve apples forgives nothing, so there the better one nearly always wins. wide, sd, far: how clear a fight usually is (plBook in g8n_test.js): somebody who is `wide` points better
-// gets a score of .76 of `amp`, give or take sd between equals and far against somebody much stronger. limit: seconds until the time is up, med: how long a fight usually takes
+// Two scales. TWLAB is the rating that people see: the same for every kit, evenly spread over how well somebody plays (s = -5 ... 11). About 780 is where somebody who plays now and then goes even.
+// TWINELO holds how much that really is in a fight, measured with thousands of fights between twins with the same things (tools/testkit/measure.js, twfit.py), in the usual counting (400 more: ten of eleven won).
+// e: for s = -5 ... 11. style: how much more or less a way of fighting is worth. wide, amp, sd, far: how clear a fight usually is (plBook in g8n_test.js): somebody who is `wide` better gets a score of .76 of `amp`,
+// give or take sd between equals and far against somebody much stronger. limit: seconds until the time is up, med: how long a fight usually takes
+const TWLAB = [300, 400, 500, 595, 690, 780, 880, 980, 1070, 1150, 1225, 1295, 1365, 1435, 1500, 1550, 1590];
 const TWINELO = {
-  web: { c: [450, 610, 768, 916, 1050, 1175, 1287, 1382, 1453, 1501, 1536, 1564], style: { counter: -13, eater: -14, flanker: 32, rusher: 17, spacer: -9, spider: -12 }, scale: 0.195, wide: 105, amp: 0.97, sd: 0.61, far: 0.22, limit: 130, med: 87 },
-  spear: { c: [450, 695, 914, 1064, 1142, 1209, 1295, 1387, 1451, 1503, 1540, 1540], style: { catcher: 8, diver: -44, lancer: 60, phantom: -50, swapper: 7, turtle: 19 }, scale: 0.704, wide: 282, amp: 0.87, sd: 0.68, far: 0.37, limit: 90, med: 34 },
-  elytra: { c: [450, 688, 887, 1018, 1107, 1185, 1271, 1337, 1435, 1503, 1542, 1589], style: { allround: 35, diver: -72, falcon: 15, swatter: 50, turtle: -29 }, scale: 0.658, wide: 224, amp: 0.79, sd: 0.72, far: 0.41, limit: 90, med: 30 },
-  sword: { c: [450, 603, 752, 894, 1029, 1157, 1276, 1378, 1458, 1501, 1516, 1518], style: { counter: -1, dancer: 11, eater: 0, jumper: -21, rusher: 6, spacer: 4 }, scale: 0.163, wide: 75, amp: 0.96, sd: 0.61, far: 0.2, limit: 130, med: 88 },
-  axe: { c: [450, 628, 793, 934, 1058, 1179, 1289, 1384, 1459, 1501, 1533, 1538], style: { chopper: 52, counter: -29, eater: -17, flanker: 30, rusher: -6, spacer: -31 }, scale: 0.333, wide: 167, amp: 1.0, sd: 0.65, far: 0.26, limit: 100, med: 46 },
-  all: { c: [450, 670, 867, 999, 1095, 1191, 1270, 1353, 1446, 1502, 1530, 1562], style: { allround: 14, bomber: 28, diver: -67, falcon: 9, lancer: 74, phantom: -31, trapper: -27 }, scale: 0.547, wide: 208, amp: 0.91, sd: 0.74, far: 0.38, limit: 120, med: 116 },
-  skyfall: { c: [450, 675, 859, 985, 1064, 1150, 1233, 1318, 1419, 1502, 1561, 1594], style: { allround: 31, bomber: 32, diver: -64, falcon: -29, lancer: 91, phantom: -25, trapper: -35 }, scale: 0.494, wide: 218, amp: 0.99, sd: 0.71, far: 0.32, limit: 120, med: 120 } };
-const twinElo = (kit, s, style) => twAt(TWINELO[kit].c, s) + (TWINELO[kit].style[style] || 0);
+  web: { e: [-355, -308, -283, -244, -198, 0, 428, 918, 1449, 1968, 2468, 2931, 3339, 3641, 3848, 3968, 4025], style: { counter: -35, eater: 45, flanker: 51, rusher: -22, spacer: -11, spider: -29 }, wide: 560, amp: 0.99, sd: 0.52, far: 0.22, limit: 75, med: 75 },
+  spear: { e: [-920, -762, -636, -480, -283, 0, 359, 672, 894, 1051, 1161, 1331, 1496, 1662, 1801, 1887, 1948], style: { catcher: 14, diver: -82, lancer: 93, phantom: -60, swapper: -16, turtle: 52 }, wide: 420, amp: 0.89, sd: 0.66, far: 0.35, limit: 75, med: 41 },
+  elytra: { e: [-606, -535, -436, -328, -207, 0, 339, 634, 819, 949, 1072, 1179, 1290, 1400, 1508, 1593, 1648], style: { allround: 22, diver: -106, falcon: 62, swatter: 43, turtle: -20 }, wide: 440, amp: 0.96, sd: 0.7, far: 0.34, limit: 75, med: 35 },
+  sword: { e: [-507, -438, -364, -313, -243, 0, 496, 1089, 1693, 2293, 2880, 3441, 3925, 4278, 4448, 4562, 4629], style: { counter: 15, dancer: -10, eater: 55, jumper: -14, rusher: -54, spacer: 8 }, wide: 560, amp: 1.0, sd: 0.52, far: 0.2, limit: 75, med: 75 },
+  axe: { e: [-961, -884, -714, -512, -291, 0, 464, 922, 1290, 1614, 1925, 2268, 2606, 2888, 3046, 3110, 3158], style: { chopper: 242, counter: -90, eater: -43, flanker: 4, rusher: -25, spacer: -88 }, wide: 440, amp: 0.97, sd: 0.66, far: 0.29, limit: 75, med: 48 },
+  all: { e: [-765, -600, -470, -352, -224, 0, 333, 592, 773, 935, 1048, 1184, 1325, 1403, 1501, 1540, 1570], style: { allround: 10, bomber: -5, diver: -71, falcon: 31, lancer: 117, phantom: -41, trapper: -42 }, wide: 440, amp: 1.0, sd: 0.7, far: 0.33, limit: 75, med: 75 },
+  skyfall: { e: [-625, -549, -479, -369, -214, 0, 335, 622, 809, 930, 1093, 1232, 1351, 1459, 1579, 1702, 1778], style: { allround: 4, bomber: 8, diver: -71, falcon: 1, lancer: 118, phantom: -58, trapper: -2 }, wide: 440, amp: 1.0, sd: 0.7, far: 0.33, limit: 75, med: 75 } };
+// straight lines through both, and straight on beyond the ends
+const twLine = (X, Y, x) => { let i = 1; while (i < X.length - 1 && x > X[i]) i++; return Y[i - 1] + (Y[i] - Y[i - 1]) * (x - X[i - 1]) / (X[i] - X[i - 1]); };
+const twReal = (kit, lab) => twLine(TWLAB, TWINELO[kit].e, lab), twShown = (kit, real) => twLine(TWINELO[kit].e, TWLAB, real);   // rating -> strength with this kit, and back
+const twinElo = (kit, s, style) => twShown(kit, twAt(TWINELO[kit].e, s - TWLO) + (TWINELO[kit].style[style] || 0));
 // the other way round: how good must somebody be to be worth so much?
-function twinSkill(kit, elo, style) { let a = 0, b = TWS; for (let i = 0; i < 24; i++) { const m = (a + b) / 2; if (twinElo(kit, m, style) < elo) a = m; else b = m; } return (a + b) / 2; }
+function twinSkill(kit, lab, style) { let a = TWLO, b = TWS; for (let i = 0; i < 24; i++) { const m = (a + b) / 2; if (twinElo(kit, m, style) < lab) a = m; else b = m; } return (a + b) / 2; }

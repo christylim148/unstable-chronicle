@@ -5,7 +5,7 @@ async function open(n, file) {
   for (let i = 0; i < n; i++) {
     const p = await b.newPage({ viewport: { width: 320, height: 180 } }); p.on('pageerror', e => { if (errs.length < 6) { errs.push(e.stack.slice(0, 500)); console.log('ERR', e.stack.slice(0, 500)); } });
     if (process.env.DICE) await p.addInitScript(() => { let a = 1; window.__dice = s => { a = s | 0; }; Math.random = () => { a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; });
-    await p.goto('file://' + (file || '/home/user/cal/t/final.html')); await p.waitForFunction(() => window.__G && __G.mode === 'menu', null, { timeout: 60000 });
+    await p.goto('file://' + (file || (process.env.F || '/tmp/m/g.html'))); await p.waitForFunction(() => window.__G && __G.mode === 'menu', null, { timeout: 60000 });
     await p.evaluate(() => {
       const G = __G, T = __T; G.noDraw = true; T.SFX.muted = true; G.settings.dmgNumbers = false; G.settings.mute = true; for (const k of ['pTotem', 'pHit', 'pWind', 'pBreak', 'pRain']) G.settings[k] = 'off'; window.requestAnimationFrame = () => 0;
       window.twFight = (kit, A, B, o) => {   // A, B = [s, style]; o: {seed, swap, limit, log}

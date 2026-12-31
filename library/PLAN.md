@@ -217,3 +217,11 @@ Send the preview; then the FlameFrags episodes (41 videos, mace only when he has
 - Between two of the 60 steps a second everything is drawn in between (`SM`): particles, damage numbers, swings, rain, clouds, the camera (by time, not by picture) and the slow motion after a great hit. So 144 pictures a second look like 144.
 - Settings, Sound & Display, Graphics: Normal or High. High is motion blur for what is really fast (`smTrail`, `smBlur`, `smSwing`, `smProj`, `smBit`): faint copies along the way it came, the thing itself stays sharp. Running does not blur. Normal is the default.
 - Tests: `samepic.js OLD NEW K OF`, `zoomcmp.js`, `dprof.js`, `dstart.js FILE`, `dfight.js FILE`, `hz.js FILE HZ`, `blurshot.js OUT`, `gfxset.js OUT W H [touch]`.
+
+## The skill test, easier and more alive (changed on 31 Dec)
+- Feedback of a real player: even the first round was too hard. A made-up casual person (`twcasual.js`) shows why: against the weakest bot of then he goes even, against the next level he wins hardly ever, and the test began above that.
+- New levels below 0, down to -5 (`TWLO`, `TWZT`, `twRest` in `src/g3c_twins.js`): they see everything later and again and again stop for a breath.
+- Two scales: `TWLAB` is the rating people see, the same for every kit and evenly spread over how well somebody plays (about 780: plays now and then). `TWINELO` is what that is worth in a fight, measured with 19 000 fights of 75 seconds (`measure.js`, `twfit.py`, `twconst.py`). Ratings from before are moved to the new scale once (`skMove`, `normRanked` v 2).
+- The test climbs: `PLSTART` below the first guess, steps `PLUP`, down `PLDOWN`. A casual person wins about five of seven, bots of a known level are found within about 90 points.
+- Every way of fighting has a tip (`tip`) and a line to say (`hi`). After a fight: what was special about it (`plWord`), and the rank moves (`plMove`).
+- The run against bots starts at -3.4 and takes small steps where most people are (`RKSTEPS`). The free fight in practice has easier levels, too.
