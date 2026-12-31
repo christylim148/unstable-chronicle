@@ -225,3 +225,11 @@ Send the preview; then the FlameFrags episodes (41 videos, mace only when he has
 - The test climbs: `PLSTART` below the first guess, steps `PLUP`, down `PLDOWN`. A casual person wins about five of seven, bots of a known level are found within about 90 points.
 - Every way of fighting has a tip (`tip`) and a line to say (`hi`). After a fight: what was special about it (`plWord`), and the rank moves (`plMove`).
 - The run against bots starts at -3.4 and takes small steps where most people are (`RKSTEPS`). The free fight in practice has easier levels, too.
+
+## Falling momentum and faster fireworks (added on 31 Dec)
+- Real Minecraft: a hit does not reset the fall height of a smash (Minecraft Wiki, Mace), and others are seen a moment late, so somebody falling fast gets his hit in first. Here nobody is late, and a sword reached 4.6 blocks up while the mace reached 3 down.
+- `CFG.fall` in `src/g1_core.js`, `fmMace`, `fmSword`, `fmFrom`, `fmHit` in `src/g2_combat.js`: the faster somebody falls, the further their mace reaches (3 to 5 blocks) and the less far swords and axes reach up at them (4.6 to about 2.9). The height stays when they are hit. Low jumps are still punished.
+- In the story only the one you steer has it (`fmHas`), so the levels do not get harder. Everywhere else it is the same for both.
+- Good bots know it: `twEvade` steps aside when somebody comes down from high up. `TWINELO` has been measured again.
+- Fireworks: `CFG.glide.aimRocket` 14.5 (was 12), `rocket` 15.5 (was 13).
+- Tests: `drop.js N` (who hits first), `rocket.js FILE`.

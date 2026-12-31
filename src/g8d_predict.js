@@ -132,7 +132,7 @@ function vsCleanKeys(L) {
 }
 // what the host says: could it be true? 20 % slack on every limit
 const VSL = {};
-function vsLimits() { const C = CFG, fall = Math.max(C.maxFall, C.mace.bounce, Math.sqrt(2 * C.gravity * C.wind.maxBlocks * T32), C.kb.y * C.kb.burstY); VSL.x = (Math.max(C.glide.max, C.moveSpeed * 1.4 + C.lunge.air + C.kb.x * C.kb.burstX)) * 1.2; VSL.y = Math.max(fall, C.glide.max) * 1.2; VSL.reach = Math.max(C.mace.airRange, C.swap.reach, C.spear.reach, 3 * T32) * 1.2 + C.halfW * 2 + 24; }
+function vsLimits() { const C = CFG, fall = Math.max(C.maxFall, C.mace.bounce, Math.sqrt(2 * C.gravity * C.wind.maxBlocks * T32), C.kb.y * C.kb.burstY); VSL.x = (Math.max(C.glide.max, C.glide.rocket, C.moveSpeed * 1.4 + C.lunge.air + C.kb.x * C.kb.burstX)) * 1.2; VSL.y = Math.max(fall, C.glide.max) * 1.2; VSL.reach = Math.max(C.mace.airRange + C.fall.maceMax, C.swap.reach, C.spear.reach, 3 * T32) * 1.2 + C.halfW * 2 + 24; }
 const VSC9 = { f: null, tp: -99, t0: 0, w0: 0, hits: [], near: [] };
 function vsCheckReset() { Object.assign(VSC9, { f: null, tp: -99, t0: 0, hits: [], near: [] }); }
 function vsCheckFrame(m) {

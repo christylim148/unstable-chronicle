@@ -61,7 +61,7 @@ const SwordAddon = {
     let best = null, bd = MCSword.reach * this.C.blockPx;
     for (const t of list) {
       if (t === a || !A.alive(t) || (A.x(t) - A.x(a)) * A.facing(a) < -this.C.halfW * 0.6) continue;
-      const d = this.reachTo(a, A.x(a), A.y(a), A.x(t), A.y(t)); if (d <= bd) { bd = d; best = t; }
+      const d = this.reachTo(a, A.x(a), A.y(a), A.x(t), A.y(t)) + (A.late ? A.late(a, t) : 0); if (d <= bd) { bd = d; best = t; }
     }
     return best;
   },
@@ -73,7 +73,7 @@ const SwordAddon = {
     s.lastHurt = hearts; s.cdT = this.immuneTicks && this.immuneTicks() ? 10 * this.C.k + this.immuneTicks() : 20 * this.C.k;
     return { hearts, fresh: true };
   },
-  // an attack click. A: x y vx vy setV grounded facing alive slow? hurt(v, hearts, a, info)
+  // an attack click. A: x y vx vy setV grounded facing alive slow? late? (so much further away does a target count) hurt(v, hearts, a, info)
   attack(a, targets, A) {
     const C = this.C, s = a.sw || this.init(a), sy = C.yUp ? 1 : -1;
     s.atkT = 0;

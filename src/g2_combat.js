@@ -17,7 +17,7 @@ function hurt(v, hearts, attacker, o) {
   const over = v.invuln > 0 && v.invHit && o.smash && G.mode === 'duel';   // a smash goes through the short protection a smaller hit has left behind (never through a totem's)
   if (VS.sim) {   // the guest foresees his own hit: what it looks and feels like, and that it throws the other one back
     if (!attacker || v.invuln > 0 && !o.pierce && !over) return false; if (v.shield && v.shield.up && !o.stun && !(o.pierce && !o.crit) && (attacker.x - v.x) * facingS(v) >= -8) return false; if (o.sound !== 'none') SFX.play(o.sound || 'hit', { x: v.x, vol: 0.8 }); SFX.play('hurt', { x: v.x, vol: 0.5 }); if (G.settings.dmgNumbers) addFloat(v.x, v.y + 44, Math.round(hearts * attacker.dmgDealt * 10) / 10, o.crit);
-    if (!o.noIframes) { v.invuln = hitIv(); v.invHit = true; } v.struck = true; if (o.dir) { v.kvx = o.dir * CFG.kb.x * (o.burst ? CFG.kb.burstX : 1) * (o.kb || 1); v.vy = CFG.kb.y * (o.burst ? CFG.kb.burstY : 1) * (o.kb || 1); v.grounded = false; v.fallH = v.y; } return true;
+    if (!o.noIframes) { v.invuln = hitIv(); v.invHit = true; } v.struck = true; if (o.dir) { v.kvx = o.dir * CFG.kb.x * (o.burst ? CFG.kb.burstX : 1) * (o.kb || 1); v.vy = CFG.kb.y * (o.burst ? CFG.kb.burstY : 1) * (o.kb || 1); v.grounded = false; fmHit(v); } return true;
   }
   if (v.invuln > 0 && !o.pierce && !over) return false;
   if (v.shield && shieldBlocks(v, attacker, o)) return false;
@@ -37,7 +37,7 @@ function hurt(v, hearts, attacker, o) {
     v.vy = CFG.kb.y * (o.burst ? CFG.kb.burstY : 1) * (o.kb || 1); v.grounded = false;
     if (v.glide) stopGlide(v);
     if (v.human) v.hitFlash = 12;
-    v.fallH = v.y;
+    fmHit(v);
   }
   if (v.wearsDown) wearArmor(v, o.wear || 1);
   if (o.sound !== 'none') SFX.play(o.sound || 'hit', { x: v.x, vol: 0.8 }); SFX.play('hurt', { x: v.x, vol: 0.5 });
@@ -221,9 +221,14 @@ function maceDamage(p, charge, v) {
   const raw = (CFG.mace.raw + (smash ? smashBonus(fb) : 0)) * charge;
   return { hearts: Math.round(armorHearts(raw, v) * 10) / 10, smash, fb, raw };
 }
+// falling momentum (CFG.fall). In the story only the one you steer has it: the enemies there were made for the fight without it
+const fmHas = p => G.mode !== 'play' || p.human, fmFast = p => p.grounded || p.glide || !fmHas(p) ? 0 : Math.max(0, -p.vy - CFG.fall.from);
+const fmMace = p => Math.min(CFG.fall.maceMax, fmFast(p) * CFG.fall.mace), fmSword = p => Math.min(CFG.fall.swordMax, fmFast(p) * CFG.fall.sword);
+const fmFrom = (a, t) => t.y > a.y + 40 ? fmSword(t) : 0;   // so much less does a reach at him, who comes down on him
+function fmHit(p) { if (!fmHas(p)) p.fallH = p.y; }         // hit in the air: the height for the smash stays, as in Minecraft
 function maceReach(a, v, borrow) {
   if (!v || !v.alive || v.gone) return false;
-  const air = !a.grounded || a.landGrace > 0, r = borrow ? CFG.swap.reach : air ? CFG.mace.airRange : CFG.mace.range;
+  const air = !a.grounded || a.landGrace > 0, r = Math.max(borrow ? CFG.swap.reach : 0, air ? CFG.mace.airRange + (a.y > v.y ? fmMace(a) : 0) : CFG.mace.range);
   const dx = v.x - a.x, dy = v.y - a.y;
   if (!air && (facingS(a) > 0 ? dx < -8 : dx > 8)) return false;
   return dx * dx + dy * dy <= r * r;
@@ -559,10 +564,10 @@ SwordAddon.setup({ tps: CFG.TPS, blockPx: T32, eye: 23, halfW: CFG.halfW, halfH:
 // the engine, as the addon's accessor
 const SW_A = {
   x: p => p.x, y: p => p.y, vx: p => p.kvx, vy: p => p.vy,
-  setV(p, vx, vy) { p.kvx = vx * (p.kbMul || 1) * edgeKb(p, vx); p.vy = vy; if (vy > 0) { p.grounded = false; p.swAir = 26; } p.fallH = p.y; if (p.glide && vy > 0) stopGlide(p); },
+  setV(p, vx, vy) { p.kvx = vx * (p.kbMul || 1) * edgeKb(p, vx); p.vy = vy; if (vy > 0) { p.grounded = false; p.swAir = 26; } fmHit(p); if (p.glide && vy > 0) stopGlide(p); },
   grounded: p => p.grounded, facing: p => facingS(p),
   alive: p => p.alive && !p.gone && !p.npc && !p.captured,
-  slow(p) { p.lvx *= 0.6; },
+  slow(p) { p.lvx *= 0.6; }, late: (a, t) => fmFrom(a, t),
   hurt(v, hearts, a, info) {
     if (info.fresh) { if (v.glide) stopGlide(v); return hurt(v, hearts, a, { crit: info.crit, sound: 'none', wear: 0.75 }); }
     // inside the damage cooldown: only the extra over the last hit, no knockback, no new cooldown

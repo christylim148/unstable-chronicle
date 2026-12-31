@@ -15,7 +15,7 @@ function axeSwing(p) {
   if (p.glide) stopGlide(p); const ch = maceCharge(p); if (ch < 0.35) return;
   p.cd.mace = CFG.mace.cd; p.swing = 18; p.swingSmash = false; let any = false;
   for (const t of enemiesOf(p)) {
-    const dx = t.x - p.x, dy = t.y - p.y; if (dx * facingS(p) < -8 || dx * dx + dy * dy > AXE.reach * AXE.reach) continue;
+    const dx = t.x - p.x, dy = t.y - p.y, far = AXE.reach - fmFrom(p, t); if (dx * facingS(p) < -8 || dx * dx + dy * dy > far * far) continue;
     const crit = !p.grounded && p.vy < 0, h = Math.round(armorHearts(AXE.raw * ch * (crit ? 1.35 : 1), t) * 10) / 10;
     if (!hurt(t, h, p, { dir: Math.sign(dx) || facingS(p), crit, wear: 1.4, stun: ch > 0.7, kb: 0.62, sound: 'atk_strong' })) continue;
     any = true; fxHit(t, crit); shake(2.6);

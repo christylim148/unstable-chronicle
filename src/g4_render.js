@@ -454,7 +454,7 @@ function drawPlayer(p, alpha) {
     if (it === 'mace' && ch < 1) { g.fillStyle = 'rgba(0,0,0,.5)'; g.fillRect(SX(x) - 14 * s, sy - 8 * s, 28 * s, 4 * s); g.fillStyle = ch >= CFG.mace.burstCharge ? '#ffe066' : ch >= CFG.mace.minCharge ? '#bbb' : '#e05a4a'; g.fillRect(SX(x) - 14 * s, sy - 8 * s, 28 * s * ch, 4 * s); }
     if (G.settings.smashPreview && it === 'mace' && !p.axe && !p.grounded && p.vy < 0 && !p.glide) {
       const md = maceDamage(p, ch, null), t = p.slowFall > 0 ? 'SLOW FALLING' : md.smash ? 'SMASH ' + md.hearts.toFixed(1) : '';
-      if (t) { g.font = hudFont(12 * s); g.textAlign = 'center'; g.fillStyle = 'rgba(0,0,0,.6)'; g.fillText(t, SX(x) + s, sy - 14 * s + s); g.fillStyle = p.slowFall > 0 ? '#f3cfb9' : '#ffd23f'; g.fillText(t, SX(x), sy - 14 * s); }
+      if (t) { g.font = hudFont(12 * s); g.textAlign = 'center'; g.fillStyle = 'rgba(0,0,0,.6)'; g.fillText(t, SX(x) + s, sy - 14 * s + s); g.fillStyle = p.slowFall > 0 ? '#f3cfb9' : fmMace(p) >= CFG.fall.maceMax ? '#ff9a3c' : '#ffd23f'; g.fillText(t, SX(x), sy - 14 * s); }
     }
   });
 }

@@ -12,6 +12,9 @@ const CFG = {
   iframes: 30,
   kb: { x: 8, y: 9, decay: 0.9, burstX: 1.8, burstY: 1.6 },
   mace: { raw: 6, cd: 48, minCharge: 0.2, burstCharge: 0.75, range: 32 * 1.35, airRange: 32 * 3, minFall: 1.5, bounce: 17.5 },
+  // Falling momentum. In Minecraft you see others a moment late, so somebody who comes down fast is closer than he looks: he gets his hit in, and a hit does not take his fall away.
+  // Here nobody is late, so it is a rule: for every step of speed beyond `from` the mace of the falling one reaches `mace` further (at most maceMax), and swords and axes from below reach `sword` less far (at most swordMax)
+  fall: { from: 2, mace: 5, maceMax: 64, sword: 7, swordMax: 56 },
   armor: { points: 20, tough: 12, epf: 8 },   // full netherite, Protection IV
   spear: { reach: 32 * 2.5, mult: 0.2, maxHP: 10, active: 24 },
   swap: { grace: 30, resetCd: 60, reach: 32 * 4 },
@@ -24,7 +27,7 @@ const CFG = {
   totem: { health: 0.5, abs: 4, invuln: 40 },
   sep: { push: 0.5, gap: 1 },
   // story additions
-  glide: { fall: 2.3, drag: 0.012, speed: 7.2, lift: 0.08, rocket: 13, rocketT: 42, pull: 0.14, climb: 0.1, max: 15, aimRocket: 12, sink: 0.9 },
+  glide: { fall: 2.3, drag: 0.012, speed: 7.2, lift: 0.08, rocket: 15.5, rocketT: 42, pull: 0.14, climb: 0.1, max: 16.5, aimRocket: 14.5, sink: 0.9 },
   slowFall: { grav: 0.1, maxFall: 2.2 },
   food: { max: 20, regenMin: 18, starveEvery: 240 },
   sword: { raw: 8, cd: 38, range: 32 * 1.6 },

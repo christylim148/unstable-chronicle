@@ -14,7 +14,7 @@ for k in ['web','spear','elytra','sword','axe','all','skyfall']:
 L[-1]=L[-1][:-1]+' };'
 L+=['// straight lines through both, and straight on beyond the ends',
 'const twLine = (X, Y, x) => { let i = 1; while (i < X.length - 1 && x > X[i]) i++; return Y[i - 1] + (Y[i] - Y[i - 1]) * (x - X[i - 1]) / (X[i] - X[i - 1]); };',
-'const twReal = (kit, lab) => twLine(TWLAB, TWINELO[kit].e, lab), twShown = (kit, real) => twLine(TWINELO[kit].e, TWLAB, real);   // rating -> strength with this kit, and back',
+'const twReal = (kit, lab) => twLine(TWLAB, TWINELO[kit].e, lab), twShown = (kit, real) => clamp(twLine(TWINELO[kit].e, TWLAB, real), 150, 1700);   // rating -> strength with this kit, and back',
 'const twinElo = (kit, s, style) => twShown(kit, twAt(TWINELO[kit].e, s - TWLO) + (TWINELO[kit].style[style] || 0));',
 '// the other way round: how good must somebody be to be worth so much?',
 'function twinSkill(kit, lab, style) { let a = TWLO, b = TWS; for (let i = 0; i < 24; i++) { const m = (a + b) / 2; if (twinElo(kit, m, style) < lab) a = m; else b = m; } return (a + b) / 2; }','']

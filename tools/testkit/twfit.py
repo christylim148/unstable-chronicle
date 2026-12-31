@@ -32,7 +32,9 @@ for kit, L in R.items():
     r, a, b = best; res = gg - a * np.tanh(dd / b); sd0 = np.sqrt((res[np.abs(dd) < 120] ** 2).mean()); far = np.sqrt((res[np.abs(dd) > 350] ** 2).mean()) if (np.abs(dd) > 350).sum() > 50 else sd0 * .7
     k = 740 / C[14]; T = [q[8] for q in L]
     OUT[kit] = dict(c=[int(round(760 + k * v)) for v in np.maximum.accumulate(C + (np.arange(N) - 5) * .5)], style={y: int(round(k * v * 100)) for y, v in zip(st, p[N:])}, scale=round(k, 3), wide=int(round(b * k)), amp=round(float(a), 2), sd=round(float(sd0), 2), far=round(float(far), 2), med=int(np.median(T)), p90=int(np.percentile(T, 90)))
-    M = np.maximum.accumulate(C + (np.arange(N) - 5) * 8); RAW[kit] = dict(e=[int(round(v)) for v in M], style={y: int(round(v * 100)) for y, v in zip(st, p[N:])}, wide=int(round(b)), amp=round(float(a), 2), sd=round(float(sd0), 2), far=round(float(far), 2), med=int(np.median([q[8] for q in L])))
+    M = C.copy()
+    for i in range(1, N): M[i] = max(M[i], M[i - 1] + 40)   # every level is worth something, even where the fights hardly tell them apart
+    M -= M[5]; RAW[kit] = dict(e=[int(round(v)) for v in M], style={y: int(round(v * 100)) for y, v in zip(st, p[N:])}, wide=int(round(b)), amp=round(float(a), 2), sd=round(float(sd0), 2), far=round(float(far), 2), med=int(np.median([q[8] for q in L])))
     print(kit, 'fights', n, 'held-out loss %.3f' % acc, 'curve', [int(v) for v in C], 'styles', {k: int(v * 100) for k, v in zip(st, p[N:])}, '| score = %.2f*tanh(d/%d) sd %.2f near, %.2f far' % (a, b, sd0, far), '| one fight: +-%d (only won/lost: +-%d)' % (sd0 / (a / b), 1 / (Q * .5)), '| seconds', int(np.median([q[8] for q in L])), int(np.percentile([q[8] for q in L], 90)), 'time up %d%%' % (100 * np.mean([q[9] for q in L])), 'worst step %d' % int(np.diff(C).min()))
 
 json.dump(RAW, open('/tmp/m/raw.json', 'w'))
