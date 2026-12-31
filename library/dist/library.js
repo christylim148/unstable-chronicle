@@ -4667,6 +4667,8 @@ body.lib .ov input[type=range]::-moz-range-thumb{width:16px;height:16px;border-r
 body.lib .tabs{gap:8px;margin-bottom:20px}
 /* the kit book lies straight on the blurred room, not on a sheet of its own */
 body.lib .panel.kbwin,html[data-theme="light"] body.lib .panel.kbwin{background:none;box-shadow:none;border-radius:0;padding:0;overflow:visible;color:#2b1a12}
+/* its pages are light in every theme, so what is written on them stays dark */
+body.lib .kbwin .kbook{--lp-paper:#f5eee1;--lp-paper2:#ece2d0;--lp-ink:#211914;--lp-soft:#62574c;--lp-hair:#d3c6af;--lp-line:#8d7e6b;--lp-ac:#5d3a1f;--lp-ac-soft:rgba(93,58,31,.1);--lp-bad:#8f2a1c;--lp-onac:#fbf4e6;--lp-acd:#4c2e17;--lp-press:rgba(93,58,31,.18);--lp-off:#94887a;--lp-good:#2c5a2e;--lp-gold:#7a5410;--ink:var(--lp-ink);--ink2:var(--lp-soft);--pbg:var(--lp-paper);--pbg2:var(--lp-paper2);--slot:var(--lp-paper2);--line:var(--lp-hair);--good:var(--lp-good);--bad:var(--lp-bad);--gold:var(--lp-gold);--btnink:var(--lp-ink);--ac:var(--lp-ac);color:#2b1a12}
 body.lib .kbwin .btn:not(.primary){background:var(--lp-paper)}body.lib .kbwin .btn:not(.primary):hover:not([disabled]),body.lib .kbwin .btn:not(.primary):focus-visible{background:var(--lp-paper2)}
 body.lib .kb{gap:4px 18px}body.lib .kb>span{font-size:17px;line-height:1.4}body.lib .kb .k{min-width:132px}body.lib .kb .k.wait{border:1.5px solid var(--lp-ac);background:var(--lp-ac-soft);color:var(--lp-ac)}
 /* duels */
