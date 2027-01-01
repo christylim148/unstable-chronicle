@@ -25,7 +25,7 @@ async function libStart() {
 }
 function libOff() { if (!LIB.on) return; libHide(); LIB.ok = false; enterMenu(); openOverlay('title', true); }   // too slow for this device: the plain menu
 function libHide() { LIB.on = false; document.body.classList.remove('lib'); closeAllOverlays(); LIB.lib.hide(); }
-function libShow(at) { closeAllOverlays(); dlgClose(); LIB.on = true; document.body.classList.add('lib'); enterMenu(); LIB.lib.show(at); }
+function libShow(at) { closeAllOverlays(); dlgClose(); LIB.on = true; document.body.classList.add('lib'); enterMenu(); LIB.lib.show(at); appFirst(); }
 // is this a place where the library stands in for an old menu page?
 function libTakes(id) {
   if (LIB.on) { if (id === 'title') { closeAllOverlays(); if (LIB.ok) LIB.lib.refresh(); return true; } return false; }

@@ -74,7 +74,7 @@ function drawHUD() {
   const x = pad + Math.round(4 * R.dpr);
   g.textBaseline = 'alphabetic';
   // cutscenes: the HUD slides out and two black bars slide in
-  if (G.hudA == null) G.hudA = 1; G.hudA += ((G.cine ? 0 : 1) - G.hudA) * 0.14; const bar = (1 - G.hudA) * R.H * 0.07; if (bar > 1) { g.fillStyle = '#000'; g.fillRect(0, 0, R.W, bar); g.fillRect(0, R.H - bar, R.W, bar + 1); }
+  if (G.hudA == null) G.hudA = 1; G.hudA += ((G.cine ? 0 : 1) - G.hudA) * 0.14; const bar = (1 - G.hudA) * R.H * 0.07; if (bar > 1) { g.fillStyle = '#000'; hudWide(-R.ht, bar + R.ht); hudWide(R.H - bar, bar + R.hb + 1); }
   g.save(); g.translate(0, -(1 - G.hudA) * 150 * h);
   if (!G.hideHud) {
     const rows = drawHearts(p, x, y, sz); y += rows * (sz + 2) + 2;
@@ -113,7 +113,7 @@ function drawHUD() {
     const lh = R.fpx * 11, bh = L.length * lh + 7 * h; hudBox(cxm - w / 2, ty, w, bh); const bc = G.objBand && BAND[G.objBand]; if (bc) { g.fillStyle = bc; g.fillRect(cxm - w / 2, ty + bh - 2.4 * h, w, 2.4 * h); } L.forEach((q, i) => richText(q, cxm, ty + 3.5 * h + lh * (i + 1) - R.fpx * 3, bc || '#ffe27a'));
     ty += bh + 5 * h;
   }
-  ty += drawWatch(cxm, ty, h); toastBelow(ty / R.dpr);
+  ty += drawWatch(cxm, ty, h); toastBelow((ty + R.ht) / R.dpr);
   if (G.compass && !G.cine) {
     // Serpentbound333's compass: the needle points at the Forge
     const d = G.compass.x - p.x, f = d > 0 ? 1 : -1, w = 22 * h;

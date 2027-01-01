@@ -16,7 +16,7 @@ function titlePic(id) {
   F.forEach((k, i) => { const sk = R.skins[CAST[k] && CAST[k].skin], n = one ? 32 : 24, x = one ? 2 : i ? 11 : 1; if (!sk) return; g.fillStyle = one ? '#0c0812' : '#efe9f6'; g.fillRect(x - 1, x - 1, n + 2, n + 2); g.drawImage(sk.face, x, x, n, n); }); return c;
 }
 function titleTiles() {
-  document.getElementById('mLow').classList.toggle('odd', !window.__canLib);
+  document.getElementById('mLow').classList.toggle('odd', !window.__canLib); document.getElementById('ttApp').hidden = !/^(ios|phone)$/.test(appWay()); appFirst();
   for (const b of document.querySelectorAll('#mTiles .mtile')) { const id = b.dataset.act, s = b.firstElementChild; b.querySelector('i').textContent = titleSay(id); if (R.atlas && !s.firstChild) s.append(titlePic(id)); }
 }
 // The figure behind the menu: whoever the story is about stands in the free part of the picture, big enough to be seen and above the episodes. Where nobody can see them (invisible in the story, or at the

@@ -263,3 +263,11 @@ Send the preview; then the FlameFrags episodes (41 videos, mace only when he has
 - The iPad A16 has a 60 Hz screen: nothing can be done there.
 - Test: `fpscheck.js FILE` (made-up screens from 30 to 240 Hz, five devices).
 
+## Full screen from the Home Screen (added on 1 Jan)
+- `build.py` writes `app.webmanifest`, `app/` (icons, made by `tools/app/icon.py` from real blocks) and the tags for iPhones into the website. `vercel.json` says what kind of file the manifest is.
+- `src/g8r_app.js`: who can install it gets a button on the title (phones and tablets) and in Settings, Sound & Display. iPhone and iPad: a page that says where to tap. Android and PC: the browser's own question.
+- An app on an iPhone's Home Screen keeps what it saves apart from Safari. So: Copy my progress in Safari, Paste my progress in the app, which asks for it the first time. `window.__save` in `template.html` packs everything that is saved except what identifies the player online; `#save=` uses the same.
+- Hearts, names, messages and touch buttons keep clear of camera, clock and the bar at the bottom edge: `EDGE9`, `safeRead`, `hudSafe`, `hudWide` in `src/g4_render.js`. Before, they were partly covered in Safari sideways, too.
+- On iPhones and iPads with a 120 Hz screen an app from the Home Screen is said to stay at 60, Safari can do more.
+- Tests: `apptest.js` (part of publishing), `safe.js FILE OUT` (pictures with an iPhone's edges marked). Never run on a real iPhone.
+

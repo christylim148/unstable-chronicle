@@ -135,7 +135,7 @@ function setTouch(on) {
 }
 // the lower edge of the pause button (it sits at the top centre on touch devices, under the notch if there is one), in picture pixels: what the game writes at the top centre starts below it
 let pauseB = 58, pauseK = '';
-function pauseLow() { if (!G.touch) return 0; const k = window.innerWidth + 'x' + window.innerHeight; if (pauseK !== k) { const r = document.getElementById('tPause').getBoundingClientRect(); if (r.height) { pauseB = r.bottom; pauseK = k; } } return pauseB * R.dpr; }
+function pauseLow() { if (!G.touch) return 0; const k = window.innerWidth + 'x' + window.innerHeight; if (pauseK !== k) { const r = document.getElementById('tPause').getBoundingClientRect(); if (r.height) { pauseB = r.bottom; pauseK = k; } } return pauseB * R.dpr - R.ht; }
 function updateTouchVis(force) {
   const show = !!(G.touch && playing());
   if (force || show !== touchShown) { document.getElementById('touch').classList.toggle('show', show); touchShown = show; }
@@ -155,10 +155,10 @@ function updateTouchVis(force) {
 function layoutTouch() {
   const vw = window.innerWidth, vh = window.innerHeight;
   const sz = Math.round(clamp(Math.min(vw, vh) / 8, 44, 68)), gap = Math.round(sz * 0.16), sm = Math.round(sz * 0.8);
-  const sb = 14, sl = 14, big = Math.round(sz * 1.3);
+  const sb = Math.max(14, EDGE9.b), sl = Math.max(14, EDGE9.r), big = Math.round(sz * 1.3);
   const pos = { use: [vw - sl - big, vh - sb - big, big] };
   const joy = document.getElementById('joy');
-  if (joy) { const js = Math.round(sz * 2.3); joy.style.width = joy.style.height = js + 'px'; joy.style.left = (sl + 6) + 'px'; joy.style.top = (vh - sb - js - 6) + 'px'; }
+  if (joy) { const js = Math.round(sz * 2.3); joy.style.width = joy.style.height = js + 'px'; joy.style.left = (Math.max(14, EDGE9.l) + 6) + 'px'; joy.style.top = (vh - sb - js - 6) + 'px'; }
   pos.wind = [vw - sl - big - gap - sm, vh - sb - sm, sm];
   pos.lunge = [vw - sl - big - 2 * (gap + sm), vh - sb - sm, sm];
   const row1 = vh - sb - big - gap - sm, row2 = row1 - gap - sm;
@@ -325,7 +325,7 @@ function openOverlay(id, replace) {
   if (id === 'duels') buildDuels();
   if (id === 'settings') buildSettings();
   if (id === 'keys') buildKeys();
-  if (id === 'books') buildBooks();
+  if (id === 'books') buildBooks(); if (id === 'app') appPage();
   if (id === 'pause') paintSound(); if (id === 'how') buildHow();
   if (id === 'result') el.classList.toggle('win', G.mode === 'result' && !!(G.match && G.match.score[0] > G.match.score[1]));
   if (id === 'result') document.getElementById('resSetup').style.display = G.lastKind === 'duel' ? '' : 'none';
@@ -349,7 +349,7 @@ document.addEventListener('click', e => {
   else if (a === 'episode') { if (G.save.ep !== b.dataset.ep) { selectEpisode(b.dataset.ep); if (overlayOpen('chapters')) buildChapters(); if (G.mode === 'menu') enterMenu(); const nb = document.querySelector('.ov.show [data-act="episode"].on'); if (nb) nb.focus(); } }
   else if (a === 'continue') startStory();
   else if (a === 'nextep') { const e = epAfter(EP()); if (e && epOpen(e)) { selectEpisode(e.id); closeAllOverlays(); startStory(); } }
-  else if (['chapters', 'duels', 'books', 'how', 'settings', 'keys', 'credits'].includes(a)) openOverlay(a);
+  else if (['chapters', 'duels', 'books', 'how', 'settings', 'keys', 'credits', 'app'].includes(a)) openOverlay(a);
   else if (a === 'back') backOverlay();
   else if (a === 'tower') towerView('home');
   else if (a === 'practice') prView();
@@ -393,6 +393,7 @@ const SETTINGS_UI = [
     ['theme', 'Menu theme', '', [['auto', 'Auto'], ['light', 'Light'], ['dark', 'Dark']]],
     ['fps', 'Show FPS', '', [[false, 'Off'], [true, 'On']]],
     ['fpsCheck', 'More FPS', 'The game has no limit of its own. Stuck at 60? This finds out what holds it back.', 'check'],
+    ['app', 'Full screen', '', 'app'],
     ['menuKind', 'Main menu', 'Simple opens quickly and is easy on the computer. Switching loads the page again, your progress stays.', [['simple', 'Simple'], ['library', 'Library']]],
   ]],
   ['Particles', [
@@ -408,6 +409,7 @@ function buildSettings() {
   const grid = document.createElement('div'); grid.className = 'set';
   for (const [key, label, hint, opts] of SETTINGS_UI[setTab][1]) {
     if (key === 'menuKind' && !(window.__canLib && (G.mode === 'menu' || LIB.on))) continue;   // not in the middle of a level
+    if (key === 'app' && !appWay()) continue;
     const l = document.createElement('label'); l.innerHTML = label + (hint ? `<span class="hint">${hint}</span>` : ''); grid.appendChild(l);
     if (opts === 'range') {
       const r = document.createElement('input'); r.type = 'range'; r.min = 0; r.max = 1; r.step = 0.05; r.value = G.settings[key];
@@ -415,6 +417,7 @@ function buildSettings() {
       r.onchange = () => SFX.play('click', { vol: 0.8 });
       grid.appendChild(r); continue;
     }
+    if (opts === 'app') { l.innerHTML = appRow()[0] + `<span class="hint">${appRow()[1]}</span>`; const b = document.createElement('button'); b.type = 'button'; b.className = 'btn small'; b.textContent = appRow()[2]; b.dataset.act = 'app'; grid.append(b); continue; }
     if (opts === 'check') { const b = document.createElement('button'), out = document.createElement('div'); b.type = 'button'; b.className = 'btn small'; b.id = 'fpsGo'; b.textContent = 'Check'; out.className = 'fpsout'; out.hidden = true; out.setAttribute('aria-live', 'polite'); b.onclick = () => { SFX.play('click', { vol: 0.5 }); fpsCheck(b, out); }; grid.append(b, out); continue; }
     const list = opts === 'lvl' ? [['off', 'Off'], ['min', 'Minimal'], ['full', 'Full']] : opts;
     const seg = document.createElement('div'); seg.className = 'seg';

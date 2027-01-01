@@ -1221,11 +1221,26 @@ if LA:
         css2 = css2.replace('url(' + u + ')', 'url(' + put('eps', ep + '.jpg', raw(u), False)[0] + ')')
         for i, q in enumerate(BTNS[ep]): css2 = css2.replace('url(' + q + ')', 'url(' + put('btn', ep + '_b%d.png' % i, raw(q), False)[0] + ')')
     run = '<style>' + css2 + '</style>\n<script>(function(){var D={core:0,snd:0,lib:0},S=%s;window.__onPart=function(k,f){if(k)D[k]=f;if(window.__menu==="library"){if(D.core<1)__lp(1,D.core);else __lp(2,(D.lib*S.lib+D.snd*S.snd)/(S.lib+S.snd))}else __bar(.85*D.core,"Loading")};needPart("core").then(function(ok){if(!ok)__noGame()});__pick.then(function(k){if(k==="library"){needPart("lib");needPart("snd")}})})()</script>' % J({'lib': total['lib'], 'snd': total['snd']})
+    # installed on a Home Screen the game opens like an app, without the browser around it (src/g8r_app.js says how to get there). The icons: tools/app/icon.py
+    AP = os.path.join(ROOT, 'assets', 'app'); os.makedirs(os.path.join(WEB, 'app'))
+    for f in sorted(os.listdir(AP)): shutil.copy(os.path.join(AP, f), os.path.join(WEB, 'app', f))
+    ic = lambda n, z, p: {'src': '/app/%s.png' % n, 'sizes': '%dx%d' % (z, z), 'type': 'image/png', 'purpose': p}
+    json.dump({'id': '/', 'name': 'Unstable: the story mode fan game', 'short_name': 'Unstable', 'description': 'A fan-made Minecraft story game about the Unstable SMP: 91 episodes, duels, the Tower and ranked.', 'lang': 'en', 'start_url': '/', 'scope': '/',
+        'display': 'fullscreen', 'display_override': ['fullscreen', 'standalone'], 'orientation': 'any', 'background_color': '#0b0613', 'theme_color': '#0b0613', 'categories': ['games'], 'icons': [ic('icon-192', 192, 'any'), ic('icon-512', 512, 'any'), ic('icon-512-mask', 512, 'maskable')]}, open(os.path.join(WEB, 'app.webmanifest'), 'w'), indent=1)
+    APPT = '''<link rel="manifest" href="/app.webmanifest">
+<link rel="icon" type="image/png" sizes="32x32" href="/app/icon-32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="/app/icon-192.png">
+<link rel="apple-touch-icon" sizes="180x180" href="/app/icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Unstable">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#0b0613">'''; tpl = tpl.replace('<!--__APP__-->', APPT)
     shell = lambda a, b: page(run, J(F), put('pick', 'library.webp', open(LP, 'rb').read(), False)[0], put('pick', 'simple.webp', open(SP, 'rb').read(), False)[0], a, b)
     tot = lambda *k: sum(total.get(q, 0) for q in k); own = gz(shell('', '').encode()); mb = lambda n: 'Downloads about %d MB' % -(-n // 1000000)
     total['pick'] = os.path.getsize(LP) + os.path.getsize(SP); small = own + tot('core', 'snd', 'pick'); big = small + tot('lib', 'eps')
     open(os.path.join(WEB, 'index.html'), 'w', encoding='utf-8').write(shell(mb(small), mb(big)))
-    open(os.path.join(WEB, '_headers'), 'w').write('/f/*\n  Cache-Control: public, max-age=31536000, immutable\n/Unstable-2-players.py\n  Content-Type: text/x-python; charset=utf-8\n  Content-Disposition: attachment; filename="Unstable-2-players.py"\n')
+    open(os.path.join(WEB, '_headers'), 'w').write('/f/*\n  Cache-Control: public, max-age=31536000, immutable\n/app.webmanifest\n  Content-Type: application/manifest+json\n/Unstable-2-players.py\n  Content-Type: text/x-python; charset=utf-8\n  Content-Disposition: attachment; filename="Unstable-2-players.py"\n')
     _kb = os.path.join(ROOT, 'tools', 'keyboards', 'Unstable-2-players.py')   # two keyboards on one PC: the game offers this file for download
     if os.path.exists(_kb): open(os.path.join(WEB, 'Unstable-2-players.py'), 'w', newline='\n').write(open(_kb).read())
     print('website: page', own, 'to the simple menu', own + tot('core'), 'with its sounds', small, 'library', big, {k: v for k, v in total.items()})

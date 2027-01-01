@@ -74,7 +74,7 @@ function plDone() {
 // ---------- what stands in the picture ----------
 const plFit = (t, px) => { const g = R.g; for (let k = px; ; k *= .88) { g.font = hudFont(k); if (g.measureText(t).width < R.W * .94 || k < 5) return; } };   // the largest letters with which it fits into the picture
 // a dark band across the picture, like the one of a new chapter, so that the words can be read on snow and sand, too
-function plBand(y0, y1, a) { const g = R.g, b = g.globalAlpha, p = Math.max(1, Math.round(R.hs)); g.globalAlpha = a; g.fillStyle = 'rgba(15,9,24,.7)'; g.fillRect(0, y0, R.W, y1 - y0); g.fillStyle = 'rgba(178,128,255,.5)'; g.fillRect(0, y0, R.W, p); g.fillRect(0, y1 - p, R.W, p); g.globalAlpha = b; }
+function plBand(y0, y1, a) { const g = R.g, b = g.globalAlpha, p = Math.max(1, Math.round(R.hs)); g.globalAlpha = a; g.fillStyle = 'rgba(15,9,24,.7)'; hudWide(y0, y1 - y0); g.fillStyle = 'rgba(178,128,255,.5)'; hudWide(y0, p); hudWide(y1 - p, p); g.globalAlpha = b; }
 // You are not told how somebody fights, how good they are or what the test makes of a fight. Finding that out is the test: a shout at the start, and what they do. The rank comes at the very end.
 const PLSAY = ['You both carry exactly the same', 'Somebody new', 'Watch how they move', 'Halfway there', 'The last new face'];
 function plTop(h, q, ty) {

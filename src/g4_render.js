@@ -171,7 +171,19 @@ function buildSprite(img, slim, armor) {
 }
 
 // ===== RENDER =====
-const R = { cv: null, g: null, dpr: 1, W: 0, H: 0, s: 1, hs: 1, atlas: null, map: {}, skins: {}, clouds: null, endsky: null, equip: {} };
+// What the camera, the clock and the bar at the bottom edge cover on a phone without buttons, in page pixels. The world is painted everywhere, hearts, names and touch buttons keep out of it
+const EDGE9 = { t: 0, r: 0, b: 0, l: 0 };
+function safeRead() {
+  let e = document.getElementById('safeP'); if (!e) { e = document.createElement('div'); e.id = 'safeP'; e.style.cssText = 'position:fixed;visibility:hidden;pointer-events:none;padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px)'; document.body.appendChild(e); }
+  const c = getComputedStyle(e), k = EDGE9.t + ',' + EDGE9.r + ',' + EDGE9.b + ',' + EDGE9.l; EDGE9.t = parseFloat(c.paddingTop) || 0; EDGE9.r = parseFloat(c.paddingRight) || 0; EDGE9.b = parseFloat(c.paddingBottom) || 0; EDGE9.l = parseFloat(c.paddingLeft) || 0; return k !== EDGE9.t + ',' + EDGE9.r + ',' + EDGE9.b + ',' + EDGE9.l;
+}
+// draws what lies over the picture into the free part: R.W and R.H are that part while f runs. ox, oy keep SX and SY right; hl, ht, hr: how far it is to the real edges
+function hudSafe(f) {
+  if (!EDGE9.t && !EDGE9.r && !EDGE9.b && !EDGE9.l) { f(); return; } const g = R.g, d = R.dpr, W0 = R.W, H0 = R.H, l = EDGE9.l * d, t = EDGE9.t * d, r = EDGE9.r * d, b = EDGE9.b * d;
+  g.save(); g.translate(l, t); Object.assign(R, { W: W0 - l - r, H: H0 - t - b, ox: (r - l) / 2, oy: (b - t) / 2, hl: l, ht: t, hr: r, hb: b }); try { f(); } finally { Object.assign(R, { W: W0, H: H0, ox: 0, oy: 0, hl: 0, ht: 0, hr: 0, hb: 0 }); g.restore(); }
+}
+const hudWide = (y, h) => R.g.fillRect(-R.hl, y, R.W + R.hl + R.hr, h);   // a band from edge to edge
+const R = { cv: null, g: null, dpr: 1, W: 0, H: 0, ox: 0, oy: 0, hl: 0, ht: 0, hr: 0, hb: 0, s: 1, hs: 1, atlas: null, map: {}, skins: {}, clouds: null, endsky: null, equip: {} };
 function resize() {
   const cv = R.cv; R.dpr = Math.min(2, window.devicePixelRatio || 1);
   const w = window.innerWidth, h = window.innerHeight;
@@ -179,7 +191,7 @@ function resize() {
   R.W = cv.width; R.H = cv.height;
   R.hs = Math.min(R.W / 480, R.H / 330);
   R.g.imageSmoothingEnabled = false;
-  layoutTouch();
+  safeRead(); layoutTouch(); clearTimeout(resize.t); resize.t = setTimeout(() => { if (safeRead()) layoutTouch(); }, 350);   // after turning the phone the new edges come a moment later
 }
 function baseScale() { return R.dpr * clamp(Math.min((R.vw || window.innerWidth) / 1050, window.innerHeight / 640), 0.5, 1.35); }
 function updateCamera(snap) {
@@ -204,8 +216,8 @@ function updateCamera(snap) {
   // shown on whole pixels: the blocks were rounded to them anyway
   C.ux = C.x; C.uy = C.y; C.x = C.px = X0 + (R.W / 2 - Math.round(R.W / 2 + (X0 - C.x) * C.s)) / C.s; C.y = C.py = Y0 - (R.H / 2 - Math.round(R.H / 2 - (Y0 - C.y) * C.s)) / C.s;
 }
-const SX = x => R.W / 2 + (x - G.cam.x) * R.s;
-const SY = y => R.H / 2 - (y - G.cam.y) * R.s;
+const SX = x => R.W / 2 + R.ox + (x - G.cam.x) * R.s;
+const SY = y => R.H / 2 + R.oy - (y - G.cam.y) * R.s;
 // The mirror. In a duel with a friend each of the two sees himself on the left and the other one on the right. Whoever joined looks at the field from behind, so to speak:
 // the whole world is painted the other way round, and his keys, his stick and his mouse are turned back before anything is worked out with them.
 // Places, directions and everything on the line stay the real ones. That is why both games, and what they check about each other, never need to know about it.
@@ -317,7 +329,7 @@ function drawWorld(alpha) {
   const me = G.hero;
   if (me && me.hitFlash > 0 && G.mode === 'play') { g.fillStyle = `rgba(200,0,0,${(me.hitFlash / 12) * 0.35})`; g.fillRect(0, 0, R.W, R.H); }
   if (me && G.mode === 'play' && me.alive && me.health <= 3) { const v = g.createRadialGradient(R.W / 2, R.H / 2, R.H * 0.3, R.W / 2, R.H / 2, R.H * 0.8); v.addColorStop(0, 'rgba(120,0,0,0)'); v.addColorStop(1, `rgba(120,0,0,${0.35 + 0.1 * Math.sin(G.tick / 8)})`); g.fillStyle = v; g.fillRect(0, 0, R.W, R.H); }
-  if (LPX.part) { /* two on one PC, one camera: what stands around the picture is drawn for each of them */ } else if (G.lastKind === 'duel' && G.match && G.mode !== 'menu') drawDuelHUD(); else drawHUD();
+  if (LPX.part) { /* two on one PC, one camera: what stands around the picture is drawn for each of them */ } else hudSafe(G.lastKind === 'duel' && G.match && G.mode !== 'menu' ? drawDuelHUD : drawHUD);
   if (G.fade > 0) { g.fillStyle = `rgba(0,0,0,${clamp(G.fade, 0, 1)})`; g.fillRect(0, 0, R.W, R.H); }
   drawCard();
 }
