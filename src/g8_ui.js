@@ -5,7 +5,7 @@ function loadSave() {
   try { d = JSON.parse(localStorage.getItem(SAVE_KEY) || 'null'); } catch (e) { d = null; }
   d = d && typeof d === 'object' ? d : {};
   G.settings = Object.assign({}, SET_DEFAULT, d.settings || {});
-  if (!DIFF[G.settings.diff]) G.settings.diff = 'normal';
+  if (!DIFF[G.settings.diff]) G.settings.diff = 'normal'; G.settings.touch9 = normTouch(G.settings.touch9);
   G.keys = Object.assign({}, KEYS_DEFAULT, d.keys || {});
   // actions added since that save: if their default key is already taken by something else, take a free one
   for (const a of ACTIONS) if (d.keys && !d.keys[a] && ACTIONS.some(b => b !== a && G.keys[b] === G.keys[a])) G.keys[a] = ['KeyV', 'KeyB', 'KeyH', 'KeyZ', 'KeyY', 'KeyN'].find(k => !ACTIONS.some(b => G.keys[b] === k)) || '';
@@ -68,7 +68,7 @@ window.addEventListener('keydown', e => {
 });
 const MOD_KEYS = ['MetaLeft', 'MetaRight', 'ControlLeft', 'ControlRight', 'AltLeft', 'AltRight', 'OSLeft', 'OSRight'];
 window.addEventListener('keyup', e => { if (MOD_KEYS.includes(e.code)) down.clear(); down.delete(normCode(e.code)); });
-window.addEventListener('blur', () => { down.clear(); G.mouseHeld = false; for (const k in touchKeys) touchKeys[k] = false; if (G.joy) G.joy.on = false; });
+window.addEventListener('blur', () => { down.clear(); G.mouseHeld = false; touchFree(); });
 document.addEventListener('visibilitychange', () => { if (document.hidden) { down.clear(); if (playing()) pauseGame(); } });
 ['pointerdown', 'touchstart'].forEach(ev => window.addEventListener(ev, e => { SFX.unlock(); if ((e.pointerType === 'touch' || ev === 'touchstart') && !G.touch) setTouch(true); }, { passive: true }));
 window.addEventListener('contextmenu', e => { if (playing()) e.preventDefault(); });
@@ -93,28 +93,10 @@ function buildTouch() {
       const c = document.createElement('canvas'); c.width = 32; c.height = 32; b.appendChild(c); b._cv = c;
       if (TOUCH_LABEL[a]) { const l = document.createElement('span'); l.className = 'tl'; l.textContent = TOUCH_LABEL[a]; b.appendChild(l); }
     }
-    const on = ev => { ev.preventDefault(); if (G.cine && dlgOpen()) { dlgAdvance(); return; } touchKeys[a] = true; tapped.add(G.keys[a]); b.classList.add('on'); try { b.setPointerCapture(ev.pointerId); } catch (x) { /* */ } SFX.unlock(); };
-    const off = ev => { ev.preventDefault(); touchKeys[a] = false; b.classList.remove('on'); };
-    b.addEventListener('pointerdown', on); b.addEventListener('pointerup', off); b.addEventListener('pointercancel', off); b.addEventListener('lostpointercapture', off);
     host.appendChild(b);
   }
-  document.getElementById('tPause').addEventListener('pointerdown', e => { e.preventDefault(); if (playing()) pauseGame(); });
   // the joystick: left and right to move, push up to jump, up again in mid-air opens the elytra. In flight you go where the stick points; a tap on it folds the wings
-  const joy = document.createElement('div'); joy.id = 'joy'; joy.innerHTML = '<div class="knob"></div>'; host.appendChild(joy);
-  const knob = joy.firstChild; let jid = null; G.joy = { x: 0, y: 0, on: false, far: 0, t0: 0, lock: false };
-  const setKnob = (dx, dy) => { knob.style.transform = `translate(${dx}px,${dy}px)`; };
-  const move = ev => {
-    const r = joy.getBoundingClientRect(), R = r.width / 2;
-    let dx = ev.clientX - (r.left + R), dy = ev.clientY - (r.top + R);
-    const d = Math.hypot(dx, dy), max = R * 0.62; if (d > max) { dx *= max / d; dy *= max / d; }
-    setKnob(dx, dy);
-    const nx = dx / max, ny = dy / max;
-    touchKeys.left = nx < -0.32; touchKeys.right = nx > 0.32; const j = G.joy; j.x = nx; j.y = -ny; j.on = true; j.far = Math.max(j.far, Math.hypot(nx, ny));
-  };
-  const release = ev => { if (ev && jid !== null && ev.pointerId !== jid) return; jid = null; touchKeys.left = touchKeys.right = false; const j = G.joy; if (j.on && j.far < 0.3 && G.tick - j.t0 < 14) G.joyTap = true; j.on = false; j.x = j.y = 0; setKnob(0, 0); joy.classList.remove('on'); };
-  joy.addEventListener('pointerdown', ev => { ev.preventDefault(); if (G.cine && dlgOpen()) { dlgAdvance(); return; } jid = ev.pointerId; try { joy.setPointerCapture(jid); } catch (x) { /* */ } joy.classList.add('on'); SFX.unlock(); G.joy.far = 0; G.joy.t0 = G.tick; move(ev); });
-  joy.addEventListener('pointermove', ev => { if (ev.pointerId === jid) { ev.preventDefault(); move(ev); } });
-  ['pointerup', 'pointercancel', 'lostpointercapture'].forEach(t => joy.addEventListener(t, release));
+  const joy = document.createElement('div'); joy.id = 'joy'; joy.innerHTML = '<div class="knob"></div>'; host.appendChild(joy); G.joy = { x: 0, y: 0, on: false, far: 0, t0: 0, lock: false }; touchFingers(); touchEditInit();
 }
 function paintTouchIcons() {
   const p = G.hero, slot = p ? p.slot : 0;
@@ -130,12 +112,12 @@ function paintTouchIcons() {
 let touchShown = null, touchLook = null;
 function setTouch(on) {
   G.touch = !!on;
-  if (!on) for (const k in touchKeys) touchKeys[k] = false;
+  if (!on) touchFree();
   updateTouchVis(true);
 }
 // the lower edge of the pause button (it sits at the top centre on touch devices, under the notch if there is one), in picture pixels: what the game writes at the top centre starts below it
-let pauseB = 58, pauseK = '';
-function pauseLow() { if (!G.touch) return 0; const k = window.innerWidth + 'x' + window.innerHeight; if (pauseK !== k) { const r = document.getElementById('tPause').getBoundingClientRect(); if (r.height) { pauseB = r.bottom; pauseK = k; } } return pauseB * R.dpr - R.ht; }
+let pauseB = 58, pauseK = '', pauseMid = true;   // pauseMid: it stands at the top in the middle, where the game writes
+function pauseLow() { if (!G.touch) return 0; const k = window.innerWidth + 'x' + window.innerHeight; if (pauseK !== k) { const r = document.getElementById('tPause').getBoundingClientRect(); if (r.height) { pauseMid = Math.abs(r.left + r.width / 2 - window.innerWidth / 2) < window.innerWidth * .24 && r.top < window.innerHeight * .4; pauseB = pauseMid ? r.bottom : EDGE9.t; pauseK = k; } } return pauseB * R.dpr - R.ht; }
 function updateTouchVis(force) {
   const show = !!(G.touch && playing());
   if (force || show !== touchShown) { document.getElementById('touch').classList.toggle('show', show); touchShown = show; }
@@ -152,25 +134,6 @@ function updateTouchVis(force) {
     if (b._hide !== hide) { b._hide = hide; b.style.display = hide ? 'none' : 'flex'; }
   });
 }
-function layoutTouch() {
-  const vw = window.innerWidth, vh = window.innerHeight;
-  const sz = Math.round(clamp(Math.min(vw, vh) / 8, 44, 68)), gap = Math.round(sz * 0.16), sm = Math.round(sz * 0.8);
-  const sb = Math.max(14, EDGE9.b), sl = Math.max(14, EDGE9.r), big = Math.round(sz * 1.3);
-  const pos = { use: [vw - sl - big, vh - sb - big, big] };
-  const joy = document.getElementById('joy');
-  if (joy) { const js = Math.round(sz * 2.3); joy.style.width = joy.style.height = js + 'px'; joy.style.left = (Math.max(14, EDGE9.l) + 6) + 'px'; joy.style.top = (vh - sb - js - 6) + 'px'; }
-  pos.wind = [vw - sl - big - gap - sm, vh - sb - sm, sm];
-  pos.lunge = [vw - sl - big - 2 * (gap + sm), vh - sb - sm, sm];
-  const row1 = vh - sb - big - gap - sm, row2 = row1 - gap - sm;
-  ['eat', 'vpearl', 'apearl', 'fpearl'].forEach((a, i) => { pos[a] = [vw - sl - (4 - i) * (sm + gap) + gap, row1, sm]; });
-  const row3 = row2 - gap - sm; pos.web = [vw - sl - sm, row3, sm]; pos.box = [vw - sl - 2 * sm - gap, row3, sm]; pos.xp = pos.box;   // never both: boxes repair armor everywhere but in Episode 12
-  ['rocket', 'orbital', 's1', 's2'].forEach((a, i) => { pos[a] = [vw - sl - (4 - i) * (sm + gap) + gap, row2, sm]; });
-  document.querySelectorAll('#touch .tb').forEach(b => {
-    const a = b.dataset.a; if (!a || !pos[a]) return;
-    const [x, y, w] = pos[a]; b.style.width = b.style.height = w + 'px'; b.style.left = x + 'px'; b.style.top = y + 'px';
-  });
-}
-
 // ===== KEY NAMES =====
 function keyLabel(code) {
   if (!code) return '';
@@ -187,7 +150,7 @@ function keyName(code) { const l = keyLabel(code); return l === 'SPC' ? 'Space' 
 function pauseGame() {
   if (!playing()) return; if (VS.live) { vsAskPause(); return; } if (lpOn()) { lpPause(); return; }
   SFX.hush(0.15);
-  G.paused = true; down.clear(); G.mouseHeld = false; for (const k in touchKeys) touchKeys[k] = false; if (G.joy) G.joy.on = false;
+  G.paused = true; down.clear(); G.mouseHeld = false; touchFree();
   const C = CHAPTERS[PROGRESS.ch];
   document.getElementById('pauseSub').textContent = G.mode === 'duel' ? G.match.pr ? 'Practice: ' + G.match.pr.M.name + '.' : G.match.br ? (G.match.br.one ? 'Boss rush: only ' + brName(G.match.q) + '.' : 'Boss rush: ' + (G.match.br.i + 1) + ' of ' + BOSSES.length + ', ' + brTime(G.match.br.t) + '. The clock waits while you are here.') : G.match.pl ? 'Skill test, fight ' + G.match.round + ' of ' + plTotal(RK.run.test) + '. ' + (G.match.phase === 'end' ? 'You can stop here and go on another time.' : 'If you leave now, this fight counts as lost. You can go on with the next one whenever you like.') : G.match.rk ? 'Round ' + RK.run.n + ' against the bots. If you leave now, this run ends.' : G.match.tower ? 'Floor ' + G.match.tower.f + ': ' + FLOORS9[G.match.plan.map].name + '. If you leave, you start this floor again next time.' : 'Duel against ' + duelNames(G.match.list) : 'Chapter ' + (PROGRESS.ch + 1) + ': ' + C.title + (C.parts.length > 1 ? ' (part ' + (PROGRESS.part + 1) + ' of ' + C.parts.length + ')' : '');
   document.querySelector('#pause [data-act="restart"]').textContent = G.mode === 'duel' ? G.match.pr ? 'Begin again' : G.match.br ? G.match.br.one ? 'Begin again' : 'Start over from the first one' : 'Restart the duel' : 'Restart this part'; const ar = !!(G.match && (G.match.pr || G.match.br)), su = document.getElementById('pauseSetup'); su.textContent = ar ? G.match.pr ? 'All moves' : 'All bosses' : 'Change the setup'; su.dataset.act = ar ? 'arback' : 'duels'; const tw = !!(G.match && (G.match.tower || G.match.rk)); document.getElementById('pauseSetup').style.display = G.mode === 'duel' && !tw ? '' : 'none'; document.querySelector('#pause [data-act="restart"]').style.display = tw ? 'none' : '';
@@ -324,15 +287,15 @@ function openOverlay(id, replace) {
   if (id === 'chapters') buildChapters();
   if (id === 'duels') buildDuels();
   if (id === 'settings') buildSettings();
-  if (id === 'keys') buildKeys();
+  if (id === 'keys') { buildKeys(); document.getElementById('keysTouch').hidden = !G.touch; }
   if (id === 'books') buildBooks(); if (id === 'app') appPage();
-  if (id === 'pause') paintSound(); if (id === 'how') buildHow();
+  if (id === 'pause') { paintSound(); document.getElementById('pauseTouch').hidden = !G.touch; } if (id === 'how') buildHow();
   if (id === 'result') el.classList.toggle('win', G.mode === 'result' && !!(G.match && G.match.score[0] > G.match.score[1]));
   if (id === 'result') document.getElementById('resSetup').style.display = G.lastKind === 'duel' ? '' : 'none';
   const f = el.querySelector('.btn.primary'); if (f && !G.touch) setTimeout(() => f.focus({ preventScroll: true }), 30);
 }
 function backOverlay() {
-  const id = overlayStack.pop(); if (id === 'app') appLeave(); if (id) document.getElementById(id).classList.remove('show'); if (id === 'duels' && LIB.on) LIB.lib.refresh();   // the book in the library shows the same kit
+  const id = overlayStack.pop(); if (id === 'app') appLeave(); if (id === 'tedit') touchEditEnd(); if (id) document.getElementById(id).classList.remove('show'); if (id === 'duels' && LIB.on) LIB.lib.refresh();   // the book in the library shows the same kit
   if (rebinding) cancelRebind();
   if (overlayStack.length) { const top = overlayStack[overlayStack.length - 1]; document.getElementById(top).classList.add('show'); if (top === 'title') setTitleLabels(); }
   else if (G.mode === 'menu') openOverlay('title', true);
@@ -350,6 +313,7 @@ document.addEventListener('click', e => {
   else if (a === 'continue') startStory();
   else if (a === 'nextep') { const e = epAfter(EP()); if (e && epOpen(e)) { selectEpisode(e.id); closeAllOverlays(); startStory(); } }
   else if (['chapters', 'duels', 'books', 'how', 'settings', 'keys', 'credits', 'app'].includes(a)) openOverlay(a);
+  else if (a === 'touch') touchEdit();
   else if (a === 'back') backOverlay();
   else if (a === 'tower') towerView('home');
   else if (a === 'practice') prView();
@@ -378,6 +342,7 @@ function skinCanvas(key, h) {
 // ===== SETTINGS =====
 const SETTINGS_UI = [
   ['Story', [
+    ['touch9', 'Touch buttons', 'Move the joystick and every button where you want them, and make them bigger or smaller.', 'touch'],
     ['diff', 'Difficulty', 'Easy: enemies hit softer, more apples. Hard: the opposite.', Object.keys(DIFF).map(k => [k, DIFF[k].name])],
     ['textSpeed', 'Text speed', 'How fast dialogue types out.', [['slow', 'Slow'], ['normal', 'Normal'], ['fast', 'Fast'], ['instant', 'Instant']]],
     ['smashPreview', 'Smash preview', 'Shows how hard your mace would hit while you fall.', [[true, 'On'], [false, 'Off']]],
@@ -409,7 +374,7 @@ function buildSettings() {
   const grid = document.createElement('div'); grid.className = 'set';
   for (const [key, label, hint, opts] of SETTINGS_UI[setTab][1]) {
     if (key === 'menuKind' && !(window.__canLib && (G.mode === 'menu' || LIB.on))) continue;   // not in the middle of a level
-    if (key === 'app' && !appWay()) continue;
+    if (key === 'app' && !appWay() || opts === 'touch' && !G.touch) continue;
     const l = document.createElement('label'); l.innerHTML = label + (hint ? `<span class="hint">${hint}</span>` : ''); grid.appendChild(l);
     if (opts === 'range') {
       const r = document.createElement('input'); r.type = 'range'; r.min = 0; r.max = 1; r.step = 0.05; r.value = G.settings[key];
@@ -417,6 +382,7 @@ function buildSettings() {
       r.onchange = () => SFX.play('click', { vol: 0.8 });
       grid.appendChild(r); continue;
     }
+    if (opts === 'touch') { const b = document.createElement('button'); b.type = 'button'; b.className = 'btn small'; b.textContent = 'Change'; b.dataset.act = 'touch'; grid.append(b); continue; }
     if (opts === 'app') { l.innerHTML = appRow()[0] + `<span class="hint">${appRow()[1]}</span>`; const b = document.createElement('button'); b.type = 'button'; b.className = 'btn small'; b.textContent = appRow()[2]; b.dataset.act = 'app'; grid.append(b); continue; }
     if (opts === 'check') { const b = document.createElement('button'), out = document.createElement('div'); b.type = 'button'; b.className = 'btn small'; b.id = 'fpsGo'; b.textContent = 'Check'; out.className = 'fpsout'; out.hidden = true; out.setAttribute('aria-live', 'polite'); b.onclick = () => { SFX.play('click', { vol: 0.5 }); fpsCheck(b, out); }; grid.append(b, out); continue; }
     const list = opts === 'lvl' ? [['off', 'Off'], ['min', 'Minimal'], ['full', 'Full']] : opts;
@@ -436,7 +402,7 @@ document.getElementById('setReset').onclick = e => {
   const b = e.currentTarget;
   if (Date.now() - resetArm > 3000) { resetArm = Date.now(); b.textContent = 'Press again to reset'; setTimeout(() => { b.textContent = 'Reset all settings'; }, 3000); return; }
   resetArm = 0; b.textContent = 'Reset all settings';
-  G.settings = Object.assign({}, SET_DEFAULT); SFX.setVol(G.settings.volume); persist(); applyTheme(); buildSettings(); toast('Settings reset');
+  G.settings = Object.assign({}, SET_DEFAULT); layoutTouch(); SFX.setVol(G.settings.volume); persist(); applyTheme(); buildSettings(); toast('Settings reset');
 };
 // wipe everything this game keeps on this device: chapter progress, duel records, settings and keybinds
 let wipeArm = 0;
@@ -535,7 +501,7 @@ async function boot() {
 }
 // test hooks
 window.__G = G;
-window.__T = { ST9, swordAttack, get BRING9() { return BRING9; }, get SM() { return SM; }, get FW() { return FW; }, get groundCut() { return groundCut; }, get shopView() { return shopView; }, get coins() { return coins; }, get shSave() { return shSave; }, get shOwn() { return shOwn; }, get shPrice() { return shPrice; }, get shList() { return shList; }, get normShop() { return normShop; }, get shTrim() { return shTrim; }, get trimView() { return trimView; }, get myTrim9() { return myTrim; }, get twinBrain() { return twinBrain; }, get twinMargin() { return twinMargin; }, get TWX() { return TWX; }, get rkBotSpec() { return rkBotSpec; }, get realDuel() { return startDuel; }, get rkBot() { return rkBot; }, get skPart() { return skPart; }, get vsDraw() { return vsDraw; }, get skKnow() { return skKnow; }, get skEvidence() { return skEvidence; }, get SKCAL() { return SKCAL; }, get plRun() { return plRun; }, get plSum() { return plSum; }, get plNew() { return plNew; }, get plBook() { return plBook; }, get plNext() { return plNext; }, get plTotal() { return plTotal; }, get rkTwin() { return rkTwin; }, get twinElo() { return twinElo; }, get twinSkill() { return twinSkill; }, get TWINSTYLES() { return TWINSTYLES; }, get TWINELO() { return TWINELO; }, get normSkill() { return normSkill; }, get normRush() { return normRush; }, get normPractice() { return normPractice; }, get PRMOVES() { return PRMOVES; }, get PR() { return PR; }, get prView() { return prView; }, get prShow() { return prShow; }, get prStart() { return prStart; }, get prCatchAt() { return prCatchAt; }, get BOSSES() { return BOSSES; }, get BR() { return BR; }, get brView() { return brView; }, get brStart() { return brStart; }, get brScene() { return brScene; }, get brTime() { return brTime; }, get WORLDS() { return WORLDS; }, get resetScene() { return resetScene; }, get solidAt() { return solidAt; }, get W() { return W; }, get RF() { return RF; }, get rfSkip() { return rfSkip; }, get rfStop() { return rfStop; }, get rfSnd() { return rfSnd; }, get vsClean() { return vsClean; }, get vsGone() { return vsGone; }, get rkQuit() { return rkQuit; }, get RK() { return RK; }, get rkFind() { return rkFind; }, get rkRun() { return rkRun; }, get rkBot() { return rkBot; }, get RKPOW() { return RKPOW; }, get rkRules() { return rkRules; }, get rkRound() { return rkRound; }, get rkCount() { return rkCount; }, get rkWide() { return rkWide; }, get rkOf() { return rkOf; }, get normRanked() { return normRanked; }, get skinOf() { return skinOf; }, get gearStats() { return gearStats; }, get trimKey() { return trimKey; }, get trimmed() { return trimmed; }, get trimClean() { return trimClean; }, get myTrim() { return myTrim; }, get trMat() { return trMat; }, get LPX() { return LPX; }, get LS9() { return LS9; }, lpStart: () => lpStart(), lpOn: () => lpOn(), lpDraw: a => lpDraw(a), get VSKITS() { return VSKITS; }, get vsRules() { return vsRules; }, get normKit() { return normKit; },  lpKeys: i => lpKeys(i), lpFrom: (...a) => lpFrom(...a), get CO() { return VS.co; }, floor9, climber9, get coBegin() { return coBegin; }, get coEyes() { return coEyes; }, get coGive() { return coGive; }, get coNext() { return coNext; }, towerPlan, get coHostTick() { return coHostTick; }, get coOver() { return coOver; }, vsWire: () => vsWire(), get kmList() { return () => kmList(kmScope()); }, get kmAfter() { return kmAfter; }, get KM() { return KM; }, get coFloor() { return coFloor; }, get coTurns() { return coTurns; }, get coTake() { return coTake; }, get coClean() { return coClean; }, get coCleared() { return coCleared; }, duelGround, T9, FLOORS9, TWR, get TV() { return TV; }, towerFloor, towerView, towerPlan, towerTake, towerStart, climbTick, CARDS9, BOX9, newRun9, offer9, normTower, boxPick, startRestock, BIOMES, lieOf, get NET() { return NET; }, vsPath, get VS() { return VS; }, netHost, netJoin, netEnd, netLost, vsLeave, vsView, drawWorld, get CAST() { return CAST; }, FUN, cartKit, CART, cartHearts, placeRail, instaCart, cartsClear, railSpot, 
+window.__T = { get TF() { return TF; }, ST9, swordAttack, get BRING9() { return BRING9; }, get SM() { return SM; }, get FW() { return FW; }, get groundCut() { return groundCut; }, get shopView() { return shopView; }, get coins() { return coins; }, get shSave() { return shSave; }, get shOwn() { return shOwn; }, get shPrice() { return shPrice; }, get shList() { return shList; }, get normShop() { return normShop; }, get shTrim() { return shTrim; }, get trimView() { return trimView; }, get myTrim9() { return myTrim; }, get twinBrain() { return twinBrain; }, get twinMargin() { return twinMargin; }, get TWX() { return TWX; }, get rkBotSpec() { return rkBotSpec; }, get realDuel() { return startDuel; }, get rkBot() { return rkBot; }, get skPart() { return skPart; }, get vsDraw() { return vsDraw; }, get skKnow() { return skKnow; }, get skEvidence() { return skEvidence; }, get SKCAL() { return SKCAL; }, get plRun() { return plRun; }, get plSum() { return plSum; }, get plNew() { return plNew; }, get plBook() { return plBook; }, get plNext() { return plNext; }, get plTotal() { return plTotal; }, get rkTwin() { return rkTwin; }, get twinElo() { return twinElo; }, get twinSkill() { return twinSkill; }, get TWINSTYLES() { return TWINSTYLES; }, get TWINELO() { return TWINELO; }, get normSkill() { return normSkill; }, get normRush() { return normRush; }, get normPractice() { return normPractice; }, get PRMOVES() { return PRMOVES; }, get PR() { return PR; }, get prView() { return prView; }, get prShow() { return prShow; }, get prStart() { return prStart; }, get prCatchAt() { return prCatchAt; }, get BOSSES() { return BOSSES; }, get BR() { return BR; }, get brView() { return brView; }, get brStart() { return brStart; }, get brScene() { return brScene; }, get brTime() { return brTime; }, get WORLDS() { return WORLDS; }, get resetScene() { return resetScene; }, get solidAt() { return solidAt; }, get W() { return W; }, get RF() { return RF; }, get rfSkip() { return rfSkip; }, get rfStop() { return rfStop; }, get rfSnd() { return rfSnd; }, get vsClean() { return vsClean; }, get vsGone() { return vsGone; }, get rkQuit() { return rkQuit; }, get RK() { return RK; }, get rkFind() { return rkFind; }, get rkRun() { return rkRun; }, get rkBot() { return rkBot; }, get RKPOW() { return RKPOW; }, get rkRules() { return rkRules; }, get rkRound() { return rkRound; }, get rkCount() { return rkCount; }, get rkWide() { return rkWide; }, get rkOf() { return rkOf; }, get normRanked() { return normRanked; }, get skinOf() { return skinOf; }, get gearStats() { return gearStats; }, get trimKey() { return trimKey; }, get trimmed() { return trimmed; }, get trimClean() { return trimClean; }, get myTrim() { return myTrim; }, get trMat() { return trMat; }, get LPX() { return LPX; }, get LS9() { return LS9; }, lpStart: () => lpStart(), lpOn: () => lpOn(), lpDraw: a => lpDraw(a), get VSKITS() { return VSKITS; }, get vsRules() { return vsRules; }, get normKit() { return normKit; },  lpKeys: i => lpKeys(i), lpFrom: (...a) => lpFrom(...a), get CO() { return VS.co; }, floor9, climber9, get coBegin() { return coBegin; }, get coEyes() { return coEyes; }, get coGive() { return coGive; }, get coNext() { return coNext; }, towerPlan, get coHostTick() { return coHostTick; }, get coOver() { return coOver; }, vsWire: () => vsWire(), get kmList() { return () => kmList(kmScope()); }, get kmAfter() { return kmAfter; }, get KM() { return KM; }, get coFloor() { return coFloor; }, get coTurns() { return coTurns; }, get coTake() { return coTake; }, get coClean() { return coClean; }, get coCleared() { return coCleared; }, duelGround, T9, FLOORS9, TWR, get TV() { return TV; }, towerFloor, towerView, towerPlan, towerTake, towerStart, climbTick, CARDS9, BOX9, newRun9, offer9, normTower, boxPick, startRestock, BIOMES, lieOf, get NET() { return NET; }, vsPath, get VS() { return VS; }, netHost, netJoin, netEnd, netLost, vsLeave, vsView, drawWorld, get CAST() { return CAST; }, FUN, cartKit, CART, cartHearts, placeRail, instaCart, cartsClear, railSpot, 
   WORLDS, BL, pirate, addWither, addLoot, setGear, mend, dress, zombie, resetScene, W, PROGRESS, EPISODES, selectEpisode, epOpen, partComplete, WEB, placeWeb, putWeb, predictPos, websOn, startRestock, spawn, spawnHero, SwordAddon, SLOTS, SW_A, get CHAPTERS() { return CHAPTERS; }, partySize: () => G.players.filter(q => q.team === 0 && q.alive && !q.gone && !q.npc).length, mkBrain, makeBot, DUELS, spawnAlly, mafia, setB, clearWebs, hurt, killPlayer, dlgAdvance, placeFighter, groundTop, OPS, startPart, startDuel: quickDuel, customDuel: c => startDuel(Object.assign(normDuel(c), { test: true })), normDuel, duelList, startStrike: callOrbital, toMenu, XC, C, foes, CFG, R, SFX, DLG,
   rowY, tick, G, keyDown: c => { down.add(c); tapped.add(c); }, keyUp: c => down.delete(c),
   skip() { if (G.mode !== 'play' || !G.script) return; dlgClose(); G.script.done = true; G.cine = false; G.objective = ''; partComplete(); },

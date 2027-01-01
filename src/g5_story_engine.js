@@ -101,7 +101,7 @@ function drawHUD() {
   }
   // (armor durability and XP bottles are drawn with the inventory, above)
   // objective and boss bar (top centre)
-  const cxm = R.W / 2; let ty = pad + 6 * h; if (G.touch) ty = Math.max(ty + 50 * R.dpr, pauseLow() + 4 * R.dpr);
+  const cxm = R.W / 2; let ty = pad + 6 * h; if (G.touch) { const pl = pauseLow(); if (pauseMid) ty = Math.max(ty + 50 * R.dpr, pl + 4 * R.dpr); }
   if (G.boss && G.boss.p && G.boss.p.alive && !G.boss.p.gone) {
     const b = G.boss.p; ty += bossBar((G.boss.name || b.name) + '', b.health / b.maxH, cxm, ty, h, 'purple') + 7 * h; ty += bossTotems(b, cxm, ty, h);
   }

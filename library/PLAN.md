@@ -272,3 +272,9 @@ Send the preview; then the FlameFrags episodes (41 videos, mace only when he has
 - Tests: `apptest.js` (part of publishing), `safe.js FILE OUT` (pictures with an iPhone's edges marked). Never run on a real iPhone.
 - First try on a real iPhone XS Max (iOS 18, the last one it gets): the icon opened Safari. The website had sent the right tags; an older icon, a tab from before or the other address (Netlify has none of this) would explain it, and sources differ on whether iOS takes `display: fullscreen`. Since then iPhones get plain `standalone`, only Android `fullscreen` (`app-android.webmanifest`). The page asks to delete an old icon first and fits its words to the iOS version. Icons made from it open `?app=1`: if that comes up in Safari, the game says that the icon is only a bookmark and how to make the right one (`appBook`).
 
+## Fingers, and buttons where you want them (added on 2 Jan)
+- Feedback from a real iPhone: sometimes the joystick froze. Cause: a second finger that brushed the stick and left took it away from the first one, until that was lifted, too; the same after holding it through a dialogue. With random fingers it went wrong 13 times of 412 (`joyfuzz.js`), now never.
+- `src/g8s_touch.js`: every finger is followed by itself (`TF`), from the touch events of the whole page, which always say who is still there (`sync`). `touchFree` lets everything go. Mouse, pen and tests come as pointer events. The stick also counts touches 26 dots beside it.
+- Touch buttons (`touchEdit`; from Settings, the pause menu and the keybinds page): drag every button, its size, all sizes, how visible, a stick that follows the thumb (`joyFree`). Saved in `settings.touch9`, upright and sideways apart, as shares of the free picture (`touchPlaces`: where they stand by themselves, `touchNow`: where they are).
+- Tests, both part of the regression: `joyfuzz.js FILE ROUNDS`, `touchedit.js FILE OUT`.
+

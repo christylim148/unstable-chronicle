@@ -212,7 +212,7 @@ function updateCamera(snap) {
   C.x += (tx - C.x) * k; C.y += (ty - C.y) * k;
   const hw = R.W / 2 / C.s, hh = R.H / 2 / C.s;
   C.x = clamp(C.x, X0 + hw, -X0 - hw);
-  C.y = clamp(C.y, Y0 - (dc && dc.s ? 4000 : W.voidBelow ? 420 : 60) + hh, TOP + 300 - hh);   // dc.s: a page covers what lies below
+  C.y = clamp(C.y, Y0 - (dc && dc.s ? 4000 : W.voidBelow ? 420 : R.H > R.W ? 0 : 60) + hh, TOP + 300 - hh);   // dc.s: a page covers what lies below
   // shown on whole pixels: the blocks were rounded to them anyway
   C.ux = C.x; C.uy = C.y; C.x = C.px = X0 + (R.W / 2 - Math.round(R.W / 2 + (X0 - C.x) * C.s)) / C.s; C.y = C.py = Y0 - (R.H / 2 - Math.round(R.H / 2 - (Y0 - C.y) * C.s)) / C.s;
 }

@@ -451,11 +451,15 @@ kbd{display:inline-block;padding:3px 7px 4px;font-size:16px;line-height:1;backgr
 .tb.on{background:rgba(166,74,224,.62)}
 .tb.big{border-radius:50%}
 .tb.sel{border-color:#fff;background:rgba(166,74,224,.45)}
-.tb.off{opacity:.3}
-.tb canvas{image-rendering:pixelated;pointer-events:none}
-.tb .tl{font:700 9px ui-monospace,monospace;color:#fff;margin-top:-2px;pointer-events:none;letter-spacing:.5px}
+.tb,#joy{opacity:var(--see,1)}.tb.off{opacity:calc(var(--see,1)*.3)}
+.tb canvas{image-rendering:pixelated;pointer-events:none;width:calc(32px*var(--k,1));height:calc(32px*var(--k,1))}.tb svg{width:calc(20px*var(--k,1));height:calc(20px*var(--k,1))}
+.tb .tl{font:700 calc(9px*var(--k,1)) ui-monospace,monospace;color:#fff;margin-top:-2px;pointer-events:none;letter-spacing:.5px}
 #tPause{width:48px;height:48px}
 #joy{position:absolute;pointer-events:auto;touch-action:none;border-radius:50%;background:rgba(20,14,30,.38);border:2px solid rgba(255,255,255,.35)}
+#joy::before{content:"";position:absolute;inset:-26px;border-radius:50%}/* a thumb that lands a little beside it counts, too */
+body.tedit #touch.edit{display:block!important;z-index:21}#touch.edit .tb{display:flex!important;cursor:grab;opacity:max(.35,var(--see,1))}#touch.edit .tb[data-a=xp]{display:none!important}#touch.edit #joy{cursor:grab;opacity:max(.35,var(--see,1))}#touch.edit #joy::before{inset:0}#touch.edit .hit{border-color:#ff9a3c;box-shadow:0 0 0 2px rgba(255,154,60,.5)}#touch.edit .pick{border-color:#fff;box-shadow:0 0 0 3px rgba(255,255,255,.5);z-index:2}
+#tedit{background:rgba(8,4,14,.42);padding:0;touch-action:none}#tedit>i{position:absolute;background:rgba(255,255,255,.55);pointer-events:none}#tedit>i[hidden]{display:none}#teX{top:0;bottom:0;width:1px}#teY{left:0;right:0;height:1px}
+#teCard{position:absolute;box-sizing:border-box;width:min(372px,calc(100vw - 20px));background:rgba(19,9,22,.95);border:var(--u) solid var(--t1);color:#f3eef8;padding:12px 14px;display:grid;gap:9px;font-size:15px}#teHint{margin:0;font-size:14.5px;line-height:1.4;min-height:2.8em;color:#d9cfe2}#teHint.warn{color:#ffb070}.terow{display:grid;grid-template-columns:104px minmax(0,1fr) 46px;align-items:center;gap:10px}.terow.jo{grid-template-columns:72px minmax(0,1fr)}.terow .seg{justify-self:end;flex-wrap:nowrap;white-space:nowrap}.terow input{width:100%;margin:0}.terow b{font-weight:500;text-align:right;font-variant-numeric:tabular-nums}#teName{color:#fff;font-weight:600}#teCard .row{display:flex;gap:8px;margin:2px 0 0;justify-content:flex-end}#teCard .btn{min-height:42px}#teCard .btn[hidden]{display:none}@media (max-height:520px){#teCard{gap:6px;padding:9px 12px}}
 #joy .knob{position:absolute;left:50%;top:50%;width:44%;height:44%;margin:-22% 0 0 -22%;border-radius:50%;background:rgba(217,166,255,.55);border:2px solid rgba(255,255,255,.75);box-shadow:0 2px 10px rgba(0,0,0,.4);pointer-events:none;transition:transform .08s}
 #joy.on .knob{transition:none;background:rgba(166,74,224,.8)}
 #toast{position:fixed;left:50%;top:max(19%,96px);transform:translateX(-50%);z-index:30;display:none;pointer-events:none;text-align:center;max-width:min(620px,90vw);padding:11px 18px;font-size:16px;line-height:1.4;font-weight:500;color:#fff;background:rgba(19,9,22,.93);border:var(--u) solid var(--t1);
@@ -609,8 +613,17 @@ window.__noGame=function(){document.documentElement.classList.remove('lib0','pic
 
 <div class="ov dim" id="keys"><div class="panel" style="max-width:700px">
   <h2>Keybinds</h2><p class="sub">Click a key, then press the new key. Esc cancels. The arrow keys also move, jump (up) and attack (down).</p>
+  <p id="keysTouch" hidden><button class="btn" data-act="touch">Move the touch buttons</button></p>
   <div class="kb" id="kbList"></div>
   <div class="row" style="margin-top:20px;justify-content:space-between"><button class="btn small" id="kbReset">Restore defaults</button><button class="btn primary" data-act="back">Done</button></div>
+</div></div>
+
+<div class="ov" id="tedit"><i id="teX" hidden></i><i id="teY" hidden></i><div id="teCard" role="dialog" aria-label="Touch buttons">
+  <p id="teHint" aria-live="polite"></p>
+  <div class="terow"><span id="teName">All buttons</span><input type="range" id="teSize" min="60" max="160" value="100"><b id="teSizeN">100%</b></div>
+  <div class="terow"><span>How visible</span><input type="range" id="teSee" min="25" max="100" value="100" aria-label="How visible"><b id="teSeeN">100%</b></div>
+  <div class="terow jo"><span>Joystick</span><div class="seg" id="teJoy"><button type="button" data-v="0">Fixed</button><button type="button" data-v="1">Follows thumb</button></div></div>
+  <div class="row"><button class="btn small" id="teOne" type="button" hidden>Put it back</button><button class="btn small" id="teAll" type="button">Reset all</button><button class="btn primary small" data-act="back">Done</button></div>
 </div></div>
 
 <div class="ov dim" id="how"><div class="panel howto">
@@ -1234,6 +1247,7 @@ window.__noGame=function(){document.documentElement.classList.remove('lib0','pic
     <button class="btn" data-act="duels" id="pauseSetup">Change the setup</button>
     <button class="btn" data-act="how">How to play</button>
     <button class="btn" data-act="settings">Settings</button>
+    <button class="btn" data-act="touch" id="pauseTouch" hidden>Touch buttons</button>
     <button class="btn" data-act="keys">Keybinds</button>
     <button class="btn" data-act="menu">Main menu</button>
   </div></div></div>
@@ -1589,7 +1603,7 @@ window.__noGame=function(){document.documentElement.classList.remove('lib0','pic
 </div></div>
 
 <div id="touch">
-  <div class="tb" id="tPause" style="top:max(10px,env(safe-area-inset-top));left:50%;transform:translateX(-50%)"><svg width="20" height="20" viewBox="0 0 20 20"><rect x="4" y="3" width="4" height="14" fill="#fff"/><rect x="12" y="3" width="4" height="14" fill="#fff"/></svg></div>
+  <div class="tb" id="tPause"><svg width="20" height="20" viewBox="0 0 20 20"><rect x="4" y="3" width="4" height="14" fill="#fff"/><rect x="12" y="3" width="4" height="14" fill="#fff"/></svg></div>
 </div>
 /*__BODY__*/
 </body>
