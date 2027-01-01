@@ -332,7 +332,7 @@ function openOverlay(id, replace) {
   const f = el.querySelector('.btn.primary'); if (f && !G.touch) setTimeout(() => f.focus({ preventScroll: true }), 30);
 }
 function backOverlay() {
-  const id = overlayStack.pop(); if (id) document.getElementById(id).classList.remove('show'); if (id === 'duels' && LIB.on) LIB.lib.refresh();   // the book in the library shows the same kit
+  const id = overlayStack.pop(); if (id === 'app') appLeave(); if (id) document.getElementById(id).classList.remove('show'); if (id === 'duels' && LIB.on) LIB.lib.refresh();   // the book in the library shows the same kit
   if (rebinding) cancelRebind();
   if (overlayStack.length) { const top = overlayStack[overlayStack.length - 1]; document.getElementById(top).classList.add('show'); if (top === 'title') setTitleLabels(); }
   else if (G.mode === 'menu') openOverlay('title', true);

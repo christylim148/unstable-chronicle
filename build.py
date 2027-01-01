@@ -1225,9 +1225,11 @@ if LA:
     AP = os.path.join(ROOT, 'assets', 'app'); os.makedirs(os.path.join(WEB, 'app'))
     for f in sorted(os.listdir(AP)): shutil.copy(os.path.join(AP, f), os.path.join(WEB, 'app', f))
     ic = lambda n, z, p: {'src': '/app/%s.png' % n, 'sizes': '%dx%d' % (z, z), 'type': 'image/png', 'purpose': p}
-    json.dump({'id': '/', 'name': 'Unstable: the story mode fan game', 'short_name': 'Unstable', 'description': 'A fan-made Minecraft story game about the Unstable SMP: 91 episodes, duels, the Tower and ranked.', 'lang': 'en', 'start_url': '/', 'scope': '/',
-        'display': 'fullscreen', 'display_override': ['fullscreen', 'standalone'], 'orientation': 'any', 'background_color': '#0b0613', 'theme_color': '#0b0613', 'categories': ['games'], 'icons': [ic('icon-192', 192, 'any'), ic('icon-512', 512, 'any'), ic('icon-512-mask', 512, 'maskable')]}, open(os.path.join(WEB, 'app.webmanifest'), 'w'), indent=1)
-    APPT = '''<link rel="manifest" href="/app.webmanifest">
+    # iPhones get the plain one: "standalone" is what they have understood since iOS 11.3. Only Android gets "fullscreen" (a line in the page changes the link there)
+    for mf, disp in (('app', {'display': 'standalone'}), ('app-android', {'display': 'fullscreen'})): json.dump({'id': '/', 'name': 'Unstable: the story mode fan game', 'short_name': 'Unstable', 'description': 'A fan-made Minecraft story game about the Unstable SMP: 91 episodes, duels, the Tower and ranked.', 'lang': 'en', 'start_url': '/?app=1', 'scope': '/', **disp,
+         'background_color': '#0b0613', 'theme_color': '#0b0613', 'categories': ['games'], 'icons': [ic('icon-192', 192, 'any'), ic('icon-512', 512, 'any'), ic('icon-512-mask', 512, 'maskable')]}, open(os.path.join(WEB, mf + '.webmanifest'), 'w'), indent=1)
+    APPT = '''<link rel="manifest" href="/app.webmanifest" id="mf">
+<script>if(/Android/.test(navigator.userAgent))document.getElementById("mf").href="/app-android.webmanifest"</script>
 <link rel="icon" type="image/png" sizes="32x32" href="/app/icon-32.png">
 <link rel="icon" type="image/png" sizes="192x192" href="/app/icon-192.png">
 <link rel="apple-touch-icon" sizes="180x180" href="/app/icon-180.png">
@@ -1240,7 +1242,7 @@ if LA:
     tot = lambda *k: sum(total.get(q, 0) for q in k); own = gz(shell('', '').encode()); mb = lambda n: 'Downloads about %d MB' % -(-n // 1000000)
     total['pick'] = os.path.getsize(LP) + os.path.getsize(SP); small = own + tot('core', 'snd', 'pick'); big = small + tot('lib', 'eps')
     open(os.path.join(WEB, 'index.html'), 'w', encoding='utf-8').write(shell(mb(small), mb(big)))
-    open(os.path.join(WEB, '_headers'), 'w').write('/f/*\n  Cache-Control: public, max-age=31536000, immutable\n/app.webmanifest\n  Content-Type: application/manifest+json\n/Unstable-2-players.py\n  Content-Type: text/x-python; charset=utf-8\n  Content-Disposition: attachment; filename="Unstable-2-players.py"\n')
+    open(os.path.join(WEB, '_headers'), 'w').write('/f/*\n  Cache-Control: public, max-age=31536000, immutable\n/app.webmanifest\n  Content-Type: application/manifest+json\n/app-android.webmanifest\n  Content-Type: application/manifest+json\n/Unstable-2-players.py\n  Content-Type: text/x-python; charset=utf-8\n  Content-Disposition: attachment; filename="Unstable-2-players.py"\n')
     _kb = os.path.join(ROOT, 'tools', 'keyboards', 'Unstable-2-players.py')   # two keyboards on one PC: the game offers this file for download
     if os.path.exists(_kb): open(os.path.join(WEB, 'Unstable-2-players.py'), 'w', newline='\n').write(open(_kb).read())
     print('website: page', own, 'to the simple menu', own + tot('core'), 'with its sounds', small, 'library', big, {k: v for k, v in total.items()})
