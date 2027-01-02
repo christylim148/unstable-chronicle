@@ -1,0 +1,35 @@
+{
+ "id": "/",
+ "name": "Unstable: the story mode fan game",
+ "short_name": "Unstable",
+ "description": "A fan-made Minecraft story game about the Unstable SMP: 91 episodes, duels, the Tower and ranked.",
+ "lang": "en",
+ "start_url": "/?app=1",
+ "scope": "/",
+ "display": "fullscreen",
+ "background_color": "#0b0613",
+ "theme_color": "#0b0613",
+ "categories": [
+  "games"
+ ],
+ "icons": [
+  {
+   "src": "/app/icon-192.png",
+   "sizes": "192x192",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "/app/icon-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "/app/icon-512-mask.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "maskable"
+  }
+ ]
+}
