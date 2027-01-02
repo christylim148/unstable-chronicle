@@ -317,7 +317,8 @@ function resetScene() {
   W.backdrop = null; W.tint = null; W.protect = null; W.bgShade = null; W.voidBelow = false; W.weather = 'clear'; W.dark = false; W.lights = []; G.ships = []; G.pair = null;
   dlgClose(); funClear(); MUSIC.play(null); boxStrip();   // the tower's restocks belong to the tower: whatever begins now, the bar is gone
 }
-function startPart(ch, part) {
+function startPart(ch, part) { if (LIB.on) libHide();   // whichever way it begins, the library is put away first
+ 
   closeAllOverlays(); document.getElementById('toast').style.display = 'none';
   PROGRESS.ch = ch; PROGRESS.part = part; G.lastKind = 'story'; G.match = null;
   resetScene(); funStart(ch, part);

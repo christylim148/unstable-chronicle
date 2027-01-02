@@ -24,7 +24,7 @@ function resetSceneKeepScript() { const m = MUSIC.want, f = G.fade; resetScene()
 // ===== INPUT =====
 const down = new Set();
 const tapped = new Set();   // keys pressed since the last tick, so a very quick tap still counts
-const touchKeys = {};
+const touchKeys = {}; let webSaid = -1e9;
 function normCode(c) { return c && c.startsWith('Numpad') && /\d$/.test(c) ? 'Digit' + c.slice(-1) : c; }
 const playing = () => (G.mode === 'play' || G.mode === 'duel') && !G.paused && !arShows();   // a page over the arena (practice, boss rush): the picture moves, but nobody plays
 function readInput(p) {
@@ -32,7 +32,7 @@ function readInput(p) {
   const k = {};
   if (playing() && !G.cine) {
     for (const a of ACTIONS) if (down.has(G.keys[a]) || tapped.has(G.keys[a]) || (KEYS_ALT[a] && !p.tbox && (down.has(KEYS_ALT[a]) || tapped.has(KEYS_ALT[a]))) || touchKeys[a]) k[a] = true;
-    if (G.clickUse || G.mouseHeld) k.use = true;
+    if (G.clickUse || G.mouseHeld) k.use = true; if (TF.re.size) { for (const a of TF.re) delete k[a]; TF.re.clear(); }
     // the stick pushed up jumps. In flight it steers instead, and must come down once before it jumps again
     const j = G.joy; if (j && j.on) { if (p.glide) j.lock = true; else if (j.y < 0.4) j.lock = false; if (j.y > 0.55 && !j.lock) k.jump = true; } if (G.joyTap) { G.joyTap = false; if (p.glide) k.jump = true; }
     // flights with a course of their own: the mouse or the stick works the same keys
@@ -40,6 +40,8 @@ function readInput(p) {
   }
   if (G.mir) { const l = k.left, r = k.right; delete k.left; delete k.right; if (r) k.left = true; if (l) k.right = true; }   // he looks at it the other way round
   if (p.no) vsNo(p, k); p.key = k;
+  // in a cobweb one hardly moves, and that looks like a frozen joystick: say what it is, and how to get out
+  if (p.webT === 26 && performance.now() - webSaid > 9000) { webSaid = performance.now(); toast('Stuck in a cobweb! Hit with ' + K('use') + ' to cut it', 2200); }
 }
 function isGameKey(code) { return ACTIONS.some(a => G.keys[a] === code || KEYS_ALT[a] === code); }
 let rebinding = null;
@@ -69,7 +71,7 @@ window.addEventListener('keydown', e => {
 const MOD_KEYS = ['MetaLeft', 'MetaRight', 'ControlLeft', 'ControlRight', 'AltLeft', 'AltRight', 'OSLeft', 'OSRight'];
 window.addEventListener('keyup', e => { if (MOD_KEYS.includes(e.code)) down.clear(); down.delete(normCode(e.code)); });
 window.addEventListener('blur', () => { down.clear(); G.mouseHeld = false; touchFree(); });
-document.addEventListener('visibilitychange', () => { if (document.hidden) { down.clear(); if (playing()) pauseGame(); } });
+document.addEventListener('visibilitychange', () => { if (document.hidden) { down.clear(); touchFree(); if (playing()) pauseGame(); } if (MUSIC.ios() && SFX.ctx) { if (document.hidden) SFX.ctx.suspend().catch(() => {}); else SFX.ctx.resume().catch(() => {}); } });
 ['pointerdown', 'touchstart'].forEach(ev => window.addEventListener(ev, e => { SFX.unlock(); if ((e.pointerType === 'touch' || ev === 'touchstart') && !G.touch) setTouch(true); }, { passive: true }));
 window.addEventListener('contextmenu', e => { if (playing()) e.preventDefault(); });
 window.addEventListener('pointerup', e => { if (e.pointerType === 'mouse') G.mouseHeld = false; });
@@ -269,7 +271,7 @@ function frame(t) {
   if (LIB.on) return;
   updateTouchVis();
   arCaps(); if (G.mode !== 'boot' && G.players.length && !(G.lagT > 0 && G.tick % 17 > 1)) { const net = VS.live && (vsHost() ? vsShowGuest(last * 1000) : (vsShow(last * 1000), null)); SM.step = dt * 60; (lpOn() ? lpDraw : drawWorld)(G.paused ? 1 : smAlpha(acc / STEP)); if (net) net(); }
-  fpsN++; fpsT += dt; if (playing() && !G.paused) fpsNote(performance.now() - w0);
+  fpsN++; fpsT += dt; const w1 = performance.now() - w0; noteFrame(t, w1); if (playing() && !G.paused) fpsNote(w1);
   if (fpsT >= 0.5) { if (playing() && !G.paused) fpsGot(fpsN / fpsT); const el = document.getElementById('fps'); el.style.display = G.settings.fps ? 'block' : 'none'; if (G.settings.fps) el.textContent = Math.round(fpsN / fpsT) + ' fps'; fpsT = 0; fpsN = 0; }
 }
 
@@ -303,7 +305,7 @@ function backOverlay() {
   else if (G.mode === 'dead' || G.mode === 'result') openOverlay('result', true);
   else if (G.mode === 'ending') openOverlay('ending', true);
 }
-function closeAllOverlays() { overlayStack.forEach(o => document.getElementById(o).classList.remove('show')); overlayStack.length = 0; }
+function closeAllOverlays() { if (TE.on) touchEditEnd(); overlayStack.forEach(o => document.getElementById(o).classList.remove('show')); overlayStack.length = 0; }
 document.addEventListener('click', e => {
   const b = e.target.closest('[data-act]'); if (!b) return;
   const a = b.dataset.act; SFX.unlock(); MUSIC.unlock();
@@ -358,6 +360,7 @@ const SETTINGS_UI = [
     ['theme', 'Menu theme', '', [['auto', 'Auto'], ['light', 'Light'], ['dark', 'Dark']]],
     ['fps', 'Show FPS', '', [[false, 'Off'], [true, 'On']]],
     ['fpsCheck', 'More FPS', 'The game has no limit of its own. Stuck at 60? This finds out what holds it back.', 'check'],
+    ['notes', 'Something froze?', 'Copies what the game noticed in the last ten minutes. Paste it into a message, then it can be fixed. Nothing is sent by itself.', 'notes'],
     ['app', 'Full screen', '', 'app'],
     ['menuKind', 'Main menu', 'Simple opens quickly and is easy on the computer. Switching loads the page again, your progress stays.', [['simple', 'Simple'], ['library', 'Library']]],
   ]],
@@ -382,6 +385,7 @@ function buildSettings() {
       r.onchange = () => SFX.play('click', { vol: 0.8 });
       grid.appendChild(r); continue;
     }
+    if (opts === 'notes') { const b = document.createElement('button'); b.type = 'button'; b.className = 'btn small'; b.id = 'noteGo'; b.textContent = 'Copy'; b.onclick = () => { SFX.play('click', { vol: 0.5 }); noteCopy(b); }; grid.append(b); continue; }
     if (opts === 'touch') { const b = document.createElement('button'); b.type = 'button'; b.className = 'btn small'; b.textContent = 'Change'; b.dataset.act = 'touch'; grid.append(b); continue; }
     if (opts === 'app') { l.innerHTML = appRow()[0] + `<span class="hint">${appRow()[1]}</span>`; const b = document.createElement('button'); b.type = 'button'; b.className = 'btn small'; b.textContent = appRow()[2]; b.dataset.act = 'app'; grid.append(b); continue; }
     if (opts === 'check') { const b = document.createElement('button'), out = document.createElement('div'); b.type = 'button'; b.className = 'btn small'; b.id = 'fpsGo'; b.textContent = 'Check'; out.className = 'fpsout'; out.hidden = true; out.setAttribute('aria-live', 'polite'); b.onclick = () => { SFX.play('click', { vol: 0.5 }); fpsCheck(b, out); }; grid.append(b, out); continue; }
@@ -487,7 +491,7 @@ async function boot() {
   });
   resize(); window.addEventListener('resize', () => { resize(); stillN = 3; if (overlayOpen('chapters')) buildChapters(); });
   try { await Promise.all([document.fonts.load('16px UPix'), document.fonts.load('500 16px Rubik')]); } catch (e) { /* the fallback fonts are fine */ }
-  buildTouch(); layoutTouch(); paintTouchIcons();
+  buildTouch(); layoutTouch(); paintTouchIcons(); noteInit();
   if (('ontouchstart' in window || navigator.maxTouchPoints > 0) && window.matchMedia && matchMedia('(pointer: coarse)').matches) G.touch = true;
   window.__bar(1, 'Ready');
   // the library waits for its own files and for all sounds; the simple menu opens now and the sounds come after it
@@ -501,7 +505,7 @@ async function boot() {
 }
 // test hooks
 window.__G = G;
-window.__T = { get TF() { return TF; }, ST9, swordAttack, get BRING9() { return BRING9; }, get SM() { return SM; }, get FW() { return FW; }, get groundCut() { return groundCut; }, get shopView() { return shopView; }, get coins() { return coins; }, get shSave() { return shSave; }, get shOwn() { return shOwn; }, get shPrice() { return shPrice; }, get shList() { return shList; }, get normShop() { return normShop; }, get shTrim() { return shTrim; }, get trimView() { return trimView; }, get myTrim9() { return myTrim; }, get twinBrain() { return twinBrain; }, get twinMargin() { return twinMargin; }, get TWX() { return TWX; }, get rkBotSpec() { return rkBotSpec; }, get realDuel() { return startDuel; }, get rkBot() { return rkBot; }, get skPart() { return skPart; }, get vsDraw() { return vsDraw; }, get skKnow() { return skKnow; }, get skEvidence() { return skEvidence; }, get SKCAL() { return SKCAL; }, get plRun() { return plRun; }, get plSum() { return plSum; }, get plNew() { return plNew; }, get plBook() { return plBook; }, get plNext() { return plNext; }, get plTotal() { return plTotal; }, get rkTwin() { return rkTwin; }, get twinElo() { return twinElo; }, get twinSkill() { return twinSkill; }, get TWINSTYLES() { return TWINSTYLES; }, get TWINELO() { return TWINELO; }, get normSkill() { return normSkill; }, get normRush() { return normRush; }, get normPractice() { return normPractice; }, get PRMOVES() { return PRMOVES; }, get PR() { return PR; }, get prView() { return prView; }, get prShow() { return prShow; }, get prStart() { return prStart; }, get prCatchAt() { return prCatchAt; }, get BOSSES() { return BOSSES; }, get BR() { return BR; }, get brView() { return brView; }, get brStart() { return brStart; }, get brScene() { return brScene; }, get brTime() { return brTime; }, get WORLDS() { return WORLDS; }, get resetScene() { return resetScene; }, get solidAt() { return solidAt; }, get W() { return W; }, get RF() { return RF; }, get rfSkip() { return rfSkip; }, get rfStop() { return rfStop; }, get rfSnd() { return rfSnd; }, get vsClean() { return vsClean; }, get vsGone() { return vsGone; }, get rkQuit() { return rkQuit; }, get RK() { return RK; }, get rkFind() { return rkFind; }, get rkRun() { return rkRun; }, get rkBot() { return rkBot; }, get RKPOW() { return RKPOW; }, get rkRules() { return rkRules; }, get rkRound() { return rkRound; }, get rkCount() { return rkCount; }, get rkWide() { return rkWide; }, get rkOf() { return rkOf; }, get normRanked() { return normRanked; }, get skinOf() { return skinOf; }, get gearStats() { return gearStats; }, get trimKey() { return trimKey; }, get trimmed() { return trimmed; }, get trimClean() { return trimClean; }, get myTrim() { return myTrim; }, get trMat() { return trMat; }, get LPX() { return LPX; }, get LS9() { return LS9; }, lpStart: () => lpStart(), lpOn: () => lpOn(), lpDraw: a => lpDraw(a), get VSKITS() { return VSKITS; }, get vsRules() { return vsRules; }, get normKit() { return normKit; },  lpKeys: i => lpKeys(i), lpFrom: (...a) => lpFrom(...a), get CO() { return VS.co; }, floor9, climber9, get coBegin() { return coBegin; }, get coEyes() { return coEyes; }, get coGive() { return coGive; }, get coNext() { return coNext; }, towerPlan, get coHostTick() { return coHostTick; }, get coOver() { return coOver; }, vsWire: () => vsWire(), get kmList() { return () => kmList(kmScope()); }, get kmAfter() { return kmAfter; }, get KM() { return KM; }, get coFloor() { return coFloor; }, get coTurns() { return coTurns; }, get coTake() { return coTake; }, get coClean() { return coClean; }, get coCleared() { return coCleared; }, duelGround, T9, FLOORS9, TWR, get TV() { return TV; }, towerFloor, towerView, towerPlan, towerTake, towerStart, climbTick, CARDS9, BOX9, newRun9, offer9, normTower, boxPick, startRestock, BIOMES, lieOf, get NET() { return NET; }, vsPath, get VS() { return VS; }, netHost, netJoin, netEnd, netLost, vsLeave, vsView, drawWorld, get CAST() { return CAST; }, FUN, cartKit, CART, cartHearts, placeRail, instaCart, cartsClear, railSpot, 
+window.__T = { closeAllOverlays, get TF() { return TF; }, ST9, swordAttack, get BRING9() { return BRING9; }, get SM() { return SM; }, get FW() { return FW; }, get groundCut() { return groundCut; }, get shopView() { return shopView; }, get coins() { return coins; }, get shSave() { return shSave; }, get shOwn() { return shOwn; }, get shPrice() { return shPrice; }, get shList() { return shList; }, get normShop() { return normShop; }, get shTrim() { return shTrim; }, get trimView() { return trimView; }, get myTrim9() { return myTrim; }, get twinBrain() { return twinBrain; }, get twinMargin() { return twinMargin; }, get TWX() { return TWX; }, get rkBotSpec() { return rkBotSpec; }, get realDuel() { return startDuel; }, get rkBot() { return rkBot; }, get skPart() { return skPart; }, get vsDraw() { return vsDraw; }, get skKnow() { return skKnow; }, get skEvidence() { return skEvidence; }, get SKCAL() { return SKCAL; }, get plRun() { return plRun; }, get plSum() { return plSum; }, get plNew() { return plNew; }, get plBook() { return plBook; }, get plNext() { return plNext; }, get plTotal() { return plTotal; }, get rkTwin() { return rkTwin; }, get twinElo() { return twinElo; }, get twinSkill() { return twinSkill; }, get TWINSTYLES() { return TWINSTYLES; }, get TWINELO() { return TWINELO; }, get normSkill() { return normSkill; }, get normRush() { return normRush; }, get normPractice() { return normPractice; }, get PRMOVES() { return PRMOVES; }, get PR() { return PR; }, get prView() { return prView; }, get prShow() { return prShow; }, get prStart() { return prStart; }, get prCatchAt() { return prCatchAt; }, get BOSSES() { return BOSSES; }, get BR() { return BR; }, get brView() { return brView; }, get brStart() { return brStart; }, get brScene() { return brScene; }, get brTime() { return brTime; }, get WORLDS() { return WORLDS; }, get resetScene() { return resetScene; }, get solidAt() { return solidAt; }, get W() { return W; }, get RF() { return RF; }, get rfSkip() { return rfSkip; }, get rfStop() { return rfStop; }, get rfSnd() { return rfSnd; }, get vsClean() { return vsClean; }, get vsGone() { return vsGone; }, get rkQuit() { return rkQuit; }, get RK() { return RK; }, get rkFind() { return rkFind; }, get rkRun() { return rkRun; }, get rkBot() { return rkBot; }, get RKPOW() { return RKPOW; }, get rkRules() { return rkRules; }, get rkRound() { return rkRound; }, get rkCount() { return rkCount; }, get rkWide() { return rkWide; }, get rkOf() { return rkOf; }, get normRanked() { return normRanked; }, get skinOf() { return skinOf; }, get gearStats() { return gearStats; }, get trimKey() { return trimKey; }, get trimmed() { return trimmed; }, get trimClean() { return trimClean; }, get myTrim() { return myTrim; }, get trMat() { return trMat; }, get LPX() { return LPX; }, get LS9() { return LS9; }, lpStart: () => lpStart(), lpOn: () => lpOn(), lpDraw: a => lpDraw(a), get VSKITS() { return VSKITS; }, get vsRules() { return vsRules; }, get normKit() { return normKit; },  lpKeys: i => lpKeys(i), lpFrom: (...a) => lpFrom(...a), get CO() { return VS.co; }, floor9, climber9, get coBegin() { return coBegin; }, get coEyes() { return coEyes; }, get coGive() { return coGive; }, get coNext() { return coNext; }, towerPlan, get coHostTick() { return coHostTick; }, get coOver() { return coOver; }, vsWire: () => vsWire(), get kmList() { return () => kmList(kmScope()); }, get kmAfter() { return kmAfter; }, get KM() { return KM; }, get coFloor() { return coFloor; }, get coTurns() { return coTurns; }, get coTake() { return coTake; }, get coClean() { return coClean; }, get coCleared() { return coCleared; }, duelGround, T9, FLOORS9, TWR, get TV() { return TV; }, towerFloor, towerView, towerPlan, towerTake, towerStart, climbTick, CARDS9, BOX9, newRun9, offer9, normTower, boxPick, startRestock, BIOMES, lieOf, get NET() { return NET; }, vsPath, get VS() { return VS; }, netHost, netJoin, netEnd, netLost, vsLeave, vsView, drawWorld, get CAST() { return CAST; }, FUN, cartKit, CART, cartHearts, placeRail, instaCart, cartsClear, railSpot, 
   WORLDS, BL, pirate, addWither, addLoot, setGear, mend, dress, zombie, resetScene, W, PROGRESS, EPISODES, selectEpisode, epOpen, partComplete, WEB, placeWeb, putWeb, predictPos, websOn, startRestock, spawn, spawnHero, SwordAddon, SLOTS, SW_A, get CHAPTERS() { return CHAPTERS; }, partySize: () => G.players.filter(q => q.team === 0 && q.alive && !q.gone && !q.npc).length, mkBrain, makeBot, DUELS, spawnAlly, mafia, setB, clearWebs, hurt, killPlayer, dlgAdvance, placeFighter, groundTop, OPS, startPart, startDuel: quickDuel, customDuel: c => startDuel(Object.assign(normDuel(c), { test: true })), normDuel, duelList, startStrike: callOrbital, toMenu, XC, C, foes, CFG, R, SFX, DLG,
   rowY, tick, G, keyDown: c => { down.add(c); tapped.add(c); }, keyUp: c => down.delete(c),
   skip() { if (G.mode !== 'play' || !G.script) return; dlgClose(); G.script.done = true; G.cine = false; G.objective = ''; partComplete(); },

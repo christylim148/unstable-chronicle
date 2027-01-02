@@ -68,32 +68,47 @@ const SFX = {
     } catch (e) { return null; }
   },
 };
-// music: three tracks from the game's own soundtrack, streamed from embedded MP3s
+// music: three tracks from the game's own soundtrack. Normally an <audio> element plays them. iPhones and iPads get them as plain sound data instead (web): there an element only starts straight from a finger,
+// cannot be made quieter, and asking it again and again holds up the whole page. That used to happen 60 times a second in the tower and online, where a new track begins without a touch.
 const MUSIC = {
-  el: {}, cur: null, want: null, vol: 0, unlocked: false,
+  el: {}, cur: null, want: null, vol: 0, unlocked: false, tries: 0, next: 0, web: null, set: -1,
   play(name) { this.want = name || null; },
-  unlock() { this.unlocked = true; },
+  unlock() { this.unlocked = true; if (this.tries) { this.tries = 0; this.next = 0; } },   // a finger: now it may work
+  ios() { if (this.web === null) { const u = navigator.userAgent; this.web = /iPad|iPhone|iPod/.test(u) || /Macintosh/.test(u) && navigator.maxTouchPoints > 1; } return this.web; },
+  // ask an element to play: at once, then later and later, and after a few times only when somebody touches the page again
+  ask(a) { const n = performance.now(); if (!this.unlocked || this.tries > 5 || n < this.next) return; this.tries++; this.next = n + 500 * 2 ** this.tries; const p = a.play(); if (p && p.then) p.then(() => { this.tries = 0; this.next = 0; }, () => {}); },
+  loud(a, v) { v = Math.round(clamp(v, 0, 1) * 100) / 100; if (v !== this.set) { this.set = v; a.volume = v; } },
   update(k) {   // k: how many pictures' worth of time went by (the simple menu calls less often)
-    k = k || 1; const target = G.settings && !G.settings.mute ? G.settings.music * G.settings.volume : 0;
-    const A = window.__A && window.__A.music;
+    k = k || 1; const target = G.settings && !G.settings.mute ? G.settings.music * G.settings.volume : 0, A = window.__A && window.__A.music; if (this.ios()) { this.data(k, target, A); return; }
     if (this.cur !== this.want) {
       this.vol = Math.max(0, this.vol - 0.02 * k);
-      if (this.cur && this.el[this.cur]) this.el[this.cur].volume = this.vol * target;
+      if (this.cur && this.el[this.cur]) this.loud(this.el[this.cur], this.vol * target);
       if (this.vol <= 0) {
         if (this.cur && this.el[this.cur]) this.el[this.cur].pause();
-        this.cur = this.want;
+        this.cur = this.want; this.tries = 0; this.next = 0; this.set = -1;
         if (this.cur && A && A[this.cur]) {
           if (!this.el[this.cur]) { const a = new Audio(A[this.cur]); a.loop = true; this.el[this.cur] = a; }
-          const a = this.el[this.cur]; a.currentTime = 0; a.volume = 0;
-          if (this.unlocked) a.play().catch(() => {});
+          const a = this.el[this.cur]; a.currentTime = 0; this.loud(a, 0); this.ask(a);
         }
       }
     } else if (this.cur && this.el[this.cur]) {
       const a = this.el[this.cur];
-      if (a.paused && this.unlocked) a.play().catch(() => {});
-      this.vol = Math.min(1, this.vol + 0.01 * k); a.volume = clamp(this.vol * target, 0, 1);
+      if (a.paused) this.ask(a);
+      this.vol = Math.min(1, this.vol + 0.01 * k); this.loud(a, this.vol * target);
     }
   },
+  // the same with sound data. Only the track that plays is kept: unpacked, one of them is as big as all other sounds together
+  data(k, target, A) {
+    const c = SFX.ctx; if (!c || !A) return; if (this.cur !== this.want) { this.vol = Math.max(0, this.vol - 0.02 * k); if (this.vol <= 0 || !this.src) { this.end(); this.cur = this.want; this.vol = 0; this.fail = false; } }
+    else if (this.cur) {
+      if (!this.src && !this.load && !this.fail && A[this.cur] && this.unlocked && target > 0) {
+        const name = this.cur, job = this.load = {}; fetch(A[name]).then(r => r.arrayBuffer()).then(b => new Promise((ok, no) => { const p = c.decodeAudioData(b, ok, no); if (p && p.then) p.then(ok, no); })).then(b => { if (this.load !== job) return; this.load = null; if (this.cur !== name) return; const s = c.createBufferSource(), g = c.createGain(); s.buffer = b; s.loop = true; g.gain.value = 0; s.connect(g); g.connect(c.destination); s.start(); this.src = s; this.g = g; this.set = -1; }, () => { if (this.load === job) { this.load = null; this.fail = true; } });
+      }
+      if (this.src) this.vol = Math.min(1, this.vol + 0.01 * k);
+    }
+    if (this.src) { const v = Math.round(clamp(this.vol * target, 0, 1) * 100) / 100; if (v !== this.set) { this.set = v; this.g.gain.setTargetAtTime(v, c.currentTime, .05); } }
+  },
+  end() { this.load = null; if (this.src) { try { this.src.stop(); this.src.disconnect(); this.g.disconnect(); } catch (e) { /* already over */ } } this.src = this.g = null; },
 };
 
 // ===== SKIN SPRITES =====

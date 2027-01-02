@@ -78,7 +78,7 @@ function duelCheat(c) {
   for (const e of EPISODES) { for (const q of e.list) G.save.done[q.id] = G.save.done[q.id] || true; (G.save.eps[e.id] = G.save.eps[e.id] || {}).unlocked = e.list.length; } G.save.duelAll = true; persist(); return true;
 }
 function startDuel(cfg) {
-  const c = cfg || G.save.duelCfg, L = duelList(c); if (!L.length) return;
+  const c = cfg || G.save.duelCfg, L = duelList(c); if (!L.length) return; if (LIB.on) libHide();
   const cheat = !c.test && duelCheat(c);
   closeAllOverlays(); dlgClose(); document.getElementById('toast').style.display = 'none';
   resetScene(); G.script = null; G.dir = null;

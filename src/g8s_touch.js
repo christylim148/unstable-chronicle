@@ -1,8 +1,8 @@
 // ===== FINGERS: the joystick and the buttons on a touch screen =====
 // Every finger is followed by itself, from the touch events of the whole page. Those say with every event which fingers are on the glass right now, so nothing can hang: a finger that is gone is let go,
-// and one that rests on the stick steers again as soon as nobody else does. (Before, a second finger that brushed the stick and left took it away from the first one, until that was lifted, too.)
+// a new finger always counts, and of several on the stick the one that moves steers. A palm that rests there, or a finger that an iPhone forgot to take away, does not move. (Before, a second finger that brushed the stick and left took it away from the first one, until that was lifted, too.)
 // Mouse and pen, and the tests, come as pointer events and go the same way.
-const TF = { joy: null, free: null, B: new Map() }, tfReal = 'ontouchstart' in window;   // joy: the finger that steers; free: where the stick stands while it follows the thumb; B: finger -> button
+const TF = { S: new Map(), joy: null, free: null, B: new Map(), re: new Set(), ghosts: 0 }, tfReal = 'ontouchstart' in window;   // S: all fingers on the stick, where and when they last moved; joy: the one that steers; free: where the stick stands while it follows the thumb; B: finger -> button; re: buttons that were pressed again although they seemed to be held (readInput lets go of them for one step)
 const tfJoy = () => document.getElementById('joy');
 function tfKnob(dx, dy, on) { const j = tfJoy(); j.firstChild.style.transform = `translate(${dx}px,${dy}px)`; j.classList.toggle('on', on); }
 function tfSteer(x, y) {
@@ -14,27 +14,32 @@ function tfTake(id, x, y) { TF.joy = id; G.joy.far = 0; G.joy.t0 = G.tick; tfSte
 function tfDrop(tap) { const J = G.joy; TF.joy = null; touchKeys.left = touchKeys.right = false; if (tap && J.on && J.far < .3 && G.tick - J.t0 < 14) G.joyTap = true; J.on = false; J.x = J.y = 0; tfKnob(0, 0, false); if (TF.free) { TF.free = null; layoutTouch(); } }
 function tfUp(b) { touchKeys[b.dataset.a] = false; b.classList.remove('on'); }
 // everything is let go: pause, another window, a message over the game. A finger that stays down goes on with its next move
-function touchFree() { if (!G.joy) return; for (const k in touchKeys) touchKeys[k] = false; for (const b of TF.B.values()) b.classList.remove('on'); TF.B.clear(); tfDrop(false); }
+function touchFree() { if (!G.joy) return; for (const k in touchKeys) touchKeys[k] = false; for (const b of TF.B.values()) b.classList.remove('on'); TF.B.clear(); TF.S.clear(); tfDrop(false); }
 function tfDown(id, el, x, y) {
-  if (!el || !el.closest || TE.on) return false; const b = el.closest('.tb'), onJoy = el.closest('#joy'); SFX.unlock();
+  if (TE.on && !overlayOpen('tedit')) touchEditEnd(); if (!el || !el.closest || TE.on) return false; const b = el.closest('.tb'), onJoy = el.closest('#joy'); SFX.unlock();
   if (b && b.id === 'tPause') { if (playing()) pauseGame(); return true; }
   if ((b || onJoy) && G.cine && dlgOpen()) { dlgAdvance(); return true; }
-  if (b && b.dataset.a) { touchKeys[b.dataset.a] = true; tapped.add(G.keys[b.dataset.a]); b.classList.add('on'); TF.B.set(id, b); return true; }
-  if (onJoy) { if (TF.joy === null) tfTake(id, x, y); return true; }
+  if (b && b.dataset.a) { const a = b.dataset.a; for (const [o, e] of [...TF.B]) if (e === b) { TF.B.delete(o); TF.ghosts++; TF.re.add(a); } touchKeys[a] = true; tapped.add(G.keys[b.dataset.a]); b.classList.add('on'); TF.B.set(id, b); return true; }
+  if (onJoy) { if (TF.joy !== null) TF.ghosts++; TF.S.set(id, { x, y, t: performance.now() }); tfTake(id, x, y); return true; }
   // the stick that comes to the thumb: anywhere on its half of the picture
   if (G.settings.joyFree && TF.joy === null && el.id === 'game' && playing() && !G.cine) { const j = tfJoy(), r = j.getBoundingClientRect(), W0 = innerWidth, H0 = innerHeight, left = r.left + r.width / 2 < W0 / 2, h = r.width / 2; if ((x < W0 / 2) === left && y > H0 * .3) { TF.free = [clamp(x, EDGE9.l + h, W0 - EDGE9.r - h), clamp(y, h, H0 - EDGE9.b - h)]; j.style.left = TF.free[0] - h + 'px'; j.style.top = TF.free[1] - h + 'px'; tfTake(id, x, y); return true; } }
   return false;
 }
-function tfMove(id, x, y) { if (TF.joy === id) tfSteer(x, y); }
-function tfEnd(id, tap) { if (TF.joy === id) tfDrop(tap); const b = TF.B.get(id); if (b) { TF.B.delete(id); if (![...TF.B.values()].includes(b)) tfUp(b); } }
+function tfMove(id, x, y, el) {
+  if (TF.joy === id && !TF.S.has(id)) { tfSteer(x, y); return; }   // the stick that came to the thumb
+  let s = TF.S.get(id); const n = performance.now(); if (!s) { if (TE.on || !el || !el.closest || !el.closest('#joy') || G.cine && dlgOpen()) return; TF.S.set(id, s = { x: x + 9, y, t: 0 }); }   // somebody rests on it since a dialogue or a pause
+  const far = Math.hypot(x - s.x, y - s.y); if (far > 4) { s.x = x; s.y = y; s.t = n; } if (TF.joy === id) { tfSteer(x, y); return; }
+  const o = TF.joy === null ? null : TF.S.get(TF.joy); if (TF.joy === null ? far > 0 : far > 4 && (!o || n - o.t > 100)) { tfTake(id, x, y); G.joy.far = 1; }   // he takes over. That is no tap any more
+}
+function tfEnd(id, tap) { TF.S.delete(id); if (TF.joy === id) tfDrop(tap); const b = TF.B.get(id); if (b) { TF.B.delete(id); if (![...TF.B.values()].includes(b)) tfUp(b); } }
 function touchFingers() {
   const on = (ev, f) => document.addEventListener(ev, f, { passive: false, capture: true });
   const sync = e => {   // who is still there?
-    const L = new Map([...e.touches].map(t => ['t' + t.identifier, t])); if (TF.joy !== null && TF.joy[0] === 't' && !L.has(TF.joy)) tfDrop(false); for (const id of [...TF.B.keys()]) if (id[0] === 't' && !L.has(id)) tfEnd(id, false);
-    if (TF.joy === null && !TE.on && !(G.cine && dlgOpen())) for (const [id, t] of L) if (t.target && t.target.closest && t.target.closest('#joy')) { tfTake(id, t.clientX, t.clientY); G.joy.far = 1; break; }   // somebody rests on it. That is no tap any more
+    const L = new Map([...e.touches].map(t => ['t' + t.identifier, t])); for (const id of [...TF.S.keys()]) if (id[0] === 't' && !L.has(id)) TF.S.delete(id); if (TF.joy !== null && TF.joy[0] === 't' && !L.has(TF.joy)) tfDrop(false); for (const id of [...TF.B.keys()]) if (id[0] === 't' && !L.has(id)) tfEnd(id, false);
   };
-  on('touchstart', e => { for (const t of e.changedTouches) tfDown('t' + t.identifier, t.target, t.clientX, t.clientY); sync(e); });
-  on('touchmove', e => { for (const t of e.changedTouches) tfMove('t' + t.identifier, t.clientX, t.clientY); sync(e); });
+  // upright the stick stands near the left edge, where iPhones wait for the swipe back: a finger on a control is ours from the first moment, whatever else
+  on('touchstart', e => { if (e.cancelable && e.target.closest && e.target.closest('#joy,#touch .tb')) e.preventDefault(); for (const t of e.changedTouches) tfDown('t' + t.identifier, t.target, t.clientX, t.clientY); sync(e); });
+  on('touchmove', e => { for (const t of e.changedTouches) tfMove('t' + t.identifier, t.clientX, t.clientY, t.target); sync(e); });
   on('touchend', e => { for (const t of e.changedTouches) tfEnd('t' + t.identifier, true); sync(e); }); on('touchcancel', e => { for (const t of e.changedTouches) tfEnd('t' + t.identifier, false); sync(e); });
   // pointers: everything that is not a finger of the page's own touch events
   const own = e => !(tfReal && e.isTrusted && e.pointerType === 'touch'), host = document.getElementById('touch');
@@ -50,7 +55,7 @@ function normTouch(d) { const o = { p: {}, l: {}, all: 1, see: 1 }; d = d && typ
 const touchSet = () => G.settings.touch9 && G.settings.touch9.p ? G.settings.touch9 : G.settings.touch9 = normTouch(G.settings.touch9), touchWay = () => innerWidth > innerHeight ? 'l' : 'p';
 // the places they have by themselves: { name: [left, top, size] }
 function touchPlaces() {
-  const vw = innerWidth, vh = innerHeight, all = touchSet().all, sz = Math.round(clamp(Math.min(vw, vh) / 8, 44, 68) * all), gap = Math.round(sz * .16), sm = Math.round(sz * .8), sb = Math.max(14, EDGE9.b), sl = Math.max(14, EDGE9.r), big = Math.round(sz * 1.3), js = Math.round(sz * 2.3), P = { use: [vw - sl - big, vh - sb - big, big], joy: [Math.max(14, EDGE9.l) + 6, vh - sb - js - 6, js], wind: [vw - sl - big - gap - sm, vh - sb - sm, sm], lunge: [vw - sl - big - 2 * (gap + sm), vh - sb - sm, sm], pause: [vw / 2 - 24, Math.max(10, EDGE9.t), 48] };
+  const vw = innerWidth, vh = innerHeight, all = touchSet().all, sz = Math.round(clamp(Math.min(vw, vh) / 8, 44, 68) * all), gap = Math.round(sz * .16), sm = Math.round(sz * .8), sb = Math.max(14, EDGE9.b + (EDGE9.b ? 5 : 0)), up = vw < vh, sl = Math.max(up ? 20 : 14, EDGE9.r), big = Math.round(sz * 1.3), js = Math.round(sz * 2.3), P = { use: [vw - sl - big, vh - sb - big, big], joy: [Math.max(up ? 28 : 14, EDGE9.l) + 6, vh - sb - js - 6, js], wind: [vw - sl - big - gap - sm, vh - sb - sm, sm], lunge: [vw - sl - big - 2 * (gap + sm), vh - sb - sm, sm], pause: [vw / 2 - 24, Math.max(10, EDGE9.t), 48] };
   const row1 = vh - sb - big - gap - sm, row2 = row1 - gap - sm, row3 = row2 - gap - sm; ['eat', 'vpearl', 'apearl', 'fpearl'].forEach((a, i) => { P[a] = [vw - sl - (4 - i) * (sm + gap) + gap, row1, sm]; }); ['rocket', 'orbital', 's1', 's2'].forEach((a, i) => { P[a] = [vw - sl - (4 - i) * (sm + gap) + gap, row2, sm]; });
   P.web = [vw - sl - sm, row3, sm]; P.box = [vw - sl - 2 * sm - gap, row3, sm];
   return P;

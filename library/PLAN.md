@@ -278,3 +278,14 @@ Send the preview; then the FlameFrags episodes (41 videos, mace only when he has
 - Touch buttons (`touchEdit`; from Settings, the pause menu and the keybinds page): drag every button, its size, all sizes, how visible, a stick that follows the thumb (`joyFree`). Saved in `settings.touch9`, upright and sideways apart, as shares of the free picture (`touchPlaces`: where they stand by themselves, `touchNow`: where they are).
 - Tests, both part of the regression: `joyfuzz.js FILE ROUNDS`, `touchedit.js FILE OUT`.
 
+## When all controls froze (found on 3 Jan)
+- Feedback from a real iPhone: in the Tower and online, joystick and buttons sometimes stopped. Three causes, and two that were not:
+  - iPhones sometimes do not say that a finger is gone (after quick taps). The next finger found the stick or the button taken, for good. Now the newest finger always counts, and of several on the stick the one that moves steers (`TF.S`, `tfMove`); a button pressed again is let go for one step (`TF.re`). `joyfuzz.js` plays forgotten fingers.
+  - Music: a phone that refuses an `<audio>` element was asked again 60 times a second, in every place whose music does not start straight from a touch. Now it is asked a few times, later and later (`MUSIC.ask`), and iPhones get the music as sound data (`MUSIC.data`), which also lets it fade there.
+  - In a cobweb one walks at a quarter of the speed, and nothing said so. Now a line does (`readInput`).
+  - Not the library: in a fight it paints nothing. But it kept about half a gigabyte on the graphics chip. On phones and tablets it gives that back while somebody plays (`rest`, `wake` in `library/web/main.js`).
+  - Not the line: with two seconds of silence the own fighter runs on (`mpstall.js`).
+- The button editor closed from outside (`closeAllOverlays`) no longer leaves the buttons dead.
+- `src/g8t_notes.js`: the game keeps what it notices about itself (pictures, gaps, late touches, errors) for ten minutes. Settings, Sound & Display, "Something froze?" copies it. Nothing is sent.
+- Tests: `calm.js FILE`, `mpstall.js FILE`, `librest.js FILE OUT` (full build).
+
